@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/markets/create-concert-cancellation-market
-lastmod: 2026-11-20T20:43:04.611Z
+lastmod: 2026-11-22T01:01:48.587Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -50,7 +50,7 @@ Errors carry the specific reason in `details`:
 | 400 | `invalid_parameters` | A field is present but unusable: an unknown cover, a `jambase_event_id` that isn't `jambase:<id>`, a `scheduled_date` that isn't YYYY-MM-DD, or a show scheduled further ahead than `max_days_ahead`. |
 | 404 | `not_found` | The listing source has no show with that id. |
 | 409 | `concert_cancellation_market_unavailable` | The request is valid but the market isn't offered: concert markets or the cover are switched off, the show is now listed on another date, has already been canceled or postponed, starts in 7 days or less (whether or not its market already exists), isn't a concert, or its market has closed. |
-| 429 | `concert_cancellation_market_limit_exceeded` | The daily limit on new concert markets across all users was reached. Retrying at once doesn't help. |
+| 429 | `concert_cancellation_market_limit_exceeded` | A daily limit on new concert markets was reached: your account's, or the one across all users. Returning an existing market never counts toward your account's limit. Retrying at once doesn't help. |
 | 429 | `too_many_requests` | Your API rate limit. This endpoint is charged against your write budget. |
 
 
@@ -200,9 +200,10 @@ paths:
         or postponed, starts in 7 days or less (whether or not its market
         already exists), isn't a concert, or its market has closed. |
 
-        | 429 | `concert_cancellation_market_limit_exceeded` | The daily limit
-        on new concert markets across all users was reached. Retrying at once
-        doesn't help. |
+        | 429 | `concert_cancellation_market_limit_exceeded` | A daily limit on
+        new concert markets was reached: your account's, or the one across all
+        users. Returning an existing market never counts toward your account's
+        limit. Retrying at once doesn't help. |
 
         | 429 | `too_many_requests` | Your API rate limit. This endpoint is
         charged against your write budget. |
@@ -297,11 +298,19 @@ components:
         - ConcertCoverCancelled
         - ConcertCoverEither
       description: |
-        What a concert cancellation market pays on, read from the show's
-        listing after its scheduled date has ended:
-        - `postponed`: Yes when the show is listed as postponed, or as taking
-          place on any other date. A show listed as canceled resolves to No.
-        - `cancelled`: Yes when the show is listed as canceled.
+        What a concert cancellation market pays on: what the show's listing
+        first shows from the market's creation to the show's scheduled start
+        (the market's close time is one minute before it), whatever the
+        listing says afterwards.
+        - `postponed`: Yes when the show is postponed, or moved to a later
+          date. A new start time on the scheduled date, or within six hours
+          of the scheduled start, is not a postponement, even when it falls
+          on the next calendar day (11:30 PM moved to 12:30 AM). A
+          cancellation alone doesn't count: a show that is canceled and not
+          postponed resolves to No, and one that is canceled, reinstated and
+          then postponed was postponed.
+        - `cancelled`: Yes when the show is canceled, including after a
+          postponement.
         - `either`: Yes in both of those cases.
     ErrorResponse:
       type: object

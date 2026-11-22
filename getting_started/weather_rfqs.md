@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/weather_rfqs
-lastmod: 2026-11-21T03:54:34.964Z
+lastmod: 2026-11-21T23:15:34.897Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -268,7 +268,7 @@ The create endpoint is charged against your write [rate limit](https://docs.kals
 | 400 | `missing_parameters` | A required field is missing or empty |
 | 400 | `invalid_parameters` | The request can't define a market: an hour or threshold out of range, an `end_date` other than `date` or the day after it, a window across midnight, in your `timezone` or the location's, longer than 24 hours, a location outside coverage, an unknown time zone, a window that has ended, or one that starts more than 365 days out |
 | 409 | `weather_point_market_unavailable` | Valid, but not offered: the variable isn't offered at that location, the point is over open water or outside US land, the window starts in less than 6 hours (15 minutes on demo), the market's window crosses midnight in the location's time zone where availability returns `max_window_days: 1` (see [the market's own time zone](#the-markets-own-time-zone)), the location's time zone can't be determined, or weather markets are switched off |
-| 429 | `weather_point_market_limit_exceeded` | A creation limit was reached: the limit on new weather markets across all users in a rolling 24 hours, or 40 markets for one variable, point and window. Retrying at once doesn't help |
+| 429 | `weather_point_market_limit_exceeded` | A creation limit was reached: the limit on new weather markets your account may create in a rolling 24 hours, the limit on new weather markets across all users in a rolling 24 hours, or 40 markets for one variable, point and window. A request that returns an existing market (`created: false`) never counts toward your account's limit and is answered even when you are at it. Retrying at once doesn't help |
 | 429 | `too_many_requests` | Your API rate limit |
 
 The specific reason is in the error's `details` when there is one; a rate-limit error can come without it.
