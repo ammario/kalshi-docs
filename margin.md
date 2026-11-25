@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin
-lastmod: 2026-11-19T20:22:04.180Z
+lastmod: 2026-11-24T22:34:20.613Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -146,6 +146,7 @@ A rejected create, amend, decrease or cancel returns the standard error body. Th
 | `409` | `trading_is_paused` / `exchange_is_paused` | Trading or the exchange is paused. |
 | `409` | `market_version_mismatch` | The `market_version` you sent is no longer current. |
 | `409` | `stock_perps_application_required` | An approved stocks application is required to open or increase an equities position. |
+| `409` | `stock_perps_confirmation_required` | The stock was listed after you submitted your stocks application. Confirm your disclosures in the Kalshi app before trading it. Reduce-only orders are not affected. |
 | `409` | `TRADING_BLOCKED` | The account is blocked from trading, or is limited to reducing positions and sent an order that could rest. Use immediate-or-cancel orders to reduce. |
 | `409` | `order_already_exists` | The `client_order_id` has already been used. |
 

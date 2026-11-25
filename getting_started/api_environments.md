@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/api_environments
-lastmod: 2026-11-12T22:18:40.898Z
+lastmod: 2026-11-24T22:14:32.934Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -50,6 +50,8 @@ These hosts serve the `fill` and `user_orders` channels today, and more per-user
 The earlier `warp-ws` and `margin-warp-ws` hosts are deprecated. They keep working and serve the same channels for now. Move to the user hosts above.
 
 ## External Feeds WebSocket
+
+To request access to live eBattles scores for eSoccer and eBasketball, contact [Kalshi Support](mailto:support@kalshi.com).
 
 > [!NOTE]
 >

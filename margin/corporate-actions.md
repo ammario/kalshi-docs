@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin/corporate-actions
-lastmod: 2026-11-17T01:43:47.652Z
+lastmod: 2026-11-24T22:05:04.977Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -63,6 +63,12 @@ The Simple Description column describes each action in general terms, as it appl
 > Delisting / bankruptcy / liquidation: once the exchange confirms the event, trading halts and does not resume, and final settlement follows within five business days. The exchange gives at least two business days' notice before an accelerated final settlement, unless an emergency requires faster action.
 
 [`GET /margin/corporate_actions`](https://docs.kalshi.com/margin-rest/corporate-actions/get-margin-corporate-actions) returns scheduled notices and notices updated in the last seven days.
+
+[`GET /margin/corporate_action_payment_history`](https://docs.kalshi.com/margin-rest/corporate-actions/get-corporate-action-payment-history) returns the gross payment, the amount withheld, and the position used to compute each dividend or spin-off payment. Subtract `withholding_amount` from `payment_amount` to get the net cash amount.
+
+## Dividend withholding for Kalshi Prime
+
+Kalshi Prime withholds 30% of positive regular and special dividend payments to international direct customers. For a $100 regular dividend, your statement shows a $100 **Regular Dividend** credit and a $30 **Tax Withholding** debit. You receive $70 net. For a special dividend, the credit is labeled **Special Dividend**.
 
 
 This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

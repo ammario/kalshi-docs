@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix-margin/connectivity
-lastmod: 2026-11-12T04:15:11.881Z
+lastmod: 2026-11-24T19:27:11.633Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -81,7 +81,7 @@ Members on the Prime tier or above can also contact [institutional@kalshi.com](m
 
 ## Maintenance Window
 
-See [Maintenance and Pauses](https://docs.kalshi.com/getting_started/maintenance_and_pauses.md) for scheduled maintenance times and the difference between trading pauses and exchange pauses.
+See [Maintenance and Pauses](https://docs.kalshi.com/getting_started/maintenance_and_pauses.md) for scheduled maintenance times and the difference between trading pauses and exchange pauses. KalshiNR and KalshiRT sessions receive a `TradingSessionStatus (35=h)` when a pause starts and ends; see [Order Entry](https://docs.kalshi.com/fix-margin/order-entry.md).
 
 Sessions may be disconnected during the maintenance window. Kalshi does not initiate sequence number resets during maintenance; clients should reset sequence numbers on their side when reconnecting.
 
