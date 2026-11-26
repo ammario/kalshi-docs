@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin/price-banding
-lastmod: 2026-11-13T04:06:56.730Z
+lastmod: 2026-11-25T14:58:05.755Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -20,7 +20,7 @@ Anchored on the opposite side's best price. A bid must be at most the higher of 
 
 **Fair-value band**
 
-Applies to US equities. Anchored on an external reference price for the underlying, such as the national best bid and offer (NBBO) and Pyth. Around the reference price the band is 5% wide. When no recent reference price is available, or it disagrees sharply with the market's own book, the band anchors on a moving average of the market's book instead, where it is 8% wide, or 25% while that average is under ten minutes old. An immediate-or-cancel or fill-or-kill order may cross the market 2.4 times as far: up to 12% from the reference price, 19.2% from the moving average, or 60% while that average is under ten minutes old.
+Applies to US equities. Anchored on an external reference price for the underlying, such as the national best bid and offer (NBBO) and Pyth. Starting ten minutes, by default, after the market first shows a bid and an offer within 10% of each other alongside the reference price, and whenever it has both a bid and an offer, the anchor is the middle of three prices: a price from the market's own book, the reference price, and the reference price plus a moving average of the gap between the book's midpoint and the reference price. If the book has only one side, or has had no trade and no order placed, changed or canceled for five minutes, the reference price alone is the anchor. Around either anchor the band is 5% wide. When no recent reference price is available, the band anchors on a 30-second moving average of the market's own book price instead. Around that anchor the band is 8% wide, or 25% for the first ten minutes, by default, after the book first shows a price. The book price is the middle of the last trade, the best bid and the best offer, or of whichever of them exist. After a stock split or a mark adjustment, a positive adjusted mark counts as the last trade; a split whose adjusted mark rounds to zero clears the previous price instead. A market with no trade, no adjusted mark and neither a bid nor an offer has no book price, and with no recent reference price it has no fair-value band. When a price returns to such a market, from a quote or from an adjusted mark, its moving average starts over, so the 25% width applies again for the first ten minutes, by default. An immediate-or-cancel or fill-or-kill order may cross the market 2.4 times as far: up to 12% from the reference-based anchor, 19.2% from the book-based anchor, or 60% in those first ten minutes.
 
 **Overnight settlement band**
 

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/portfolio/get-balance
-lastmod: 2026-11-22T01:01:47.504Z
+lastmod: 2026-11-26T02:37:50.245Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -23,7 +23,7 @@ For per-subaccount balances, use `GET /portfolio/subaccounts/balances`. It retur
 openapi: 3.0.0
 info:
   title: Kalshi Trade API Manual Endpoints
-  version: 3.37.0
+  version: 3.38.0
   description: >-
     Manually defined OpenAPI spec for endpoints being migrated to spec-first
     approach

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/portfolio/get-fills
-lastmod: 2026-11-22T01:01:49.581Z
+lastmod: 2026-11-26T02:37:52.327Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -193,7 +193,7 @@ components:
           type: string
           description: >-
             Incremental realized PnL contributed by this fill, in fixed-point
-            dollars
+            dollars, before fees
         order_source:
           $ref: '#/components/schemas/OrderSource'
           description: >-

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/orders/create-order
-lastmod: 2026-11-22T01:01:49.366Z
+lastmod: 2026-11-26T02:37:52.118Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -128,7 +128,11 @@ components:
           description: String representation of the order quantity in contracts.
         price:
           $ref: '#/components/schemas/FixedPointDollars'
-          description: Price for the order in fixed-point dollars.
+          description: >-
+            Price for the order in fixed-point dollars per contract, not per
+            unit of the underlying. See Prices and contract size in the Perps
+            API overview
+            (https://docs.kalshi.com/margin#prices-and-contract-size).
           x-go-type-skip-optional-pointer: true
         expiration_time:
           type: integer

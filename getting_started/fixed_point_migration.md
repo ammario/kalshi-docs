@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/fixed_point_migration
-lastmod: 2026-11-12T04:15:11.872Z
+lastmod: 2026-11-25T20:49:08.932Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -10,7 +10,7 @@ lastmod: 2026-11-12T04:15:11.872Z
 
 > Fixed-point prices, contract quantities, and margin monetary amounts.
 
-Last Updated: November 5, 2026
+Last Updated: November 25, 2026
 
 ## Overview
 
@@ -18,7 +18,7 @@ Kalshi APIs use fixed-point strings for prices, contract quantities, and selecte
 
 1. **Prices**: fixed-point dollar strings (`_dollars` suffix), up to 4 decimal places
 2. **Contract quantities**: fixed-point strings (`_fp` suffix), up to 2 decimal places
-3. **Margin monetary amounts**: [response fields](#margin-markets) use dollar strings with up to 6 decimal places (existing fields in the Perps REST API; `_fp` counterparts in the Clearing Member API)
+3. **Margin monetary amounts**: [response fields](https://docs.kalshi.com/margin/decimal-order-entry.md#api-changes) use dollar strings with up to 6 decimal places (existing fields in the Perps REST API; `_fp` counterparts in the Clearing Member API)
 
 Use each field's documented unit and precision: the `_fp` suffix alone does not distinguish contract quantities from dollar amounts.
 
@@ -82,7 +82,7 @@ Whole-cent prices are valid in every structure. Structures are assigned per mark
 
 ## Fractional Contracts
 
-Contract count fields use fixed-point strings. Fractional order sizes are supported only on markets that allow them; margin markets currently trade whole contracts.
+Contract count fields use fixed-point strings. Markets with fractional trading enabled accept fractional order sizes.
 
 ```json theme={null}
 {
@@ -97,45 +97,7 @@ Contract count fields use fixed-point strings. Fractional order sizes are suppor
 
 On markets that support fractional contracts, fills may be fractional even when you submit whole-contract orders. For integer arithmetic, represent quantities in hundredths of a contract: `"1.55"` is 155 units.
 
-***
-
-## Margin Markets
-
-Kalshi is building support for fractional trading with up to 2 decimal places on enabled perpetual markets.
-
-**Timeline**
-
-* Single Stock Perpetuals: **November 27, 2026**.
-* Remaining markets: **December 17, 2026**.
-
-Fractional quantities can produce dollar amounts that require more than 4 decimal places. For example, 0.01 contracts at \$0.1234 per contract produces \$0.001234 before fees. Affected balances and cash-flow amounts will support up to 6 decimal places in USD. Preserve this precision in calculations and reconciliation.
-
-### Trading, Settlement, and Funding
-
-* **Trading**: Once fractional trading is enabled, fills may have fractional quantities, even for whole-contract orders.
-* **Settlement**: Combined with sub-cent pricing, fractional quantities can produce settlement amounts with 6 decimal places.
-* **Funding**: Funding amounts will also support 6 decimal places.
-
-### API Changes
-
-The Perps REST API already uses fixed-point strings for contract quantities and retains its existing dollar field names. Support up to 6 decimal places for margin balances, PnL, funding, notional, and settlement amounts.
-
-The Clearing Member API adds `_fp` dollar strings alongside selected integer `_centicents` fields.
-
-For example, a Clearing Member response can include both representations of the same amount:
-
-```json theme={null}
-{
-  "balance_available_centicents": 123456,
-  "balance_available_fp": "12.345600"
-}
-```
-
-The Clearing Member API's legacy integer-centicent fields with `_fp` counterparts will be deprecated soon. Migrate to the `_fp` fields to preserve full precision.
-
-FIX trade quantities are already represented as decimals. Once fractional trading is enabled, the existing quantity fields will accept fractional order quantities and report fractional values.
-
-Margin requirements, fees, and notional risk limits are unchanged.
+For perpetual market tickers, rollout dates, and API precision, see [Perps Decimal Order Entry](https://docs.kalshi.com/margin/decimal-order-entry.md).
 
 ***
 

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/exit-triggers/update-cross-exit-trigger
-lastmod: 2026-11-22T01:01:50.091Z
+lastmod: 2026-11-26T02:37:52.835Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -210,7 +210,8 @@ components:
           $ref: '#/components/schemas/FixedPointCount'
           description: >-
             Contracts this trigger closes when it fires. `0` means the whole
-            position.
+            position, except on an order-anchored trigger whose order has not
+            filled, which covers nothing.
         filled_count:
           $ref: '#/components/schemas/FixedPointCount'
           description: Contracts closed so far across fire attempts.

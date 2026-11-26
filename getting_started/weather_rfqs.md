@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/weather_rfqs
-lastmod: 2026-11-21T23:15:34.897Z
+lastmod: 2026-11-25T17:06:25.666Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -50,7 +50,7 @@ A window can span a clock change, and its length is the time that actually passe
 
 One market can be described by more than one request. The window is the same span of time whatever zone it is requested in, so 11pm to 3am in `America/New_York` (two dates) and 8pm to midnight in `America/Los_Angeles` (one date) return the same market.
 
-A market is described in the time zone of its location, not of the request. Kalshi finds the IANA zone of the market's point and writes the title, `rules_primary` and the market's local dates and hours in it, so that market for a point in Portland, Oregon reads 8pm to midnight Pacific whichever of the two requests created it: `Rain hours near Portland, OR on Thu, Nov 19, 2026, 8pm–12am PST`. Titles and rules give the weekday and, after each time, the zone abbreviation in force then (`from 10pm PST Thu, Nov 19 to 2am PST Fri, Nov 20, 2026`), and `rules_primary` also gives the IANA zone: `from 8pm to 12am PST (America/Los_Angeles) starting Thu, Nov 19, 2026`. On a night clocks change the two times carry different abbreviations (`11pm EDT` to `3am EST`), which is also what tells apart the two 1ams of the night clocks fall back. Don't read a window out of this text: the ticker gives it exactly.
+A market is described in the time zone of its location, not of the request. Kalshi finds the IANA zone of the market's point and writes the title, `rules_primary` and the market's local dates and hours in it, so that market for a point in Portland, Oregon reads 8pm to midnight Pacific whichever of the two requests created it: `Rain hours near Portland, OR (45.523°N, 122.676°W) on Thu, Nov 19, 2026, 8pm–12am PST`. Titles and rules give the weekday and, after each time, the zone abbreviation in force then (`from 10pm PST Thu, Nov 19 to 2am PST Fri, Nov 20, 2026`), and `rules_primary` also gives the IANA zone: `from 8pm to 12am PST (America/Los_Angeles) starting Thu, Nov 19, 2026`. On a night clocks change the two times carry different abbreviations (`11pm EDT` to `3am EST`), which is also what tells apart the two 1ams of the night clocks fall back. Don't read a window out of this text: the ticker gives it exactly.
 
 The limits on a window's dates go by the location's zone too:
 

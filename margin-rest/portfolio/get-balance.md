@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/portfolio/get-balance
-lastmod: 2026-11-22T01:01:49.678Z
+lastmod: 2026-11-26T02:37:52.416Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -139,7 +139,9 @@ components:
       properties:
         subaccount:
           type: integer
-          description: The subaccount number (0 for primary, 1-63 for subaccounts)
+          description: >-
+            The subaccount number (0 for primary, 1-63 for subaccounts, 64-4095
+            for a market's isolated subaccount)
         subaccount_type:
           $ref: '#/components/schemas/SubaccountType'
         position_value:
