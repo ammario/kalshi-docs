@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/get-obligation-funding-payments
-lastmod: 2026-11-26T02:37:49.097Z
+lastmod: 2026-11-27T21:57:11.238Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt

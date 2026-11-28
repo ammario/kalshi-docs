@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/markets/create-concert-cancellation-market
-lastmod: 2026-11-26T02:37:51.317Z
+lastmod: 2026-11-27T21:57:13.474Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt

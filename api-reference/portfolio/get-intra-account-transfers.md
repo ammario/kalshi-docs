@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/portfolio/get-intra-account-transfers
-lastmod: 2026-11-26T02:37:50.281Z
+lastmod: 2026-11-27T21:57:12.122Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -204,9 +204,11 @@ components:
       enum:
         - pending
         - complete
+        - failed
       x-enum-varnames:
         - IntraExchangeInstanceTransferStatusPending
         - IntraExchangeInstanceTransferStatusComplete
+        - IntraExchangeInstanceTransferStatusFailed
       description: Transfer status.
   responses:
     BadRequestError:
