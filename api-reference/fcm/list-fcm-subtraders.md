@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/fcm/list-fcm-subtraders
-lastmod: 2026-11-27T21:57:13.620Z
+lastmod: 2026-12-01T05:24:36.486Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt

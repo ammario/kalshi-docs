@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/get-subtrader-groups
-lastmod: 2026-11-27T21:57:11.458Z
+lastmod: 2026-12-01T05:24:34.749Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt

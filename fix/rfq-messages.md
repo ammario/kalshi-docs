@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix/rfq-messages
-lastmod: 2026-11-16T18:37:35.748Z
+lastmod: 2026-12-01T15:16:00.049Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -136,6 +136,8 @@ The exchange builds this message with the same structure market makers must pars
 | 20182 | MultivariateSelectedEventTicker | String | N | Event ticker for the leg |
 | 20183 | MultivariateSelectedMarketTicker | String | N | Market ticker for the leg |
 | 20184 | MultivariateSelectedSide | String | N | Side for the leg ("yes" or "no") |
+| 21040 | RFQBatchId | UUID | N | ID of the RFQ batch this RFQ is a child of, the same value as WebSocket `rfq_batch_id`. Omitted for an RFQ outside a batch |
+| 21048 | AllowedLegMisses | Integer | C | On a combo RFQ, the number of selected legs that may lose while the combo still pays: `0` for a standard combo. Your Quote must state the same value when it is above `0`. Absent on a single-market RFQ, and on a combo whose rule could not be read: do not treat such a combo as standard |
 
 **Inside the `146=NoRelatedSym` group**
 
@@ -155,10 +157,24 @@ ID in their own notifications. The `NoPartyIDs` group remains present.
 See [Creator identity and privacy](https://docs.kalshi.com/getting_started/rfqs.md#creator-identity-and-privacy)
 for the visibility rules before and after execution.
 
-A child RFQ of an RFQ batch arrives as an ordinary QuoteRequest, with no tag
-naming its batch, and can be quoted like any RFQ. See
+A child RFQ of an RFQ batch arrives as an ordinary QuoteRequest that names its
+batch in `RFQBatchId<21040>`, and can be quoted like any RFQ. The
+QuoteRequestReject (35=AG) sent when the child closes carries the same tag. If
+your FIX engine validates custom tags, load the updated
+[FIX dictionary](https://assets.kalshi.com/fix/kalshi-fix-dictionary.xml). See
 [RFQ batch children](https://docs.kalshi.com/getting_started/rfqs.md#rfq-batch-children) for how such a
 quote differs.
+
+### Sharding
+
+A market maker can split RFQ notifications across KalshiRFQ sessions. Log each
+session on with the same `ShardFactor<21037>`, from 1 to 100, and its own
+`ShardKey<21038>`, from 0 to `ShardFactor` minus 1. Each session then receives
+only the RFQs on its shard, split by market ticker exactly as the WebSocket
+`communications` channel splits them with `shard_factor` and `shard_key`, so one
+split can span FIX and WebSocket connections. The QuoteRequestReject (35=AG)
+sent when an RFQ closes follows the RFQ. Messages about your own quotes still go
+to the session that sent the quote.
 
 ## QuoteRequestAck (35=b)
 
@@ -201,6 +217,15 @@ If a new Quote is created when an existing quote for the same market already exi
 | 18 | ExecInst | Char | N | `6`=Post Only |
 | 79 | AllocAccount | Integer | N | Subaccount number (0-63). If provided, the quote will be created for the specified subaccount. |
 | 21015 | RestRemainder | Char | N | Y/N - Allow partial fills (default: N) |
+| 21048 | AllowedLegMisses | Integer | C | The number of selected legs that may lose while the RFQ's combo still pays, as you priced it. Required when the combo allows leg misses; see below |
+
+A combo's collection sets how many of its selected legs may lose while it still pays Yes: `0` for a standard
+combo, in which every leg must win. The RFQ notification carries the value in `AllowedLegMisses<21048>`, and REST
+returns it as `allowed_leg_misses` on the RFQ and its market.
+A Quote on a combo whose value is above `0` must carry the same value in `AllowedLegMisses<21048>`. Without
+it the Quote is rejected with a QuoteStatusReport whose `Text<58>` is `ALLOWED_LEG_MISSES_REQUIRED`; with
+another value, `ALLOWED_LEG_MISSES_MISMATCH`. Quotes on standard combos and on single markets need no tag.
+The same tag and rule apply to BatchQuote.
 
 ### Exchange → Creator (Quote Notification)
 
@@ -390,6 +415,7 @@ Exchange notifies that an RFQ creation request was rejected or that a quote requ
 | 20187 | MVEValidationReasonCode | String | C | Stable combo-validation reason code on invalid-combination rejects: `conflicting_leg_outcomes`, `duplicated_legs`, or `invalid_market_combination` (mirrors the REST error `code`) |
 | 20185 | NoMVEOffendingLegs | Integer | C | Number of offending MVE legs (repeating group). Present on invalid-combination rejects when the tickers are known |
 | 20186 | MVEOffendingMarketTicker | String | C | Market ticker of an offending leg. One entry per `NoMVEOffendingLegs` |
+| 21040 | RFQBatchId | UUID | C | ID of the RFQ batch, when the closed RFQ is a child of one |
 
 > [!NOTE]
 >

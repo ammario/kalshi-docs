@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/changelog
-lastmod: 2026-11-27T21:57:17.710Z
+lastmod: 2026-12-01T15:16:00.049Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -22,10 +22,110 @@ the `FIX` tag.
 
 **December 3, 2026**
 
+A child of an RFQ batch, sent to KalshiRFQ sessions as an ordinary
+QuoteRequest (35=R), now names its batch in `RFQBatchId<21040>`, the same
+value as `rfq_batch_id` on the WebSocket `rfq_created` message. The
+QuoteRequestReject (35=AG) sent when the child closes carries the same tag.
+RFQs outside a batch are unchanged. See
+[RFQ batch children](https://docs.kalshi.com/getting_started/rfqs.md#rfq-batch-children). If your FIX
+engine validates custom tags, load the updated
+[FIX dictionary](https://assets.kalshi.com/fix/kalshi-fix-dictionary.xml).
+
+**December 3, 2026**
+
+On the main Predictions WebSocket, offer `kalshi.predictions.sbe.v1` and check the negotiated
+subprotocol to receive binary data for order books, trades, tickers, fills, orders, positions, order groups, RFQs, CF Benchmarks and Pyth.
+The dedicated fill and order endpoint supports binary `fill` and `user_orders` updates. The external-feed endpoint supports binary CF Benchmarks and Pyth ticks.
+On the Margin WebSocket, offer `kalshi.margin.sbe.v1` for books, trades, tickers, fills, orders and order groups. Download the [Margin schema and decoding guide](https://docs.kalshi.com/margin-ws/websockets/binary-data.md).
+Send commands and read control responses as JSON text. JSON is the default for connections that omit
+the offer. See the [Predictions schema and client example](https://docs.kalshi.com/websockets/binary-data.md).
+
+**December 4, 2026**
+
+Combo markets and RFQs on combos now include `allowed_leg_misses`: the number of selected legs that may
+lose while the combo still pays Yes. `0` is a standard combo, in which every selected leg must win. The
+value is a property of the combo's collection and never changes.
+
+The field is present on every market and RFQ with `mve_collection_ticker` set, and omitted otherwise. It
+is returned by `GET /markets`, `GET /markets/{ticker}`, `GET /events`, `GET /events/{event_ticker}`,
+`GET /events/multivariate`, `GET /historical/markets`, `GET /historical/markets/{ticker}`,
+`GET /communications/rfqs`, `GET /communications/rfqs/{rfq_id}` and the RFQ batch endpoints.
+
+RFQ notifications carry it too: `allowed_leg_misses` on the WebSocket `rfq_created` and `rfq_batch_created`
+messages (`allowedLegMisses` in binary templates 16 and 21), and `AllowedLegMisses<21048>` on the FIX
+QuoteRequest and RFQ batch request sent to market makers.
+
+All existing combos return `0`. Price a combo from this value, not from its collection or series ticker.
+A combo whose collection no longer exists has no known rule: the field is omitted and quotes on it are
+refused, so do not treat a combo without the field as standard.
+
+A quote on a combo whose `allowed_leg_misses` is above `0` must state the same value. On REST, pass
+`allowed_leg_misses` on `POST /communications/quotes` and on the RFQ batch quote request; on FIX, pass
+`AllowedLegMisses<21048>` on Quote and BatchQuote. A quote that omits it is rejected with
+`allowed_leg_misses_required` (FIX `Text<58>` `ALLOWED_LEG_MISSES_REQUIRED`), and one that states another
+value with `allowed_leg_misses_mismatch` (`ALLOWED_LEG_MISSES_MISMATCH`). Quotes on standard combos and
+single markets are unchanged and need no field.
+
+**December 3, 2026**
+
+The margin market list and single-market endpoints include `expiration_ts` for markets with a scheduled expiration.
+
+**December 3, 2026**
+
+When `POST /communications/quotes` returns `409 quote_timed_out` for a
+temporary restriction, `X-Retry-After` specifies the remaining quote timeout duration in seconds.
+For the same temporary restriction, FIX quote status reports specify the duration in `RetryAfter<21047>`.
+
+**December 3, 2026**
+
+`GET /multivariate_event_collections` and `GET /multivariate_event_collections/{collection_ticker}`
+always return `false` for the deprecated `is_ordered` field. You can submit combo legs in any order.
+
+**December 3, 2026**
+
+* `POST /communications/quotes` returns `400` `invalid_parameters` when
+  `yes_bid` or `no_bid` doesn't parse or is \$1 or more, or when both are
+  zero, with the reason in `details`.
+  Previously `code` was built from the reason and changed with the value
+  sent (for example `invalid_yes_bid:_invalid_dollar_precision:_-1`).
+* An invalid `cursor` on `GET /events`, `GET /portfolio/positions`,
+  `GET /communications/rfqs`, `GET /communications/quotes`,
+  `GET /communications/rfq_batches`, `GET /milestones` and
+  `GET /multivariate_event_collections` still returns `400` `bad_request`,
+  and now has `details: "invalid cursor"`.
+* These `400` `bad_request` responses also carry the reason in `details`:
+  * `GET /events`: an unknown `status`, or a `limit` outside 0 to 200.
+  * `GET /events/{event_ticker}`: `exclude_markets` and
+    `with_nested_markets` both set.
+  * `GET /portfolio/positions`: an unknown `count_filter`,
+    `settlement_status` or `sort_by`.
+
+Other rejections on these endpoints are as before.
+
+HTTP statuses are unchanged.
+
+**December 3, 2026**
+
+KalshiRFQ sessions can now split RFQ notifications between them. Log each
+session on with the same `ShardFactor<21037>`, from 1 to 100, and its own
+`ShardKey<21038>`, and it receives only the RFQs on its shard, split by market
+ticker the way `shard_factor` and `shard_key` split the WebSocket
+`communications` channel. Messages about your own quotes still go to the
+session that sent the quote. See [Sharding](https://docs.kalshi.com/fix/rfq-messages.md#sharding).
+
+**December 3, 2026**
+
 `GET /portfolio/intra_exchange_instance_transfers` and
 `GET /portfolio/intra_exchange_instance_transfers/{transfer_id}` can return
 `status: failed`. A failed transfer was refused after it was requested: its
 amount returns to the source balance and never reaches the destination.
+
+**December 3, 2026**
+
+`GET /margin/markets/{ticker}` and `GET /margin/markets` return
+`taker_long_volume_24h` and `taker_short_volume_24h` when market stats are available.
+These fixed-point contract counts cover trades over the last 24 hours where the taker
+was the buyer or seller, respectively.
 
 **November 27, 2026**
 

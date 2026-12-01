@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/portfolio/intra-account-transfer
-lastmod: 2026-11-27T21:57:14.369Z
+lastmod: 2026-12-01T05:24:37.323Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -8,7 +8,7 @@ lastmod: 2026-11-27T21:57:14.369Z
 
 # Intra Account Transfer
 
-> Endpoint for transferring funds within the same account. Transfers out of the margin balance are refused with HTTP 403 and error code `permission_denied` (details: `margin withdrawals are temporarily disabled during settlement and funding`) from shortly before each scheduled settlement or funding run until that run has been processed, and while a cash corporate action is being processed. The details text is the same in each case. Retry with a backoff until the transfer is accepted.
+> Endpoint for transferring funds between your Predictions and Perps accounts. It is not available to FCM members or self-clearing members. Transfers out of the margin balance are refused with HTTP 403 and error code `permission_denied` (details: `margin withdrawals are temporarily disabled during settlement and funding`) from shortly before each scheduled settlement or funding run until that run has been processed, and while a cash corporate action is being processed. The details text is the same in each case. Retry with a backoff until the transfer is accepted.
 
 
 
@@ -58,9 +58,10 @@ paths:
         - portfolio
       summary: Intra Account Transfer
       description: >-
-        Endpoint for transferring funds within the same account. Transfers out
-        of the margin balance are refused with HTTP 403 and error code
-        `permission_denied` (details: `margin withdrawals are temporarily
+        Endpoint for transferring funds between your Predictions and Perps
+        accounts. It is not available to FCM members or self-clearing members.
+        Transfers out of the margin balance are refused with HTTP 403 and error
+        code `permission_denied` (details: `margin withdrawals are temporarily
         disabled during settlement and funding`) from shortly before each
         scheduled settlement or funding run until that run has been processed,
         and while a cash corporate action is being processed. The details text

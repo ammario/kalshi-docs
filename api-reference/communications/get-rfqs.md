@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/communications/get-rfqs
-lastmod: 2026-11-27T21:57:12.401Z
+lastmod: 2026-12-01T05:24:35.755Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -249,6 +249,20 @@ components:
             $ref: '#/components/schemas/MveSelectedLeg'
           description: Selected legs for the MVE collection
           x-go-type-skip-optional-pointer: true
+        allowed_leg_misses:
+          type: integer
+          minimum: 0
+          description: >-
+            For an RFQ on a combo (`mve_collection_ticker` is set), the number
+            of selected legs that may lose while the combo still pays Yes. `0`
+            is a standard combo, in which every selected leg must win. With `1`,
+            a combo of N legs pays Yes when at least N-1 legs win. The value is
+            a property of the collection and never changes. Present on every
+            combo RFQ and omitted otherwise, except for a combo whose collection
+            no longer exists: its rule is unknown, the field is omitted, and
+            quotes on it are refused. Price a combo from this value, not from
+            the collection ticker's name, and do not treat a combo without it as
+            standard.
         rest_remainder:
           type: boolean
           description: Whether to rest the remainder of the RFQ after execution

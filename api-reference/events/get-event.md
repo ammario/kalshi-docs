@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/events/get-event
-lastmod: 2026-11-27T21:57:11.802Z
+lastmod: 2026-12-01T05:24:35.128Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -538,6 +538,17 @@ components:
           items:
             $ref: '#/components/schemas/MveSelectedLeg'
           x-go-type-skip-optional-pointer: true
+        allowed_leg_misses:
+          type: integer
+          minimum: 0
+          description: >-
+            For a combo market (`mve_collection_ticker` is set), the number of
+            selected legs that may lose while the market still resolves Yes. `0`
+            is a standard combo, in which every selected leg must win. The value
+            is a property of the collection and never changes. Present on every
+            combo market and omitted otherwise, except for a combo whose
+            collection no longer exists: its rule is unknown and the field is
+            omitted. Do not treat a combo without it as standard.
         primary_participant_key:
           type: string
           nullable: true

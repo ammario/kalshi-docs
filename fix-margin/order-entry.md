@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix-margin/order-entry
-lastmod: 2026-11-25T20:49:08.932Z
+lastmod: 2026-12-01T17:14:32.152Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -347,7 +347,7 @@ The message model follows [FIX Latest Pre-Trade EP284 sections 8.1.13 and 19.1.1
 
 Every **KalshiNR** and **KalshiRT** session, including listener sessions, receives a `TradingSessionStatus (35=h)` when trading pauses or resumes exchange-wide and when the exchange pauses or resumes, for example during the [scheduled maintenance window](https://docs.kalshi.com/getting_started/maintenance_and_pauses.md). No request is needed. Each message carries the exchange's status after the change, and a message can repeat the previous status. KalshiMD sessions do not receive them. The status is exchange-wide; per-market trading hours and halts are not reported here.
 
-No status is sent at Logon. After every Logon, read `GET /trade-api/v2/margin/exchange/status` once. A `35=h` received after Logon supersedes that response, unless its status is `0`=Unknown or it is a resend. KalshiNR sends nothing missed while disconnected. KalshiRT also queues these messages while a session is logged out: each one advances the session's outgoing sequence number and can be resent with a ResendRequest within `MessageRetentionPeriod<20200>`, like its other messages. A resent `35=h` carries `PossDupFlag<43>`=`Y` and reports a change from before the resend, so it never overrides the REST response.
+No status is sent at Logon. After every Logon, read `GET /trade-api/v2/margin/exchange/status` once. A `35=h` received after Logon supersedes that response, unless its status is `0`=Unknown or it is a resend. KalshiNR sends nothing missed while disconnected. KalshiRT also queues these messages while a session is logged out: each one advances the session's outgoing sequence number and can be resent with a ResendRequest within `MessageRetentionPeriod<20200>`, like its other messages. A resent `35=h` carries `PossDupFlag<43>`=`Y` and can be older or newer than your REST read, so read `GET /trade-api/v2/margin/exchange/status` again once the resend completes.
 
 If your engine validates messages against a copy of the [Kalshi FIX dictionary](https://assets.kalshi.com/fix/kalshi-fix-dictionary.xml), load the current version, which adds message type `h` and fields 336, 340 and 342. An older copy rejects `35=h`.
 

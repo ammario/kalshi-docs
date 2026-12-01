@@ -185,8 +185,8 @@ operations:
                 position_fp:
                   type: string
                   description: Fixed-point net position (2 decimals)
-                  x-rust-type: common::types::Position
-                  x-rust-serialize-with: ws::dto::serde_money::serialize_position_fixed_point_count
+                  x-rust-type: i64
+                  x-rust-serialize-with: ws::dto::serde_money::serialize_centicount_fixed_point_count
                   x-parser-schema-id: <anonymous-schema-145>
                 position_cost_dollars:
                   type: string

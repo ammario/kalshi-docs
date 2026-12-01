@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix/authentication
-lastmod: 2026-11-19T16:47:47.600Z
+lastmod: 2026-11-30T16:28:56.857Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -60,6 +60,8 @@ The initiator sends a Logon message. The acceptor responds with either a Logon (
 | 21032 | UseCapReservation | Reserve event contract daily cap headroom on order entry and replace. **FCM members only, event-contract sessions only.** Replace requires `OrderID<37>`, only after that order's `ExecType=New<0>` report, one amend per order in flight. RFQ quote acceptances are not cap-reserved. | N |
 | 21035 | AutoTransfer | Set `Y` on each Logon to automatically move shared FCM collateral between exchange shards for new orders and replacements. **FCM event-contract order-entry sessions (`KalshiNR`/`KalshiRT`) only, excluding listeners.** Omit `ExDestination<100>` or use `-1`. Disable automatic rebalancing while this option is enabled. | N |
 | 21036 | BestQuoteOnly | Set `Y` on each Logon to receive only the best Yes and best No quotes of each RFQ the session creates, instead of every quote. See [Best Quote Only](https://docs.kalshi.com/fix/rfq-messages.md#best-quote-only). **KalshiRT event-contract sessions only, excluding listeners.** | N |
+| 21037 | ShardFactor | Split RFQ notifications into this many shards, from 1 to 100. The session receives only the shard named by `ShardKey<21038>`. See [Sharding](https://docs.kalshi.com/fix/rfq-messages.md#sharding). **KalshiRFQ sessions only.** | No sharding |
+| 21038 | ShardKey | The shard this session receives, from 0 to `ShardFactor<21037>` minus 1. Requires `ShardFactor<21037>`. **KalshiRFQ sessions only.** | 0 |
 
 ### Signature Generation
 

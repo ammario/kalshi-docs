@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin
-lastmod: 2026-11-26T02:37:56.296Z
+lastmod: 2026-12-01T02:13:59.011Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -24,6 +24,8 @@ The **Perps API** is how you trade Kalshi's perpetual futures. **"Perps", "margi
 Use the `external-api` hosts for perps REST. WebSocket and FIX use the separate perps hosts listed below.
 
 ### WebSocket API
+
+The Margin WebSocket supports opt-in binary market data and private trading updates. See [Binary Margin WebSocket data](https://docs.kalshi.com/margin-ws/websockets/binary-data.md) for the subscription channels and schema.
 
 | Environment | URL |
 | - | - |
@@ -72,7 +74,7 @@ The Perps API mirrors the event contract API (same auth, pagination, error forma
 
 **What's the same:** authentication, pagination, error format, and core order lifecycle (create, amend, decrease, cancel) all work identically, just under `/margin/*` instead of `/portfolio/*` and `/markets/*`.
 
-**Margin-specific additions:** beyond the mirrored order, market, and order-group endpoints, margin adds endpoints for account balance and risk, funding (estimated and historical rates, plus payment history), fee tiers, subaccounts, and transfers between your event-contract and margin balances. See the **REST** reference for the full list. Two things to know up front: the event-contract ↔ margin transfer (`/portfolio/intra_exchange_instance_transfer`) is **not yet available** (enabled with the production rollout), and you can call `/margin/enabled` to check whether margin is on for your account in a given environment.
+**Margin-specific additions:** beyond the mirrored order, market, and order-group endpoints, margin adds endpoints for account balance and risk, funding (estimated and historical rates, plus payment history), fee tiers, subaccounts, and transfers between your event-contract and margin balances. See the **REST** reference for the full list. Two things to know up front: the event-contract ↔ margin transfer (`/portfolio/intra_exchange_instance_transfer`) is available once margin is enabled, except to FCM members and self-clearing members (see [Balances and Transfers](https://docs.kalshi.com/getting_started/balances.md)), and you can call `/margin/enabled` to check whether margin is on for your account in a given environment.
 
 **Dollar precision:** existing fixed-point dollar response fields support up to 6 decimal places and retain their names. See [Perps Decimal Order Entry](https://docs.kalshi.com/margin/decimal-order-entry.md#api-changes).
 

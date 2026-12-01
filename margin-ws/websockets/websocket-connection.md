@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-ws/websockets/websocket-connection
-lastmod: 2026-05-31T16:40:03.791Z
+lastmod: 2026-12-01T02:13:59.011Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -9,7 +9,8 @@ lastmod: 2026-05-31T16:40:03.791Z
 # WebSocket Connection
 
 > Main WebSocket connection endpoint.
-Authentication is required during the WebSocket handshake.
+Authentication is required during the WebSocket handshake. Clients requesting binary data
+should verify the HTTP 101 response echoes `Sec-WebSocket-Protocol: kalshi.margin.sbe.v1`.
 
 
 
@@ -19,9 +20,14 @@ Authentication is required during the WebSocket handshake.
 ````yaml perps_asyncapi.yaml root
 id: root
 title: WebSocket Connection
-description: |
+description: >
   Main WebSocket connection endpoint.
-  Authentication is required during the WebSocket handshake.
+
+  Authentication is required during the WebSocket handshake. Clients requesting
+  binary data
+
+  should verify the HTTP 101 response echoes `Sec-WebSocket-Protocol:
+  kalshi.margin.sbe.v1`.
 servers:
   - id: production
     protocol: wss
@@ -109,7 +115,11 @@ operations:
                         required: false
                   - name: send_initial_snapshot
                     type: boolean
-                    description: Sends an initial snapshot for ticker subscriptions.
+                    description: >-
+                      Sends an initial snapshot, when available, for each market
+                      named in `market_ticker` or `market_tickers` on ticker
+                      subscriptions. A ticker subscription that names no markets
+                      gets none.
                     required: false
                   - name: skip_ticker_ack
                     type: boolean
@@ -215,7 +225,11 @@ operations:
                   x-parser-schema-id: <anonymous-schema-6>
                 send_initial_snapshot:
                   type: boolean
-                  description: Sends an initial snapshot for ticker subscriptions.
+                  description: >-
+                    Sends an initial snapshot, when available, for each market
+                    named in `market_ticker` or `market_tickers` on ticker
+                    subscriptions. A ticker subscription that names no markets
+                    gets none.
                   default: false
                   x-parser-schema-id: <anonymous-schema-7>
                 skip_ticker_ack:

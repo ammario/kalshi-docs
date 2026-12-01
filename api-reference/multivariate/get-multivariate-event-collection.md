@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/multivariate/get-multivariate-event-collection
-lastmod: 2026-11-27T21:57:13.524Z
+lastmod: 2026-12-01T05:24:36.389Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -168,10 +168,8 @@ components:
             passed as inputs to the Create endpoint.
         is_ordered:
           type: boolean
-          description: >-
-            Whether the collection is ordered. If true, the order of markets
-            passed into Create affects the output. If false, the order does not
-            matter.
+          deprecated: true
+          description: Legacy field. Always false.
         is_single_market_per_event:
           type: boolean
           description: >-

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/rfqs
-lastmod: 2026-11-19T03:50:28.528Z
+lastmod: 2026-12-01T15:16:00.049Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -96,9 +96,9 @@ post-only order would cross the book at execution, that cancellation counts
 toward the same quoting penalties as failing to confirm an accepted quote.
 Repeated failures can temporarily rate limit the maker's ability to create new
 quotes. While quoting is restricted, Create Quote returns `409`
-`quote_timed_out`. The code does not mean a quote expired, and retrying right
-away does not help. A temporary restriction clears by itself as the recent
-failures age out. If the refusals persist, contact support.
+`quote_timed_out`. For a temporary restriction, the `X-Retry-After` response
+header specifies the remaining quote timeout duration in seconds. If the
+restriction persists, contact support.
 
 ## Timing
 
@@ -139,8 +139,9 @@ A leg selection the exchange will not combine returns `400` with one of these `c
 An RFQ batch requests quotes on several combos at once, for example every
 parlay of a round robin. Each child of a batch is also an ordinary RFQ, with
 `rfq_batch_id` set: it arrives as `rfq_created` on WebSocket and as a
-`QuoteRequest` (`35=R`) on FIX, is listed by `GET /communications/rfqs`, and
-closes with `rfq_deleted` (`35=AG`) unless you traded it. You can quote it
+`QuoteRequest` (`35=R`) on FIX, where the batch ID is `RFQBatchId<21040>`, is
+listed by `GET /communications/rfqs`, and closes with `rfq_deleted` (`35=AG`)
+unless you traded it. You can quote it
 like any RFQ. Your quote competes with other makers' quotes on the batch, and
 the requester accepts every child at once, each at its best quote.
 

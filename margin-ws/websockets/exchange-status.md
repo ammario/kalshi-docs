@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-ws/websockets/exchange-status
-lastmod: 2026-11-25T17:25:46.464Z
+lastmod: 2026-12-01T17:14:32.152Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -14,6 +14,10 @@ Both flags mean the same as in `GET /trade-api/v2/margin/exchange/status`,
 and trading is open exchange-wide only while both are true. A message can repeat the current
 value. Per-market halts and trading-hours closes are sent on `market_lifecycle_v2`, not on this
 channel; a market is open only while both channels show it open.
+
+There is no snapshot: after subscribing, read `GET /trade-api/v2/margin/exchange/status` for
+the current values, and do both again after every reconnect. A message received after
+subscribing supersedes that response for the flag it carries.
 
 
 
@@ -39,6 +43,15 @@ description: >
   `market_lifecycle_v2`, not on this
 
   channel; a market is open only while both channels show it open.
+
+
+  There is no snapshot: after subscribing, read `GET
+  /trade-api/v2/margin/exchange/status` for
+
+  the current values, and do both again after every reconnect. A message
+  received after
+
+  subscribing supersedes that response for the flag it carries.
 servers:
   - id: production
     protocol: wss
@@ -125,7 +138,7 @@ operations:
             type:
               type: string
               const: exchange_status
-              x-parser-schema-id: <anonymous-schema-135>
+              x-parser-schema-id: <anonymous-schema-137>
             sid:
               type: integer
               description: >-
@@ -151,22 +164,22 @@ operations:
                   description: >-
                     False while the exchange is paused and accepts no state
                     changes. Present on exchange status messages.
-                  x-parser-schema-id: <anonymous-schema-137>
+                  x-parser-schema-id: <anonymous-schema-139>
                 trading_active:
                   type: boolean
                   description: >-
                     False while trading is paused exchange-wide; trading is open
                     only while both this and `exchange_active` are true. Present
                     on trading messages.
-                  x-parser-schema-id: <anonymous-schema-138>
+                  x-parser-schema-id: <anonymous-schema-140>
                 ts_ms:
                   type: integer
                   format: int64
                   description: >-
                     Unix timestamp in milliseconds when the exchange published
                     the change.
-                  x-parser-schema-id: <anonymous-schema-139>
-              x-parser-schema-id: <anonymous-schema-136>
+                  x-parser-schema-id: <anonymous-schema-141>
+              x-parser-schema-id: <anonymous-schema-138>
             sending_ts_ms:
               type: integer
               format: int64
