@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/portfolio/get-settlements
-lastmod: 2026-12-01T05:24:35.586Z
+lastmod: 2026-12-02T20:25:55.115Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -21,7 +21,7 @@ Available to direct member accounts. FCM member accounts receive 403 with code `
 openapi: 3.0.0
 info:
   title: Kalshi Trade API Manual Endpoints
-  version: 3.38.0
+  version: 3.39.0
   description: >-
     Manually defined OpenAPI spec for endpoints being migrated to spec-first
     approach
@@ -236,9 +236,18 @@ components:
           description: Total cost basis of all NO contracts in fixed-point dollars.
         revenue:
           type: integer
+          deprecated: true
           description: >-
-            Total revenue earned from this settlement in cents (winning
-            contracts pay out 100 cents each).
+            DEPRECATED: Total revenue earned from this settlement in cents,
+            rounded down to a whole cent. Use `revenue_dollars` instead.
+        revenue_dollars:
+          $ref: '#/components/schemas/FixedPointDollars'
+          description: >-
+            Total payout for this position after any settlement rounding fee, in
+            fixed-point dollars. Exact where `revenue` drops a fraction of a
+            cent. Always returned; not listed as required so that a client
+            generated from this spec still reads responses from a server that
+            predates the field.
         settled_time:
           type: string
           format: date-time
@@ -250,7 +259,19 @@ components:
         value:
           type: integer
           nullable: true
-          description: Payout of a single yes contract in cents.
+          deprecated: true
+          description: >-
+            DEPRECATED: Payout of a single yes contract in cents, rounded down
+            to a whole cent. Use `value_dollars` instead.
+        value_dollars:
+          $ref: '#/components/schemas/FixedPointDollars'
+          nullable: true
+          x-omitempty: true
+          description: >-
+            Exact payout of a single yes contract in fixed-point dollars. A
+            scalar market can pay a fraction of a cent, which `value` drops.
+            Omitted, like `value`, when the market has no recorded settlement
+            value, which is not the same as a payout of `"0.0000"`.
     ErrorResponse:
       type: object
       properties:

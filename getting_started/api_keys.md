@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/api_keys
-lastmod: 2026-11-19T03:50:28.528Z
+lastmod: 2026-12-02T00:23:54.063Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -266,7 +266,7 @@ A parent scope grants its child scopes: `write` covers `write::trade`, `write::t
 | Block trade proposal create and cancel | `write::trade` |
 | Perps order, order group and exit trigger writes (`/margin/orders...`, `/margin/order_groups/...`, `/margin/.../exit_trigger`) | `write::trade` |
 | FCM position transfers (`POST /fcm/positions/transfers`, `POST /margin/fcm/positions/transfers`) | `write::trade` |
-| FCM subtrader creation and risk settings: `POST /fcm/subtraders`, `POST /margin/fcm/subtraders`, and `PUT` or `DELETE` on `/fcm/subtraders/event_contract_daily_cap`, `/fcm/subtraders/blocked_categories` (`PUT` only), `/margin/fcm/subtraders/risk_controls` and `/margin/fcm/notional_risk_limit` | `write::fcm_risk` |
+| FCM subtrader creation and risk settings: `POST /fcm/subtraders`, `POST /margin/fcm/subtraders`, and `PUT` or `DELETE` on `/fcm/subtraders/event_contract_daily_cap`, `/fcm/subtraders/blocked_categories` (`PUT` only), `/margin/fcm/subtraders/risk_controls`, `/margin/fcm/notional_risk_limit` and `/margin/fcm/im_cap` | `write::fcm_risk` |
 | Block trade proposal accept and reject | `write::block_trade_accept` |
 | `POST /portfolio/intra_exchange_instance_transfer`, `POST /portfolio/subaccounts/transfer`, `POST /portfolio/target_balance_allocation`, `POST /portfolio/margin/subaccounts/transfer` | `write::transfer` |
 | API key create and delete, `POST /portfolio/subaccounts`, `PUT /portfolio/subaccounts/netting`, `POST /account/api_usage_level/upgrade` | `write` |

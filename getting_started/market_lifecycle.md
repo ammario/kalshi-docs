@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/market_lifecycle
-lastmod: 2026-11-12T17:58:53.976Z
+lastmod: 2026-12-02T14:26:33.388Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -80,16 +80,42 @@ Once `close_time` passes, all order operations, including cancellations, are rej
 
 ## WebSocket
 
-Market lifecycle events are delivered on two channels:
+Market lifecycle events are delivered on three channels:
 
 | Channel | Markets covered | Event types |
 | - | - | - |
-| `market_lifecycle_v2` | All markets except MVE (`KXMVE*`) | `created`, `activated`, `deactivated`, `close_date_updated`, `determined`, `settled`, `metadata_updated` |
+| `market_lifecycle_v2` | All markets except MVE (`KXMVE*`) and cover (`KXRFQ*`) | `created`, `activated`, `deactivated`, `close_date_updated`, `determined`, `settled`, `metadata_updated` |
 | `multivariate_market_lifecycle` | MVE markets only (`KXMVE*`) | `created`, `activated`, `deactivated`, `close_date_updated`, `determined`, `settled` |
+| `cover_market_lifecycle` | Cover markets only (`KXRFQ*`) | `created`, `activated`, `deactivated`, `close_date_updated`, `determined`, `settled` |
 
-Both channels also emit `event_lifecycle` messages when new events are created.
+All three channels also emit `event_lifecycle` messages when new events are created.
 
 The `market_lifecycle_v2` channel additionally emits `event_fee_update` messages when an event-level fee override is set or cleared.
+It emits `milestone_updated` when a field returned by `GET /milestones/{milestone_id}`
+changes on an existing milestone. This includes edits to team IDs, other `details`,
+ticker links, dates, text, and public source IDs. A change to `last_updated_ts` alone
+does not trigger a message. The `msg.milestone` object is the full public milestone at
+that revision. When `last_updated_ts_us` is newer than your saved revision, replace
+your local milestone with that object. Team, competitor, and other type-specific
+fields are in `milestone.details`.
+
+If the ID was deleted and reused, an equal revision can still describe the deleted
+milestone. Wait for a read that has reached the replacement's creation revision, or
+verify a field known to distinguish the replacement. Until then, treat the mapping
+as unconfirmed.
+
+Delivery is best effort. A correction can be missed while the socket stays connected
+and its sequence numbers stay consecutive. Reconcile periodically and after reconnecting.
+
+1. Record when the REST scan starts. Query from the start of your last completed REST
+   scan minus an overlap for replica lag, cache age, clock skew, and whole-second
+   rounding. For example, `GET /milestones?limit=500&min_updated_ts=1796140000`
+   uses a cutoff in Unix seconds. For an initial scan, omit `min_updated_ts`.
+2. Pass each returned `cursor` on the next request with the same cutoff and `limit`
+   until the cursor is empty. Deduplicate by milestone ID and revision across pages,
+   scans, and WebSocket updates.
+3. After every page succeeds, save this scan's start time as the next checkpoint.
+   A failed scan retains the previous checkpoint. WebSocket timestamps do not advance it.
 
 The WebSocket `settled` event corresponds to settlement being processed; in REST, settled markets end up at `finalized`.
 

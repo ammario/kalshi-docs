@@ -118,19 +118,40 @@ operations:
                     required: true
                   - name: volume_fp
                     type: string
-                    description: Fixed-point total contracts traded (2 decimals)
+                    description: >
+                      Fixed-point total contracts traded (2 decimals)
+
+
+                      Counted on both the YES and NO side of each trade; divide
+                      by 2 to compare with the REST market `volume_fp`.
                     required: true
                   - name: open_interest_fp
                     type: string
-                    description: Fixed-point open interest (2 decimals)
+                    description: >
+                      Fixed-point open interest (2 decimals)
+
+
+                      Counted on both the YES and NO side of each contract;
+                      divide by 2 to compare with the REST market
+                      `open_interest_fp`.
                     required: true
                   - name: dollar_volume
                     type: integer
-                    description: Signed whole-dollar cumulative traded notional
+                    description: >
+                      Signed whole-dollar cumulative traded notional
+
+
+                      Counted on one side at $1 per contract; matches the REST
+                      market `volume_fp` rounded down to whole dollars.
                     required: true
                   - name: dollar_open_interest
                     type: integer
-                    description: Signed whole-dollar open-interest notional
+                    description: >
+                      Signed whole-dollar open-interest notional
+
+
+                      Counted on one side at $1 per contract; matches the REST
+                      market `open_interest_fp` rounded down to whole dollars.
                     required: true
                   - name: yes_bid_size_fp
                     type: string
@@ -238,23 +259,43 @@ operations:
                   x-parser-schema-id: <anonymous-schema-108>
                 volume_fp:
                   type: string
-                  description: Fixed-point total contracts traded (2 decimals)
+                  description: >
+                    Fixed-point total contracts traded (2 decimals)
+
+
+                    Counted on both the YES and NO side of each trade; divide by
+                    2 to compare with the REST market `volume_fp`.
                   x-rust-type: i64
                   x-rust-serialize-with: ws::dto::serde_money::serialize_centicount_fixed_point_count
                   x-parser-schema-id: <anonymous-schema-109>
                 open_interest_fp:
                   type: string
-                  description: Fixed-point open interest (2 decimals)
+                  description: >
+                    Fixed-point open interest (2 decimals)
+
+
+                    Counted on both the YES and NO side of each contract; divide
+                    by 2 to compare with the REST market `open_interest_fp`.
                   x-rust-type: i64
                   x-rust-serialize-with: ws::dto::serde_money::serialize_centicount_fixed_point_count
                   x-parser-schema-id: <anonymous-schema-110>
                 dollar_volume:
                   type: integer
-                  description: Signed whole-dollar cumulative traded notional
+                  description: >
+                    Signed whole-dollar cumulative traded notional
+
+
+                    Counted on one side at $1 per contract; matches the REST
+                    market `volume_fp` rounded down to whole dollars.
                   x-parser-schema-id: <anonymous-schema-111>
                 dollar_open_interest:
                   type: integer
-                  description: Signed whole-dollar open-interest notional
+                  description: >
+                    Signed whole-dollar open-interest notional
+
+
+                    Counted on one side at $1 per contract; matches the REST
+                    market `open_interest_fp` rounded down to whole dollars.
                   x-parser-schema-id: <anonymous-schema-112>
                 yes_bid_size_fp:
                   type: string

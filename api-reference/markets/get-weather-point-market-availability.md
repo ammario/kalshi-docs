@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/markets/get-weather-point-market-availability
-lastmod: 2026-12-01T05:24:36.317Z
+lastmod: 2026-12-02T20:25:55.992Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -8,7 +8,7 @@ lastmod: 2026-12-01T05:24:36.317Z
 
 # Get Weather Point Market Availability
 
-> Returns which on-request weather markets can be created: whether
+> Returns which weather cover markets can be created: whether
 creation is on, the NOAA MRMS domains a location may lie in, and the
 domains each offered variable may use. A variable missing from
 `variables` can't be created. `max_window_days` and
@@ -27,7 +27,7 @@ when its grid cell is entirely over open water or outside US land.
 openapi: 3.0.0
 info:
   title: Kalshi Trade API Manual Endpoints
-  version: 3.38.0
+  version: 3.39.0
   description: >-
     Manually defined OpenAPI spec for endpoints being migrated to spec-first
     approach
@@ -79,7 +79,7 @@ paths:
         - markets
       summary: Get Weather Point Market Availability
       description: |
-        Returns which on-request weather markets can be created: whether
+        Returns which weather cover markets can be created: whether
         creation is on, the NOAA MRMS domains a location may lie in, and the
         domains each offered variable may use. A variable missing from
         `variables` can't be created. `max_window_days` and

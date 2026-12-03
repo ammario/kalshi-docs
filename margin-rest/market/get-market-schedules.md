@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/market/get-market-schedules
-lastmod: 2026-12-01T05:24:37.072Z
+lastmod: 2026-12-02T20:25:57.007Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt

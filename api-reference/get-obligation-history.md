@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/get-obligation-history
-lastmod: 2026-12-01T05:24:34.479Z
+lastmod: 2026-12-02T20:25:53.650Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -8,7 +8,7 @@ lastmod: 2026-12-01T05:24:34.479Z
 
 # Get Obligation History
 
-> Completed obligations from previous settlements, ordered by most recent first. Each settlement cycle produces at most one obligation per asset class, and none when nothing settles in it (no PnL in any market, no fees and no maintenance margin change). Markets whose PnL offsets still produce an obligation, at $0.
+> Completed obligations from previous settlements, ordered by most recent first. Each asset class can have a settlement obligation and a separate tax withholding debit. Sum their signed amounts to get net cash. Markets whose PnL offsets still produce a settlement obligation at $0.
 
 
 
@@ -60,10 +60,9 @@ paths:
       summary: Get Obligation History
       description: >-
         Completed obligations from previous settlements, ordered by most recent
-        first. Each settlement cycle produces at most one obligation per asset
-        class, and none when nothing settles in it (no PnL in any market, no
-        fees and no maintenance margin change). Markets whose PnL offsets still
-        produce an obligation, at $0.
+        first. Each asset class can have a settlement obligation and a separate
+        tax withholding debit. Sum their signed amounts to get net cash. Markets
+        whose PnL offsets still produce a settlement obligation at $0.
       operationId: GetObligationHistory
       parameters:
         - name: limit
@@ -219,6 +218,7 @@ components:
       required:
         - id
         - user_id
+        - obligation_type
         - amount_centicents
         - amount_fp
         - fees_centicents
@@ -233,22 +233,29 @@ components:
           type: string
         user_id:
           type: string
+        obligation_type:
+          type: string
+          description: >-
+            InstitutionalPay and InstitutionalReceive settle cash before tax.
+            InstitutionalWithholding settles the separate tax debit.
         amount_centicents:
           type: integer
           format: int64
           description: |
-            Net settlement amount in USD as centicents (1 USD = 10,000
+            Signed obligation amount in USD as centicents (1 USD = 10,000
             centicents). Monetary fields ending in `_centicents` are integer
             centicents; where an `_fp` counterpart exists, it carries the same
             amount as a fixed-point dollar string with 6 decimal places. Total
-            the clearing member owes or is owed, inclusive of PnL, fees, and
-            maintenance margin changes. Negative means the clearing member pays
+            the clearing member owes or is owed, including PnL, fees, and
+            maintenance margin changes, before tax withholding.
+            For a withholding obligation, the amount is the tax debit.
+            Negative means the clearing member pays
             Kalshi Klear; positive means Kalshi Klear pays the clearing member.
         amount_fp:
           type: string
           description: >-
-            amount_centicents as a fixed-point dollar string with 6 decimal
-            places (e.g. "10005.000000").
+            Signed amount of this obligation as a fixed-point dollar string with
+            6 decimal places (e.g. "10005.000000").
         fees_centicents:
           type: integer
           format: int64
@@ -277,11 +284,13 @@ components:
           type: integer
           format: int64
           description: >-
-            Total PnL for this settlement period; the sum of the settlement
-            details for this settlement cycle.
+            Sum of the settlement details’ PnL for this cycle before tax
+            withholding.
         pnl_fp:
           type: string
-          description: pnl_centicents as a fixed-point dollar string with 6 decimal places.
+          description: >-
+            Total PnL before tax withholding as a fixed-point dollar string with
+            6 decimal places.
         execution_time:
           type: string
           format: date-time
@@ -464,6 +473,9 @@ components:
         - payment_time
         - settlement_execution_time
         - created_ts
+        - withholding_fp
+        - withholding_rate_bps
+        - withholding_reason
       properties:
         id:
           type: string
@@ -494,13 +506,14 @@ components:
           type: integer
           format: int64
           description: >-
-            Signed cash amount; positive when received and negative when paid.
-            For splits this is cash in lieu and excludes position revaluation.
+            Signed gross cash amount before withholding, positive when received
+            and negative when paid. For splits this is cash in lieu and excludes
+            position revaluation.
         payment_amount_fp:
           type: string
           description: >-
-            payment_amount_centicents as a fixed-point dollar string with 6
-            decimal places.
+            Gross cash amount before withholding as a fixed-point dollar string
+            with 6 decimal places.
         payment_time:
           type: string
           format: date-time
@@ -526,6 +539,18 @@ components:
           type: string
           format: date-time
           description: Time the payment row was created.
+        withholding_fp:
+          type: string
+          description: >-
+            Tax withheld from this payment as a fixed-point dollar string with 6
+            decimal places.
+        withholding_rate_bps:
+          type: integer
+          format: int32
+          description: Tax rate applied at issuance in basis points.
+        withholding_reason:
+          type: string
+          description: Reason for tax withheld when the payment was issued.
     AssetClass:
       type: string
       enum:

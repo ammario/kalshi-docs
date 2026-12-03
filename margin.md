@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin
-lastmod: 2026-12-01T02:13:59.011Z
+lastmod: 2026-12-02T00:00:27.026Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -93,7 +93,7 @@ The Perps API mirrors the event contract API (same auth, pagination, error forma
 
 **Margin-only channel:** `corporate_actions` (corporate action notices for single-stock perps; no snapshot on subscribe)
 
-**Not available on margin:** `market_positions`, `multivariate_market_lifecycle`, `multivariate`, `communications`
+**Not available on margin:** `market_positions`, `multivariate_market_lifecycle`, `cover_market_lifecycle`, `multivariate`, `communications`
 
 **Timestamp convention:** all timestamp fields in margin WebSocket payloads use Unix epoch milliseconds and an `_ms` suffix.
 

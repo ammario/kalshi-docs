@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/orders/amend-order
-lastmod: 2026-12-01T05:24:37.045Z
+lastmod: 2026-12-02T20:25:56.970Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -117,7 +117,6 @@ components:
       type: object
       required:
         - side
-        - price
         - count
       properties:
         ticker:
@@ -140,9 +139,12 @@ components:
           x-oapi-codegen-extra-tags:
             validate: required,oneof=bid ask
         price:
-          $ref: '#/components/schemas/FixedPointDollars'
-          description: Updated price for the order in fixed-point dollars.
-          x-go-type-skip-optional-pointer: true
+          allOf:
+            - $ref: '#/components/schemas/FixedPointDollars'
+          description: >-
+            New limit price in fixed-point dollars. Omit to keep the resting
+            price. Native markets reject an explicit "0.0000", which requests a
+            price change.
         count:
           $ref: '#/components/schemas/FixedPointCount'
           description: String representation of the updated quantity for the order.
@@ -162,8 +164,8 @@ components:
           description: >-
             New Unix expiration timestamp in seconds. Omit to preserve the
             current expiry, or use 0 to remove it (good-till-canceled). A
-            nonzero expiry must be in the future. Send the current price and
-            total quantity for an expiry-only amendment; this preserves queue
+            nonzero expiry must be in the future. For an expiry-only amendment,
+            omit the price and send the current total quantity to preserve queue
             position.
     AmendMarginOrderResponse:
       type: object

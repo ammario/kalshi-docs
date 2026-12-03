@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/changelog
-lastmod: 2026-12-01T15:16:00.049Z
+lastmod: 2026-12-02T22:08:17.341Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -19,6 +19,81 @@ Predictions and Margin exchanges. Use the entry tags to filter by API
 surface (`REST`, `WebSocket`, `FIX`) or exchange (`Predictions`, `Margin`).
 FIX API changes, previously tracked on a separate page, now live here under
 the `FIX` tag.
+
+**December 10, 2026**
+
+Predictions and Margin REST amend requests no longer require `price`. Omit it
+to keep the order's resting price, for example on a size-only or expiry-only
+amendment. A `price` of `"0.0000"` is a request to change the price. Event
+markets and native Margin markets now reject it; it used to keep the resting
+price.
+
+FIX replace (`35=G`) still keeps the resting price when `Price` (`44`) is
+omitted. Event markets and native Margin markets now reject `44=0`; it used
+to keep the resting price.
+
+**December 15, 2026**
+
+For Metals, Energy, and Indices, the [decimal order entry rollout date](https://docs.kalshi.com/margin/decimal-order-entry.md#rollout-timeline) has been amended from December 10 to December 15.
+The Trailing Equities rollout has been amended from December 10 to December 11.
+
+**December 3, 2026**
+
+Settlements returned by `GET /portfolio/settlements` now include `value_dollars`: the payout of a single
+Yes contract as a fixed-point dollar string, the same value as the market's `settlement_value_dollars`. Both
+`value` and `value_dollars` are omitted when the market has no recorded settlement value; an omitted field
+is not a payout of `"0.0000"`.
+
+Settlements also include `revenue_dollars`: the total revenue of the settlement as a fixed-point dollar
+string. It is on every settlement the API returns.
+
+The existing `value` and `revenue` fields are now deprecated in favor of `value_dollars` and
+`revenue_dollars`. Both are in whole cents and round down, so a scalar market that pays a fraction of a cent,
+such as a combo that allows leg misses settling at `"0.0081"`, reads `value: 0`, and one contract of it reads
+`revenue: 0`. They keep their current behavior and have no removal date yet.
+
+**December 3, 2026**
+
+Two values that can carry fractions of a cent were stated only in whole cents, rounded down. Each now has a
+fixed-point dollar string beside it, in the same format as the rest of the API:
+
+| Endpoint | New field | Replaces |
+| - | - | - |
+| `GET /portfolio/balance` | `portfolio_value_dollars` | `portfolio_value` (cents) |
+| `GET /portfolio/summary/total_resting_order_value` | `total_resting_order_value_dollars` | `total_resting_order_value` (cents) |
+
+The integer fields are now deprecated in favor of the new ones. They keep their current values and have no
+removal date yet. The new fields are on every response but are not listed as required in the schema, so a
+client generated from it still reads responses from before the rollout.
+
+**December 3, 2026**
+
+The FIX dictionary and the [RFQ messages](https://docs.kalshi.com/fix/rfq-messages.md#rfq-batches) page now describe the RFQ batch
+messages for market makers: RFQBatchRequest (`35=URB`), RFQBatchCancelStatus (`URS`), BatchQuote (`UQB`),
+BatchQuoteStatusReport (`UQS`), BatchQuoteCancel (`UQX`), BatchQuoteConfirm (`UQC`) and
+BatchQuoteConfirmStatus (`UQD`), and the `ReceiveRFQBatches<21045>` Logon option. That option subscribes a
+KalshiRFQ session to whole-batch announcements, batch closes, and the status of batch quotes placed outside
+FIX; replies to the batch messages a session sends arrive without it. The messages themselves are unchanged.
+
+**December 10, 2026**
+
+`GET /dlp_programs` lists the Designated Liquidity Provider (DLP) programs
+from the public listing behind the DLP Rewards page:
+
+* `bidding_periods`: the programs of rounds taking bids now, each with its
+  series, incentive period, how many DLPs it seeks (`target_dlps`) and when
+  bidding closes (`closes_ts`).
+* `incentivized_series`: the programs whose DLPs are selected and whose
+  incentive period has not ended, each with how many were selected
+  (`selected_dlps`).
+
+**December 3, 2026**
+
+Subscribers to `market_lifecycle_v2` receive `milestone_updated` when a public field
+on an existing milestone changes. Timestamp-only updates are skipped. The message
+includes the milestone ID, update time in Unix microseconds, and the full public
+milestone returned by Get Milestone. See the
+[market lifecycle channel](https://docs.kalshi.com/websockets/market-and-event-lifecycle.md).
 
 **December 3, 2026**
 

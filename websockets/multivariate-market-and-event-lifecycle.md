@@ -271,7 +271,7 @@ operations:
             type:
               type: string
               const: multivariate_market_lifecycle
-              x-parser-schema-id: <anonymous-schema-204>
+              x-parser-schema-id: <anonymous-schema-209>
             sid: &ref_1
               type: integer
               description: >-
@@ -305,7 +305,7 @@ operations:
                     created. Identifier for the exchange shard the market lives
                     on
                   x-rust-type: i32
-                  x-parser-schema-id: <anonymous-schema-206>
+                  x-parser-schema-id: <anonymous-schema-211>
                 open_ts:
                   type: integer
                   description: >-
@@ -313,7 +313,7 @@ operations:
                     created. Unix timestamp for when the market opened (in
                     seconds)
                   format: int64
-                  x-parser-schema-id: <anonymous-schema-207>
+                  x-parser-schema-id: <anonymous-schema-212>
                 close_ts:
                   type: integer
                   description: >-
@@ -322,7 +322,7 @@ operations:
                     for when the market is scheduled to close (in seconds). Will
                     be updated in case of early determination markets
                   format: int64
-                  x-parser-schema-id: <anonymous-schema-208>
+                  x-parser-schema-id: <anonymous-schema-213>
                 determination_ts:
                   type: integer
                   description: >-
@@ -330,7 +330,7 @@ operations:
                     determined. Unix timestamp for when the market is determined
                     (in seconds)
                   format: int64
-                  x-parser-schema-id: <anonymous-schema-209>
+                  x-parser-schema-id: <anonymous-schema-214>
                 settled_ts:
                   type: integer
                   description: >-
@@ -338,13 +338,13 @@ operations:
                     settled. Unix timestamp for when the market is settled (in
                     seconds)
                   format: int64
-                  x-parser-schema-id: <anonymous-schema-210>
+                  x-parser-schema-id: <anonymous-schema-215>
                 result:
                   type: string
                   description: >-
                     Optional - This key will ONLY exist when the market is
                     determined. Result of the market
-                  x-parser-schema-id: <anonymous-schema-211>
+                  x-parser-schema-id: <anonymous-schema-216>
                 settlement_value:
                   type: string
                   description: >-
@@ -353,7 +353,7 @@ operations:
                     dollars (e.g. "0.5000")
                   x-rust-type: common::types::Price
                   x-rust-serialize-with: ws::dto::serde_money::serialize_option_price_dollars
-                  x-parser-schema-id: <anonymous-schema-212>
+                  x-parser-schema-id: <anonymous-schema-217>
                 is_deactivated:
                   type: boolean
                   description: >-
@@ -361,7 +361,7 @@ operations:
                     paused/unpaused. Boolean flag to indicate if trading is
                     paused on an open market. This should only be interpreted
                     for an open market
-                  x-parser-schema-id: <anonymous-schema-213>
+                  x-parser-schema-id: <anonymous-schema-218>
                 additional_metadata:
                   type: object
                   required:
@@ -440,7 +440,7 @@ operations:
                     - close_date_updated
                     - determined
                     - settled
-                  x-parser-schema-id: <anonymous-schema-214>
+                  x-parser-schema-id: <anonymous-schema-219>
                 price_level_structure:
                   type: string
                   description: >-
@@ -462,7 +462,7 @@ operations:
                     - center_centi_edge_centi_cent
                     - center_deci_edge_centi_cent
                   x-parser-schema-id: lifecyclePriceLevelStructure
-              x-parser-schema-id: <anonymous-schema-205>
+              x-parser-schema-id: <anonymous-schema-210>
             sending_ts_ms: &ref_3
               type: integer
               format: int64

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/portfolio/get-balance
-lastmod: 2026-12-01T05:24:35.437Z
+lastmod: 2026-12-02T20:25:54.922Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -23,7 +23,7 @@ For per-subaccount balances, use `GET /portfolio/subaccounts/balances`. It retur
 openapi: 3.0.0
 info:
   title: Kalshi Trade API Manual Endpoints
-  version: 3.38.0
+  version: 3.39.0
   description: >-
     Manually defined OpenAPI spec for endpoints being migrated to spec-first
     approach
@@ -163,10 +163,18 @@ components:
         portfolio_value:
           type: integer
           format: int64
+          deprecated: true
           description: >-
-            Member's portfolio value in cents for the requested account and
-            exchange index. It includes all exchange indexes when
-            `exchange_index` is omitted.
+            DEPRECATED: Member's portfolio value in cents, rounded down to a
+            whole cent, for the requested account and exchange index. It
+            includes all exchange indexes when `exchange_index` is omitted. Use
+            `portfolio_value_dollars` instead.
+        portfolio_value_dollars:
+          $ref: '#/components/schemas/FixedPointDollars'
+          description: >-
+            Member's portfolio value as a fixed-point dollar string for the
+            requested account and exchange index. It includes all exchange
+            indexes when `exchange_index` is omitted.
         updated_ts:
           type: integer
           format: int64

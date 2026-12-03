@@ -1,16 +1,16 @@
 ---
 url: https://docs.kalshi.com/getting_started/concert_rfqs
-lastmod: 2026-11-24T21:38:03.850Z
+lastmod: 2026-12-02T00:21:23.400Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# On-Request Concert Markets
+# Concert Cover Markets
 
 > Create a market on whether a concert is postponed or canceled, then trade it through an RFQ
 
-On-request concert markets let you trade whether a concert is called off: one show, on the date it is scheduled for, and what counts as called off. The market doesn't exist until someone asks for it. You create it with one request, then trade it through the [RFQ system](https://docs.kalshi.com/getting_started/rfqs.md).
+Concert cover markets let you trade whether a concert is called off: one show, on the date it is scheduled for, and what counts as called off. The market doesn't exist until someone asks for it. You create it with one request, then trade it through the [RFQ system](https://docs.kalshi.com/getting_started/rfqs.md).
 
 ## Flow
 
@@ -174,7 +174,7 @@ Series starting with `KXRFQ` are left out of unscoped listings, so that markets 
 * `GET /markets` and `GET /historical/markets` skip them unless the request sets `series_ticker`, `event_ticker` or `tickers` to one of them. On `GET /markets`, `mve_filter=exclude` skips them even then. `GET /historical/markets` takes only one of those four filters at a time.
 * `GET /markets/trades` and `GET /historical/trades` skip their trades unless the request sets `ticker`.
 * `GET /events` leaves them out, including when the request sets `series_ticker` to one of their series. `GET /series` leaves their series out.
-* The WebSocket `trade` and `ticker` channels deliver them only to subscriptions that list the market. `market_lifecycle_v2` leaves them out.
+* The WebSocket `trade` and `ticker` channels deliver them only to subscriptions that list the market. `market_lifecycle_v2` leaves them out; `cover_market_lifecycle` carries their lifecycle.
 
 Fetching one by ticker works as for any market: `GET /markets/{ticker}`, `GET /events/{event_ticker}` and `GET /series/{series_ticker}`.
 

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix-margin/order-entry
-lastmod: 2026-12-01T17:14:32.152Z
+lastmod: 2026-12-02T20:26:01.259Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -69,7 +69,7 @@ are unchanged.
 | 38 | OrderQty | Decimal | Y | New total quantity for the order |
 | 40 | OrdType | Char | Y | Supported value: `2 = Limit` |
 | 41 | OrigClOrdID | String | Y | ClOrderID of the order to modify |
-| 44 | Price | Decimal | N | New fixed-point dollar price |
+| 44 | Price | Decimal | N | New fixed-point dollar price. Omit to keep the current limit price. Native markets reject an explicit zero. |
 | 50 | SenderSubID | String | N | Header field identifying the operator performing this modification; printable ASCII, max 16 characters. |
 | 54 | Side | Char | Y | Must match the original order side |
 | 55 | Symbol | String | Y | Must match the original margin market ticker |
@@ -200,6 +200,7 @@ Common values include:
 * `REDUCE_ONLY`
 * `NOTIONAL_RISK_LIMIT_EXCEEDED` - OrdRejReason "Order exceeds limit"
 * `FCM_CUSTOMER_ACCOUNT_IM_CAP_EXCEEDED` - the order would exceed the initial-margin cap set for the FCM customer account. OrdRejReason "Order exceeds limit"
+* `FCM_ACCOUNT_IM_CAP_EXCEEDED` - the order would raise the FCM's initial margin, summed over all of its customer accounts, above the cap set on the whole FCM account. OrdRejReason "Order exceeds limit" (CxlRejReason "Other" on cancel and replace)
 * `STOCK_PERPS_APPLICATION_REQUIRED` - the account needs an approved stocks application for this market. OrdRejReason "Other"
 * `TRADING_BLOCKED` - the account is not permitted to place this order. OrdRejReason "Other"
 * `Service busy, please retry` - the gateway could not queue the request, so it was not applied. Resend it. OrdRejReason "Other" (CxlRejReason "Other" on cancel and replace)

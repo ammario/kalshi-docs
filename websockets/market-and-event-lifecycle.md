@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/websockets/market-and-event-lifecycle
-lastmod: 2026-05-31T16:40:12.341Z
+lastmod: 2026-12-02T14:26:33.388Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -8,11 +8,11 @@ lastmod: 2026-05-31T16:40:12.341Z
 
 # Market & Event Lifecycle
 
-> Market state changes and event creation notifications.
+> Market state changes, event creation notifications, and milestone metadata updates.
 
 **Requirements:**
 - No additional channel-level authentication beyond the authenticated WebSocket connection
-- Receives all market and event lifecycle notifications (`market_ticker` filters are not supported)
+- Receives lifecycle notifications for all markets and events except multivariate ones (tickers starting with `KXMVE`, sent on `multivariate_market_lifecycle`) and cover markets (tickers starting with `KXRFQ`, sent on `cover_market_lifecycle`); `market_ticker` filters are not supported
 - Event creation notifications
 
 **Use case:** Tracking market lifecycle including creation, de(activation), close date changes, determination, settlement, price level structure changes, and metadata updates
@@ -26,7 +26,8 @@ lastmod: 2026-05-31T16:40:12.341Z
 id: market_lifecycle_v2
 title: Market & Event Lifecycle
 description: >
-  Market state changes and event creation notifications.
+  Market state changes, event creation notifications, and milestone metadata
+  updates.
 
 
   **Requirements:**
@@ -34,8 +35,11 @@ description: >
   - No additional channel-level authentication beyond the authenticated
   WebSocket connection
 
-  - Receives all market and event lifecycle notifications (`market_ticker`
-  filters are not supported)
+  - Receives lifecycle notifications for all markets and events except
+  multivariate ones (tickers starting with `KXMVE`, sent on
+  `multivariate_market_lifecycle`) and cover markets (tickers starting with
+  `KXRFQ`, sent on `cover_market_lifecycle`); `market_ticker` filters are not
+  supported
 
   - Event creation notifications
 
@@ -59,7 +63,7 @@ operations:
     description: Receive market lifecycle updates (open, close, determination, etc.)
     type: send
     messages:
-      - &ref_11
+      - &ref_12
         id: marketLifecycleV2
         contentType: application/json
         payload:
@@ -579,7 +583,7 @@ operations:
         extensions:
           - id: x-parser-unique-object-id
             value: marketLifecycleV2
-      - &ref_12
+      - &ref_13
         id: marketMetadataUpdated
         contentType: application/json
         payload:
@@ -749,7 +753,7 @@ operations:
     description: Receive event creation notifications
     type: send
     messages:
-      - &ref_13
+      - &ref_14
         id: eventLifecycle
         contentType: application/json
         payload:
@@ -927,12 +931,150 @@ operations:
     bindings: []
     extensions: *ref_5
   - &ref_10
+    id: receiveMilestoneUpdated
+    title: Milestone Updated
+    description: Receive updates to the metadata of an existing milestone
+    type: send
+    messages:
+      - &ref_15
+        id: milestoneUpdated
+        contentType: application/json
+        payload:
+          - name: Milestone Updated
+            description: A public field on an existing milestone changed
+            type: object
+            properties:
+              - name: type
+                type: string
+                description: milestone_updated
+                required: true
+              - name: sid
+                type: integer
+                description: >-
+                  Server-generated subscription identifier (sid) used to
+                  identify the channel
+                required: true
+              - name: seq
+                type: integer
+                description: >-
+                  Sequential number that should be checked if you want to
+                  guarantee you received all the messages. Used for
+                  snapshot/delta consistency
+                required: true
+              - name: msg
+                type: object
+                required: true
+                properties:
+                  - name: milestone_id
+                    type: string
+                    description: ID used by Get Milestone
+                    required: true
+                  - name: last_updated_ts_us
+                    type: integer
+                    description: >-
+                      The milestone's last_updated_ts at this update, in Unix
+                      microseconds
+                    required: true
+                  - name: milestone
+                    type: object
+                    description: >-
+                      The complete public Milestone object from GET
+                      /milestones/{milestone_id} at this revision.
+                    required: true
+              - name: sending_ts_ms
+                type: integer
+                description: >-
+                  Unix timestamp in milliseconds when Kalshi queued this message
+                  at the network layer.
+                required: false
+        headers: []
+        jsonPayloadSchema:
+          type: object
+          required:
+            - type
+            - sid
+            - seq
+            - msg
+          properties:
+            type:
+              type: string
+              const: milestone_updated
+              x-parser-schema-id: <anonymous-schema-199>
+            sid: *ref_1
+            seq: *ref_2
+            msg:
+              type: object
+              required:
+                - milestone_id
+                - last_updated_ts_us
+                - milestone
+              properties:
+                milestone_id:
+                  type: string
+                  description: ID used by Get Milestone
+                  x-parser-schema-id: <anonymous-schema-201>
+                last_updated_ts_us:
+                  type: integer
+                  format: int64
+                  description: >-
+                    The milestone's last_updated_ts at this update, in Unix
+                    microseconds
+                  x-parser-schema-id: <anonymous-schema-202>
+                milestone:
+                  type: object
+                  description: >-
+                    The complete public Milestone object from GET
+                    /milestones/{milestone_id} at this revision.
+                  x-parser-schema-id: <anonymous-schema-203>
+              x-parser-schema-id: <anonymous-schema-200>
+            sending_ts_ms: *ref_4
+          x-parser-schema-id: milestoneUpdatedPayload
+        title: Milestone Updated
+        description: A public field on an existing milestone changed
+        example: |-
+          {
+            "type": "milestone_updated",
+            "sending_ts_ms": 1796140552692,
+            "sid": 5,
+            "seq": 11,
+            "msg": {
+              "milestone_id": "39e357c5-c153-5faf-89a2-59d1bb1edd72",
+              "last_updated_ts_us": 1796140552100001,
+              "milestone": {
+                "id": "39e357c5-c153-5faf-89a2-59d1bb1edd72",
+                "category": "Sports",
+                "type": "football_game",
+                "start_date": "2026-12-05T18:00:00Z",
+                "related_event_tickers": [
+                  "KXNCAAFGAME-26DEC05TTUTAH"
+                ],
+                "primary_event_tickers": [
+                  "KXNCAAFGAME-26DEC05TTUTAH"
+                ],
+                "title": "Texas Tech at Utah",
+                "notification_message": "Game starts soon",
+                "details": {
+                  "home_team_id": "721c6368-9a6a-47f1-8fdb-302f25594b6e",
+                  "away_team_id": "8c2bb3a9-6c76-47f6-8ccb-eef514f2d166"
+                },
+                "source_ids": {},
+                "last_updated_ts": "2026-12-01T15:55:52.100001Z"
+              }
+            }
+          }
+        bindings: []
+        extensions:
+          - id: x-parser-unique-object-id
+            value: milestoneUpdated
+    bindings: []
+    extensions: *ref_5
+  - &ref_11
     id: receiveEventFeeUpdate
     title: Event Fee Override Update
     description: Receive notifications when an event-level fee override is set or cleared
     type: send
     messages:
-      - &ref_14
+      - &ref_16
         id: eventFeeUpdate
         contentType: application/json
         payload:
@@ -1005,7 +1147,7 @@ operations:
             type:
               type: string
               const: event_fee_update
-              x-parser-schema-id: <anonymous-schema-199>
+              x-parser-schema-id: <anonymous-schema-204>
             sid: *ref_1
             seq: *ref_2
             msg:
@@ -1018,7 +1160,7 @@ operations:
                 event_ticker:
                   type: string
                   description: Unique identifier for the event
-                  x-parser-schema-id: <anonymous-schema-201>
+                  x-parser-schema-id: <anonymous-schema-206>
                 fee_type_override:
                   type: *ref_6
                   enum:
@@ -1031,15 +1173,15 @@ operations:
                   description: >-
                     Event fee type override. `null` when the override has been
                     cleared.
-                  x-parser-schema-id: <anonymous-schema-202>
+                  x-parser-schema-id: <anonymous-schema-207>
                 fee_multiplier_override:
                   type: *ref_7
                   description: >-
                     Event fee multiplier override. `null` when the override has
                     been cleared.
                   x-rust-type: crate::wire::JsonNumber
-                  x-parser-schema-id: <anonymous-schema-203>
-              x-parser-schema-id: <anonymous-schema-200>
+                  x-parser-schema-id: <anonymous-schema-208>
+              x-parser-schema-id: <anonymous-schema-205>
             sending_ts_ms: *ref_4
           x-parser-schema-id: eventFeeUpdatePayload
         title: Event Fee Override Update
@@ -1067,12 +1209,14 @@ receiveOperations:
   - *ref_8
   - *ref_9
   - *ref_10
+  - *ref_11
 sendMessages: []
 receiveMessages:
-  - *ref_11
   - *ref_12
   - *ref_13
   - *ref_14
+  - *ref_15
+  - *ref_16
 extensions:
   - id: x-parser-unique-object-id
     value: market_lifecycle_v2

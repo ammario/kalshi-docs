@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix/rfq-messages
-lastmod: 2026-12-01T15:16:00.049Z
+lastmod: 2026-12-01T19:24:46.007Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -420,6 +420,146 @@ Exchange notifies that an RFQ creation request was rejected or that a quote requ
 > [!NOTE]
 >
 > Market makers do not send QuoteRequestReject when ignoring a request.
+
+## RFQ Batches
+
+An RFQ batch is several combo RFQs that a requester creates, and that market makers quote and confirm, as one
+unit. Batches are created and accepted over REST; FIX serves the market maker side.
+
+A KalshiRFQ session that logs on with `ReceiveRFQBatches<21045>=Y` receives each batch whole, as one
+RFQBatchRequest (35=URB), in place of a QuoteRequest (35=R) for each child. A session without the flag
+receives each child as an ordinary QuoteRequest only when the exchange announces the batch's children; see
+[RFQ batch children](https://docs.kalshi.com/getting_started/rfqs.md#rfq-batch-children). Otherwise it receives nothing for the batch.
+A sharded session receives the RFQBatchRequest and RFQBatchCancelStatus of the batches whose ID falls on its
+shard, while an announced child's QuoteRequest is routed by its market ticker, like any RFQ. The flag gates only the messages the exchange
+sends unsolicited: RFQBatchRequest, RFQBatchCancelStatus, and BatchQuoteStatusReports for batch quotes placed
+outside FIX. It exists because a FIX engine without their dictionary entries rejects them. A session that sends
+a BatchQuote, BatchQuoteCancel, or BatchQuoteConfirm receives its BatchQuoteStatusReport or
+BatchQuoteConfirmStatus response with or without the flag.
+
+| MsgType | Name | Direction | Purpose |
+| - | - | - | - |
+| URB | RFQBatchRequest | Exchange → Market Maker | A new batch to quote |
+| URS | RFQBatchCancelStatus | Exchange → Market Maker | A batch closed |
+| UQB | BatchQuote | Market Maker → Exchange | Price every child of a batch |
+| UQS | BatchQuoteStatusReport | Exchange → Market Maker | The state of a batch quote |
+| UQX | BatchQuoteCancel | Market Maker → Exchange | Withdraw a batch quote |
+| UQC | BatchQuoteConfirm | Market Maker → Exchange | Confirm the children a batch quote won |
+| UQD | BatchQuoteConfirmStatus | Exchange → Market Maker | The result of a BatchQuoteConfirm |
+
+### RFQBatchRequest (35=URB)
+
+| Tag | Name | Type | Required | Description |
+| - | - | - | - | - |
+| 21040 | RFQBatchId | UUID | Y | Server-assigned batch identifier |
+| 60 | TransactTime | UTCTimestamp | Y | Batch creation time in UTC, at millisecond precision |
+| 453 | NoPartyIDs | Integer | Y | Number of parties (always 1) |
+| 448 | PartyId | String | Y | Requester public communications ID, obscured as on QuoteRequest |
+| 79 | AllocAccount | Integer | N | The requester's subaccount. Sent only to the requester's own sessions |
+| 21048 | AllowedLegMisses | Integer | C | The number of selected legs that may lose while each child's combo still pays: `0` for standard combos. Your BatchQuote must state the same value when it is above `0`. Absent when the rule could not be read: do not treat such a batch as standard |
+| 21044 | NoRFQBatchRFQs | Integer | Y | Number of child RFQs (repeating group, delimited by `RfqId<21023>`) |
+
+**Inside the `21044=NoRFQBatchRFQs` group**
+
+| Tag | Name | Type | Required | Description |
+| - | - | - | - | - |
+| 21023 | RfqId | UUID | Y | The child RFQ's identifier. Group delimiter |
+| 55 | Symbol | String | Y | The child's combo market ticker |
+| 38 | OrderQty | Decimal | Y | Number of contracts as a fixed-point decimal; `0.00` for a child sized by target cost |
+| 152 | CashOrderQty | Decimal | N | Target cost in dollars, for a child sized by target cost |
+| 20180 | MultivariateCollectionTicker | String | N | The child's collection ticker |
+| 20181 | NoMultivariateSelectedLegs | Integer | N | Number of legs (nested repeating group) |
+| 20182 | MultivariateSelectedEventTicker | String | N | Event ticker for the leg |
+| 20183 | MultivariateSelectedMarketTicker | String | N | Market ticker for the leg |
+| 20184 | MultivariateSelectedSide | String | N | Side for the leg ("yes" or "no") |
+
+### RFQBatchCancelStatus (35=URS)
+
+Sent unsolicited when a batch closes. When a batch executes, the requester and every maker whose batch quote
+won get no RFQBatchCancelStatus. Winning makers learn their fills from the execution reports of the children
+they won. These reports reach a KalshiRFQ connection only in
+[listener mode](https://docs.kalshi.com/fix/listener-sessions.md#required-logon-fields); otherwise, receive them on a KalshiNR or KalshiRT
+listener session for the account or subaccount.
+
+| Tag | Name | Type | Required | Description |
+| - | - | - | - | - |
+| 21040 | RFQBatchId | UUID | Y | Batch identifier |
+| 21013 | RFQCancelStatus | Integer | Y | `2`=Expired |
+
+### BatchQuote (35=UQB)
+
+A batch quote prices every child of the batch. To replace your open batch quote on a batch, send another
+BatchQuote with a new `BatchQuoteId<21042>` from the same `AllocAccount<79>`. Reusing an ID that is already
+open is rejected, and the earlier quote stays live. A BatchQuote from a different subaccount is a separate
+quote and does not replace the first.
+
+| Tag | Name | Type | Required | Description |
+| - | - | - | - | - |
+| 21040 | RFQBatchId | UUID | Y | Batch identifier (from RFQBatchRequest) |
+| 21042 | BatchQuoteId | UUID | Y | Client-assigned identifier: a lowercase, hyphenated UUID. Any other spelling is rejected |
+| 21043 | NoBatchQuoteEntries | Integer | Y | Number of child quotes (repeating group, delimited by `RfqId<21023>`); at most 57 |
+| 18 | ExecInst | Char | N | `6`=Post Only |
+| 79 | AllocAccount | Integer | N | Subaccount number (0-63) to quote from |
+| 21015 | RestRemainder | Char | N | `Y` keeps a child's unfilled maker order resting on the public book, where it can still trade, when the requester's order does not fill for lack of volume. If the requester's order is rejected (for example, for insufficient balance) or its outcome is unknown, the maker order is cancelled even with `Y`. `N` (default) always cancels it |
+| 21048 | AllowedLegMisses | Integer | C | The number of selected legs that may lose while the batch's combos still pay, as you priced them. Required when the batch's `AllowedLegMisses<21048>` is above `0`, under the same rule as on Quote (35=S) |
+
+**Inside the `21043=NoBatchQuoteEntries` group**
+
+| Tag | Name | Type | Required | Description |
+| - | - | - | - | - |
+| 21023 | RfqId | UUID | Y | The child RFQ being priced. Group delimiter |
+| 132 | BidPx | Decimal | C | Yes bid, in the session's price format |
+| 133 | OfferPx | Decimal | C | No bid, in the session's price format |
+
+Each entry needs at least one of `BidPx<132>` and `OfferPx<133>`.
+
+### BatchQuoteStatusReport (35=UQS)
+
+Answers a BatchQuote or a BatchQuoteCancel, and is sent unsolicited when the requester accepts.
+
+| Tag | Name | Type | Required | Description |
+| - | - | - | - | - |
+| 21042 | BatchQuoteId | UUID | Y | Your batch quote identifier, exactly as sent |
+| 21040 | RFQBatchId | UUID | Y | Batch identifier |
+| 297 | QuoteStatus | Integer | Y | `10`=Pending (stored), `5`=Rejected, `17`=Cancelled, `0`=Accepted |
+| 79 | AllocAccount | Integer | N | Subaccount the batch quote belongs to |
+| 58 | Text | String | N | Reason, when rejected |
+| 21047 | RetryAfter | Integer | N | Seconds until you may quote again, when rejected for a quote timeout |
+| 54 | Side | Char | N | When accepted: `1`=the requester took your Yes bids, `2`=your No bids |
+| 21043 | NoBatchQuoteEntries | Integer | N | When accepted: the children your batch quote won. Other makers may have won the rest |
+
+**Inside the `21043=NoBatchQuoteEntries` group (accepted only)**
+
+| Tag | Name | Type | Required | Description |
+| - | - | - | - | - |
+| 21023 | RfqId | UUID | Y | The child RFQ you won. Group delimiter |
+| 117 | QuoteId | UUID | N | The child quote that was accepted |
+| 55 | Symbol | String | N | The child's combo market ticker |
+| 38 | OrderQty | Decimal | N | Number of contracts, for a child sized by contracts |
+| 132 | BidPx | Decimal | C | Your accepted Yes bid, when `Side<54>=1` |
+| 133 | OfferPx | Decimal | C | Your accepted No bid, when `Side<54>=2` |
+| 134 | BidSize | Decimal | N | Contracts your Yes bid buys |
+| 135 | OfferSize | Decimal | N | Contracts your No bid buys |
+
+After an Accepted report, confirm with BatchQuoteConfirm.
+
+### BatchQuoteCancel (35=UQX) and BatchQuoteConfirm (35=UQC)
+
+Both carry the same two fields. A BatchQuoteCancel is answered with a BatchQuoteStatusReport (Cancelled, or
+Rejected with a reason); a BatchQuoteConfirm with a BatchQuoteConfirmStatus.
+
+| Tag | Name | Type | Required | Description |
+| - | - | - | - | - |
+| 21040 | RFQBatchId | UUID | Y | Batch identifier |
+| 21042 | BatchQuoteId | UUID | Y | Your batch quote identifier |
+
+### BatchQuoteConfirmStatus (35=UQD)
+
+| Tag | Name | Type | Required | Description |
+| - | - | - | - | - |
+| 21042 | BatchQuoteId | UUID | Y | Your batch quote identifier |
+| 21010 | QuoteConfirmStatus | Integer | Y | Accepted or Rejected, as on QuoteConfirmStatus (35=U8) |
+| 58 | Text | String | N | Reason, when rejected |
 
 ## Example Workflow
 

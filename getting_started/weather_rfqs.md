@@ -1,12 +1,12 @@
 ---
 url: https://docs.kalshi.com/getting_started/weather_rfqs
-lastmod: 2026-11-25T17:06:25.666Z
+lastmod: 2026-12-02T00:21:23.400Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# On-Request Weather Markets
+# Weather Cover Markets
 
 > Create a weather market for a location and time window you choose, then trade it through an RFQ
 
@@ -14,7 +14,7 @@ lastmod: 2026-11-25T17:06:25.666Z
 >
 > In production, only rain hours (`precip_hours`) is offered, in the contiguous US. The other variables on this page can be tried on demo. [Get Weather Point Market Availability](https://docs.kalshi.com/api-reference/markets/get-weather-point-market-availability.md) says what each environment offers.
 
-On-request weather markets let you trade the weather at a point you choose: a latitude and longitude, a window of hours, and a threshold. The market doesn't exist until someone asks for it. You create it with one request, then trade it through the [RFQ system](https://docs.kalshi.com/getting_started/rfqs.md).
+Weather cover markets let you trade the weather at a point you choose: a latitude and longitude, a window of hours, and a threshold. The market doesn't exist until someone asks for it. You create it with one request, then trade it through the [RFQ system](https://docs.kalshi.com/getting_started/rfqs.md).
 
 ## Flow
 
@@ -162,7 +162,7 @@ Series starting with `KXRFQ` are left out of unscoped listings, so that markets 
 * `GET /markets` and `GET /historical/markets` skip them unless the request sets `series_ticker`, `event_ticker` or `tickers` to one of them. On `GET /markets`, `mve_filter=exclude` skips them even then. `GET /historical/markets` takes only one of those four filters at a time.
 * `GET /markets/trades` and `GET /historical/trades` skip their trades unless the request sets `ticker`.
 * `GET /events` leaves them out, including when the request sets `series_ticker` to one of their series. `GET /series` leaves their series out.
-* The WebSocket `trade` and `ticker` channels deliver them only to subscriptions that list the market. `market_lifecycle_v2` leaves them out.
+* The WebSocket `trade` and `ticker` channels deliver them only to subscriptions that list the market. `market_lifecycle_v2` leaves them out; `cover_market_lifecycle` carries their lifecycle.
 
 Fetching one by ticker works as for any market: `GET /markets/{ticker}`, `GET /events/{event_ticker}` and `GET /series/{series_ticker}`.
 

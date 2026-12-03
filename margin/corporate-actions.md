@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin/corporate-actions
-lastmod: 2026-11-24T22:05:04.977Z
+lastmod: 2026-12-02T17:00:33.322Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -66,9 +66,15 @@ The Simple Description column describes each action in general terms, as it appl
 
 [`GET /margin/corporate_action_payment_history`](https://docs.kalshi.com/margin-rest/corporate-actions/get-corporate-action-payment-history) returns the gross payment, the amount withheld, and the position used to compute each dividend or spin-off payment. Subtract `withholding_amount` from `payment_amount` to get the net cash amount.
 
-## Dividend withholding for Kalshi Prime
+## Dividend withholding
 
 Kalshi Prime withholds 30% of positive regular and special dividend payments to international direct customers. For a $100 regular dividend, your statement shows a $100 **Regular Dividend** credit and a $30 **Tax Withholding** debit. You receive $70 net. For a special dividend, the credit is labeled **Special Dividend**.
+
+International self-clearing members pay the same rate. Settlement P\&L includes the gross dividend. For a $100 dividend, the SCM obligations API returns a $100 settlement credit and a separate −$30 `InstitutionalWithholding` obligation. Settlement balance history shows the $100 credit under the settlement ID and the \$30 debit under the withholding ID.
+
+For markets whose underlying is an American depositary receipt (ADR), Prime customers and self-clearing members receive the full dividend with zero withholding.
+
+The Prime and SCM corporate-action payments reports show the gross dividend in `payment_amount`, the tax in `withholding_amount`, and the amount after tax in `net_payment_amount`.
 
 
 This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

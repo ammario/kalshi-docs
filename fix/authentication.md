@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix/authentication
-lastmod: 2026-11-30T16:28:56.857Z
+lastmod: 2026-12-01T19:24:46.007Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -62,6 +62,7 @@ The initiator sends a Logon message. The acceptor responds with either a Logon (
 | 21036 | BestQuoteOnly | Set `Y` on each Logon to receive only the best Yes and best No quotes of each RFQ the session creates, instead of every quote. See [Best Quote Only](https://docs.kalshi.com/fix/rfq-messages.md#best-quote-only). **KalshiRT event-contract sessions only, excluding listeners.** | N |
 | 21037 | ShardFactor | Split RFQ notifications into this many shards, from 1 to 100. The session receives only the shard named by `ShardKey<21038>`. See [Sharding](https://docs.kalshi.com/fix/rfq-messages.md#sharding). **KalshiRFQ sessions only.** | No sharding |
 | 21038 | ShardKey | The shard this session receives, from 0 to `ShardFactor<21037>` minus 1. Requires `ShardFactor<21037>`. **KalshiRFQ sessions only.** | 0 |
+| 21045 | ReceiveRFQBatches | Set `Y` on each Logon to receive each RFQ batch as one RFQBatchRequest, in place of a QuoteRequest per child, and the other unsolicited RFQ batch messages. See [RFQ Batches](https://docs.kalshi.com/fix/rfq-messages.md#rfq-batches). **KalshiRFQ sessions only.** | N |
 
 ### Signature Generation
 

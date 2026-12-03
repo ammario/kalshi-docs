@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/fee_rounding
-lastmod: 2026-11-12T04:15:11.871Z
+lastmod: 2026-12-02T20:03:37.164Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -16,6 +16,12 @@ User balances have a target precision before and after every fill:
 
 * Direct member balances are aligned to `$0.0001` (`0.01c`)
 * Non-direct member balances are aligned to `$0.01` (`1c`)
+
+> [!NOTE]
+>
+> **Which rounding rule applies to my account?**
+>
+> If you opened your individual trading account directly on the Kalshi app or website, you’re a **direct member**. Your balance is rounded to `$0.0001` after each fill, including when you trade through the API. If you created your API key at [kalshi.com/account](https://kalshi.com/account) while signed in to that account, the key is tied to your direct membership.
 
 When a trade produces a balance change that is more precise than the user's target balance precision, the exchange charges a **rounding fee** to bring the balance back to that target. The **fee accumulator** applies across all fills of an order so that the total fee converges to what a single equivalent fill would cost.
 
