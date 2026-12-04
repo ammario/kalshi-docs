@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix-margin/order-entry
-lastmod: 2026-12-02T20:26:01.259Z
+lastmod: 2026-12-03T20:40:33.510Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -69,7 +69,7 @@ are unchanged.
 | 38 | OrderQty | Decimal | Y | New total quantity for the order |
 | 40 | OrdType | Char | Y | Supported value: `2 = Limit` |
 | 41 | OrigClOrdID | String | Y | ClOrderID of the order to modify |
-| 44 | Price | Decimal | N | New fixed-point dollar price. Omit to keep the current limit price. Native markets reject an explicit zero. |
+| 44 | Price | Decimal | N | New fixed-point dollar price. Omit to keep the current limit price. A supplied price, including zero, is subject to the market’s price rules. |
 | 50 | SenderSubID | String | N | Header field identifying the operator performing this modification; printable ASCII, max 16 characters. |
 | 54 | Side | Char | Y | Must match the original order side |
 | 55 | Symbol | String | Y | Must match the original margin market ticker |
@@ -198,10 +198,17 @@ Common values include:
 * `MAKER_CANCEL_FOR_SELF_TRADE_PREVENTION`
 * `IMMEDIATE_OR_CANCELLED`
 * `REDUCE_ONLY`
+* `CLOSE_CANCEL` - canceled when the market closed, or reopened after a halt
+* `EXPIRY_CANCEL` - canceled at the order's expiration time
+* `HALT_CANCEL` - canceled when the market halted
+* `MARGIN_CANCEL` - canceled for insufficient margin
+* `AMEND_CANCEL` - canceled because the amended order could not be placed
+* `PRICE_LEVEL_STRUCTURE_UPDATE` - canceled when the market's price level structure changed
 * `NOTIONAL_RISK_LIMIT_EXCEEDED` - OrdRejReason "Order exceeds limit"
 * `FCM_CUSTOMER_ACCOUNT_IM_CAP_EXCEEDED` - the order would exceed the initial-margin cap set for the FCM customer account. OrdRejReason "Order exceeds limit"
 * `FCM_ACCOUNT_IM_CAP_EXCEEDED` - the order would raise the FCM's initial margin, summed over all of its customer accounts, above the cap set on the whole FCM account. OrdRejReason "Order exceeds limit" (CxlRejReason "Other" on cancel and replace)
 * `STOCK_PERPS_APPLICATION_REQUIRED` - the account needs an approved stocks application for this market. OrdRejReason "Other"
+* `DECREASE_POSITION_ONLY` - a closing-only account submitted an order that can rest, an oversized FOK, or an amendment. FIX returns reason "Other" and the exchange code in `Text<58>`.
 * `TRADING_BLOCKED` - the account is not permitted to place this order. OrdRejReason "Other"
 * `Service busy, please retry` - the gateway could not queue the request, so it was not applied. Resend it. OrdRejReason "Other" (CxlRejReason "Other" on cancel and replace)
 * `TAG <n>` - a field failed one of the gateway's order-level checks before the order reached the exchange. See [Field validation rejects](#field-validation-rejects)

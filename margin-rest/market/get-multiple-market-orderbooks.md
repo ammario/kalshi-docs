@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/market/get-multiple-market-orderbooks
-lastmod: 2026-12-02T20:25:57.024Z
+lastmod: 2026-12-03T19:16:56.987Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt

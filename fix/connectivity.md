@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix/connectivity
-lastmod: 2026-11-27T19:18:40.473Z
+lastmod: 2026-12-03T20:40:33.510Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -11,6 +11,8 @@ lastmod: 2026-11-27T19:18:40.473Z
 > Endpoints, transport configuration, and rate limits for the Kalshi FIX API
 
 ## Endpoints
+
+The endpoint tables below list classic FIX ports. For SBE, request the dedicated binary port for each product and session type. A client sends and receives SBE on the same TLS socket. Market data and nonpersistent order entry use separate sockets. [Binary FIX connections and ports](https://docs.kalshi.com/fix/binary-data.md#connections-and-ports)
 
 > [tab] Production
 >

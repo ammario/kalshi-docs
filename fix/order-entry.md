@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix/order-entry
-lastmod: 2026-12-02T20:26:01.259Z
+lastmod: 2026-12-03T20:40:33.510Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -25,7 +25,7 @@ Used to submit a new order to the Exchange.
 | 54 | Side | Char | Y | `1`=Buy (Yes), `2`=Sell (No) |
 | 55 | Symbol | String | Y | Market ticker (e.g. `EURUSD-23JUN2618-B1.087`) |
 | 100 | ExDestination | Integer | N | Exchange index. Omit or use `-1` to auto-route by `Symbol<55>`. With `UseCapReservation` (21032) or [`AutoTransfer` (21035)](https://docs.kalshi.com/fix/authentication#optional-fields) enabled, other values are rejected. Ignored for margin sessions. |
-| 59 | TimeInForce | Char | N | `0`=Day (expires 11:59:59.999pm ET), `1`=GTC, `3`=IOC, `4`=FOK, `6`=GTD. Past GTD dates are treated as IOC. **If omitted, the order is good-till-canceled:** it rests until it fills or you cancel it. This differs from FIX's Day default; send `59=0` if you want the order to expire at the end of the day. |
+| 59 | TimeInForce | Char | N | `0`=Day (expires 11:59:59.999pm ET), `1`=GTC, `3`=IOC, `4`=FOK, `6`=GTD. For a standard limit order, the matching engine rejects a GTD deadline at or before its processing time, before matching against resting liquidity. Send `59=3` for IOC. **If omitted, the order is good-till-canceled:** it rests until it fills or you cancel it. This differs from FIX's Day default; send `59=0` if you want the order to expire at the end of the day. |
 | 126 | ExpireTime | UTCTimestamp | C | Required when TimeInForce=GTD. |
 | 117 | QuoteId | UUID | N | Quote to accept when using NewOrderSingle for an RFQ quote acceptance. Reduce-only (`18=E`) is not supported and is rejected. |
 | 448 | PartyID | String | N | FCM only. Full customer-account identifier in `<fcm_user_id>_<suffix>` format. See [FCM customer-account identifiers](#fcm-customer-account-identifiers). |
@@ -229,6 +229,12 @@ Common values for the Text field in Execution Reports:
 * **MAKER\_CANCEL\_FOR\_SELF\_TRADE\_PREVENTION** - maps to ExecutionType "Canceled"
 * **IMMEDIATE\_OR\_CANCELLED** - maps to ExecutionType "Canceled"
 * **REDUCE\_ONLY** - reduce-only order canceled because there was no position to reduce. Maps to ExecutionType "Canceled"
+* **CLOSE\_CANCEL** - canceled when the market closed, or reopened after a halt
+* **EXPIRY\_CANCEL** - canceled at the order's expiration time
+* **HALT\_CANCEL** - canceled when the market halted
+* **MARGIN\_CANCEL** - canceled for insufficient collateral
+* **AMEND\_CANCEL** - canceled because the amended order could not be placed
+* **PRICE\_LEVEL\_STRUCTURE\_UPDATE** - canceled when the market's price level structure changed
 * **EXPIRED** - maps to OrdRejReason "Stale order" (RFQ quote had expired when the order arrived)
 * **EXPIRED\_TIMESTAMP** - maps to OrdRejReason "Stale order"
 * **TOO\_MANY\_OPEN\_ORDERS** - maps to OrdRejReason "Order exceeds limit"
@@ -240,6 +246,7 @@ Common values for the Text field in Execution Reports:
 * **INVALID\_CUSTOMER\_ACCOUNT\_ID** - maps to OrdRejReason "Unsupported order characteristic"
 * **CUSTOMER\_ACCOUNT\_ID\_TOO\_LONG** - the suffix of a new FCM customer-account identifier is longer than 16 characters. Maps to OrdRejReason "Unsupported order characteristic"
 * **INSUFFICIENT\_SHARD\_BALANCE** - the account has never been funded on the market's [exchange index](https://docs.kalshi.com/getting_started/exchange_sharding.md). Fund that index, then resubmit. Maps to OrdRejReason "Unknown account"
+* **DECREASE\_POSITION\_ONLY** - a closing-only account submitted an order that can rest, an oversized FOK, or an amendment. FIX returns reason "Other" and the exchange code in `Text<58>`.
 * **TRADING\_BLOCKED** - the account is not permitted to place this order. Maps to OrdRejReason "Other"
 * **LOCATION\_BLOCKED** - the account is not permitted to place this order. Maps to OrdRejReason "Other"
 * **CATEGORY\_BLOCKED** - the account is not permitted to place this order. Maps to OrdRejReason "Other"
@@ -282,7 +289,7 @@ Exchange-side amend and cancel failures are returned as OrderCancelReject (35=9)
 | `INVALID_PRICE`, `INVALID_ORDER_SIZE`, `INVALID_NOTIONAL_VALUE` | Other |
 | `AVAILABLE_BALANCE_TOO_LOW` | Other |
 | `POST_ONLY_CROSS` | Other |
-| `TRADING_BLOCKED`, `CATEGORY_BLOCKED` | Other |
+| `TRADING_BLOCKED`, `DECREASE_POSITION_ONLY`, `CATEGORY_BLOCKED` | Other |
 | `TAG <n>` ([field validation](#field-validation-rejects)) | Other |
 | `Service busy, please retry` (not applied; resend) | Other |
 

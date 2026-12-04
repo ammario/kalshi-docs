@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/multivariate/get-multivariate-event-collection
-lastmod: 2026-12-02T20:25:56.082Z
+lastmod: 2026-12-03T19:16:55.998Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -211,6 +211,17 @@ components:
             prices rather than hardcoding the structure name.
           items:
             $ref: '#/components/schemas/PriceRange'
+        allowed_leg_misses:
+          type: integer
+          minimum: 0
+          description: >-
+            The number of selected legs that may lose while a combo from this
+            collection still pays Yes. `0` is a standard combo, in which every
+            selected leg must win. With `1`, a combo of N legs pays Yes when at
+            least N-1 legs win. Set when the collection is created and never
+            changes; every market and RFQ from the collection carries the same
+            value. Omitted only when the collection's rule cannot be read: do
+            not treat a collection without it as standard.
     ErrorResponse:
       type: object
       properties:

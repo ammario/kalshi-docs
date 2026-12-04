@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/order_errors
-lastmod: 2026-11-20T18:22:07.108Z
+lastmod: 2026-12-03T18:32:05.119Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -103,6 +103,7 @@ A request with an `exchange_index` below `-1` or above the highest exchange shar
 | `market_inactive` | The market is not open for trading: it has not opened, it is inactive, or it has closed. | Check the market's `status`. See [Market Lifecycle](https://docs.kalshi.com/getting_started/market_lifecycle.md). |
 | `trading_is_paused` | A trading pause is in effect. New orders and amends are rejected; cancels and decreases are accepted. | Wait for the pause to end. See [Maintenance and Pauses](https://docs.kalshi.com/getting_started/maintenance_and_pauses.md). |
 | `exchange_is_paused` | An exchange pause is in effect. All order requests are rejected, cancels included. | Wait for the pause to end. |
+| `DECREASE_POSITION_ONLY` | A closing-only account or subaccount submitted an order that can rest, an oversized FOK, or an amendment to a resting order. | Use IOC or FOK to close. A FOK order must fit within the open position. |
 | `TRADING_BLOCKED` | The account or subaccount is not permitted to place or amend this order. | Contact support. |
 
 ### Other statuses

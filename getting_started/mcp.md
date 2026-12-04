@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/mcp
-lastmod: 2026-11-24T21:17:30.380Z
+lastmod: 2026-12-03T01:55:43.654Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -102,6 +102,12 @@ Perps portfolio tools require an eligible perps account.
 | `get_price_alerts` | Lists up to 100 existing price targets on your account. | Read or manage price alerts |
 | `create_price_alert` | Creates or replaces a target for an open binary prediction market with a \$1 payout. Specify YES or NO, at-or-above or at-or-below, and a whole-percent threshold from 1 to 99. | Manage price alerts |
 | `delete_price_alert` | Deletes an existing target identified by `get_price_alerts`. | Manage price alerts |
+
+### Feedback tool
+
+| Tool | What it does | Permission |
+| - | - | - |
+| `submit_feedback` | Sends Kalshi a short note when the connector could not do what you asked or returned something wrong or confusing. The connector asks your assistant to check with you before sending; whether you are prompted depends on your assistant. Kalshi does not reply; contact [Kalshi Support](https://help.kalshi.com/en/) for account help. | None |
 
 Confirm the market, side, and threshold before your assistant creates an alert, and the exact target before it deletes one. Creating a target can replace an existing target for the same market and direction. Alerts use your existing Kalshi notification settings.
 

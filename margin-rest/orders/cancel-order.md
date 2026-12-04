@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/orders/cancel-order
-lastmod: 2026-12-02T20:25:56.936Z
+lastmod: 2026-12-03T19:16:56.897Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt

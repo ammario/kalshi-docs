@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/changelog
-lastmod: 2026-12-02T22:08:17.341Z
+lastmod: 2026-12-03T19:17:01.269Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -19,6 +19,23 @@ Predictions and Margin exchanges. Use the entry tags to filter by API
 surface (`REST`, `WebSocket`, `FIX`) or exchange (`Predictions`, `Margin`).
 FIX API changes, previously tracked on a separate page, now live here under
 the `FIX` tag.
+
+**December 10, 2026**
+
+Collections returned by `GET /multivariate_event_collections` and
+`GET /multivariate_event_collections/{collection_ticker}` now include `allowed_leg_misses`: the number of
+selected legs that may lose while a combo from the collection still pays Yes. `0` is a standard
+collection; a positive value is a collection whose combos pay Yes when at least N minus that many legs
+win. The value is set when the collection is created, never changes, and is the same value every market
+and RFQ from the collection carries, so you can tell a collection's rule before any market or RFQ on it
+exists.
+
+The field is omitted only when the collection's rule cannot be read; do not treat a collection without
+it as standard.
+
+**December 10, 2026**
+
+See [Predictions](https://docs.kalshi.com/fix/order-entry.md#text-field-values-58) and [Margin](https://docs.kalshi.com/fix-margin/order-entry.md#text-field-values-58) Order Entry for reference.
 
 **December 10, 2026**
 
@@ -65,6 +82,15 @@ fixed-point dollar string beside it, in the same format as the rest of the API:
 The integer fields are now deprecated in favor of the new ones. They keep their current values and have no
 removal date yet. The new fields are on every response but are not listed as required in the schema, so a
 client generated from it still reads responses from before the rollout.
+
+**December 3, 2026**
+
+A market's isolated subaccount, numbered 64 through 4095, now reports
+`subaccount_type` `managed_isolated` instead of `isolated` on margin balance,
+position, risk, funding and corporate action rows, and on the WebSocket
+order, fill and orderbook delta messages. Its `subaccount` number is
+unchanged. Clients that look for `isolated` to find isolated positions
+should also accept `managed_isolated`.
 
 **December 3, 2026**
 
