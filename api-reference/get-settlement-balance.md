@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/get-settlement-balance
-lastmod: 2026-12-03T19:16:53.860Z
+lastmod: 2026-12-04T21:22:15.318Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt

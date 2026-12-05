@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/changelog
-lastmod: 2026-12-03T19:17:01.269Z
+lastmod: 2026-12-04T21:37:54.578Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -22,6 +22,14 @@ the `FIX` tag.
 
 **December 10, 2026**
 
+**Quote burst:** if you would otherwise receive a quote timeout, your target confirmation threshold drops
+for three minutes. This can happen at most once per hour.
+
+**Quote stats:** use [Get Quote Stats](https://docs.kalshi.com/api-reference/communications/get-quote-stats.md) to see your accepted,
+confirmed and penalized quote counts over your latest 10,000 accepted quotes and when your latest burst began.
+
+**December 10, 2026**
+
 Collections returned by `GET /multivariate_event_collections` and
 `GET /multivariate_event_collections/{collection_ticker}` now include `allowed_leg_misses`: the number of
 selected legs that may lose while a combo from the collection still pays Yes. `0` is a standard
@@ -34,6 +42,8 @@ The field is omitted only when the collection's rule cannot be read; do not trea
 it as standard.
 
 **December 10, 2026**
+
+**Cancellation reasons expanded in FIX Tag 58**
 
 See [Predictions](https://docs.kalshi.com/fix/order-entry.md#text-field-values-58) and [Margin](https://docs.kalshi.com/fix-margin/order-entry.md#text-field-values-58) Order Entry for reference.
 

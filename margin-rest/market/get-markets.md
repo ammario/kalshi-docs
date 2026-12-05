@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/market/get-markets
-lastmod: 2026-12-03T19:16:56.951Z
+lastmod: 2026-12-04T21:22:18.715Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -104,6 +104,7 @@ components:
         - ticker
         - status
         - title
+        - underlying_ticker
         - contract_size
         - underlying_multiplier
         - tick_size
@@ -127,6 +128,13 @@ components:
           type: string
         title:
           type: string
+        underlying_ticker:
+          type: string
+          description: >-
+            Ticker of the market's underlying. For stock perps it is the stock's
+            ticker, for example `AAPL`. For other markets it is the symbol of
+            the index or price feed the market tracks, for example `BRTI`. Empty
+            when the market has no underlying.
         expiration_ts:
           type: string
           format: date-time

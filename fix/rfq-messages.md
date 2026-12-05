@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix/rfq-messages
-lastmod: 2026-12-01T19:24:46.007Z
+lastmod: 2026-12-04T16:58:00.602Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -304,7 +304,7 @@ A QuoteStatusReport is sent by the exchange:
 
 ## QuoteCancel (35=Z)
 
-Market maker cancels an active quote.
+Market maker cancels an active quote. Each cancel costs 1 Write token when the message includes RfqId (tag 21023) and 2 Write tokens when it omits the tag.
 
 | Tag | Name | Type | Required | Description |
 | - | - | - | - | - |
