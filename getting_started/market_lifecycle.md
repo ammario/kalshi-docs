@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/market_lifecycle
-lastmod: 2026-12-02T14:26:33.388Z
+lastmod: 2026-12-06T20:45:04.471Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -91,6 +91,11 @@ Market lifecycle events are delivered on three channels:
 All three channels also emit `event_lifecycle` messages when new events are created.
 
 The `market_lifecycle_v2` channel additionally emits `event_fee_update` messages when an event-level fee override is set or cleared.
+
+It emits `event_finalized` once every market in an event has settled, after the `settled`
+message for the last one. The message carries the `event_ticker` and `finalized_ts`, a Unix
+timestamp in seconds. An event that still has an unsettled market does not emit it.
+
 It emits `milestone_updated` when a field returned by `GET /milestones/{milestone_id}`
 changes on an existing milestone. This includes edits to team IDs, other `details`,
 ticker links, dates, text, and public source IDs. A change to `last_updated_ts` alone
@@ -131,7 +136,7 @@ The WebSocket `settled` event corresponds to settlement being processed; in REST
 
 > [accordion] Do event responses include a top-level `status` field?
 >
-> `GET /events` supports a `status` filter with values `unopened`, `open`, `closed`, and `settled`. The filter matches on child market statuses, not an event-level status; an event appears in results if **any** of its child markets has a matching status. For example, an event with four open markets and one settled market matches both `status=open` and `status=settled`. Use `with_nested_markets=true` if you need individual market statuses.
+> `GET /events` supports a `status` filter with values `unopened`, `open`, `closed`, and `settled`. The filter matches on child market statuses, not an event-level status; an event appears in results if **any** of its child markets has a matching status. For example, an event with four open markets and one settled market matches both `status=open` and `status=settled`. Use `with_nested_markets=true` if you need individual market statuses. To learn when every market in an event has settled, listen for `event_finalized` on the `market_lifecycle_v2` WebSocket channel.
 
 
 This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

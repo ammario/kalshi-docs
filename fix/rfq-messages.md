@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix/rfq-messages
-lastmod: 2026-12-04T16:58:00.602Z
+lastmod: 2026-12-07T22:58:54.773Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -31,6 +31,8 @@ RFQ functionality involves two types of participants connecting via different FI
 > [!NOTE]
 >
 > RFQ Creators use the KalshiRT endpoint (same as order entry), which provides message persistence and retransmission support. Market Makers use the KalshiRFQ endpoint to receive RFQ broadcasts and submit quotes.
+
+Predictions makers can also use the [binary FIX maker profile](https://docs.kalshi.com/fix/binary-data.md#rfq-market-makers) on an enabled route. It carries individual and batch RFQ broadcasts, quotes, withdrawals, confirmations and their status reports.
 
 ## Message Flow
 

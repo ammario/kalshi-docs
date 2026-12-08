@@ -204,7 +204,7 @@ operations:
             type:
               type: string
               const: cfbenchmarks_value_5hz
-              x-parser-schema-id: <anonymous-schema-468>
+              x-parser-schema-id: <anonymous-schema-472>
             sid: &ref_0
               type: integer
               description: >-
@@ -232,24 +232,24 @@ operations:
                 index_id:
                   type: string
                   description: CF Benchmarks index ID (for example "BRTI")
-                  x-parser-schema-id: <anonymous-schema-470>
+                  x-parser-schema-id: <anonymous-schema-474>
                 value_usd:
                   type: string
                   description: Index value in USD, formatted with exactly 8 decimal places
-                  x-parser-schema-id: <anonymous-schema-471>
+                  x-parser-schema-id: <anonymous-schema-475>
                 source_ts_ms:
                   type: integer
                   description: Upstream publication timestamp of the tick (unix ms)
-                  x-parser-schema-id: <anonymous-schema-472>
+                  x-parser-schema-id: <anonymous-schema-476>
                 received_at:
                   type: integer
                   description: When Kalshi received the upstream frame (unix ms)
-                  x-parser-schema-id: <anonymous-schema-473>
+                  x-parser-schema-id: <anonymous-schema-477>
                 data:
                   type: string
                   description: The raw CF Benchmarks JSON frame, as a string
-                  x-parser-schema-id: <anonymous-schema-474>
-              x-parser-schema-id: <anonymous-schema-469>
+                  x-parser-schema-id: <anonymous-schema-478>
+              x-parser-schema-id: <anonymous-schema-473>
             sending_ts_ms: &ref_2
               type: integer
               format: int64
@@ -359,7 +359,7 @@ operations:
             type:
               type: string
               const: cfbenchmarks_value_5hz_indexlist
-              x-parser-schema-id: <anonymous-schema-475>
+              x-parser-schema-id: <anonymous-schema-479>
             id:
               type: integer
               description: >
@@ -385,9 +385,9 @@ operations:
                   description: Index IDs recently observed on the 5Hz stream
                   items:
                     type: string
-                    x-parser-schema-id: <anonymous-schema-478>
-                  x-parser-schema-id: <anonymous-schema-477>
-              x-parser-schema-id: <anonymous-schema-476>
+                    x-parser-schema-id: <anonymous-schema-482>
+                  x-parser-schema-id: <anonymous-schema-481>
+              x-parser-schema-id: <anonymous-schema-480>
             sending_ts_ms: *ref_2
           x-parser-schema-id: cfbenchmarks5HzIndexListPayload
         title: CF Benchmarks 5Hz Index List

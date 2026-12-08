@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/corporate-actions/get-corporate-action-payment-history
-lastmod: 2026-12-04T21:22:18.305Z
+lastmod: 2026-12-07T17:15:33.986Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt

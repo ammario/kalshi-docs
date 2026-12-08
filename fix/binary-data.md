@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix/binary-data
-lastmod: 2026-12-03T20:40:33.510Z
+lastmod: 2026-12-07T22:58:54.773Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -8,7 +8,7 @@ lastmod: 2026-12-03T20:40:33.510Z
 
 # Binary FIX sessions
 
-> Use Simple Binary Encoding for FIX market data and order entry in Predictions and Margin.
+> Use Simple Binary Encoding for FIX market data, order entry and Predictions market-maker RFQs.
 
 Binary FIX uses the [Kalshi FIX SBE v1 schema](https://docs.kalshi.com/fix/kalshi-fix-sbe-v1.xml) in **both directions**. Your client opens one TCP/TLS connection to the assigned SBE destination port and sends a binary Logon. The gateway returns the binary Logon acknowledgement on that same connection. Keep the socket open for requests, responses, unsolicited updates and session messages. Replies use the established socket. Your client only needs to open outbound connections.
 
@@ -20,6 +20,7 @@ Each enabled product has a dedicated SBE market-data listener and a dedicated SB
 | - | - | - | - |
 | Market data (MD) | `KalshiMD` | Book subscriptions and unsubscriptions | Snapshots, incremental book or trade updates, subscription responses |
 | Nonpersistent order entry (NR) | `KalshiNR` | New, replace and cancel requests | Execution reports, fills and rejections |
+| Predictions RFQ maker, where enabled | `KalshiRFQ` | Submit, withdraw and confirm individual or batch quotes | RFQ broadcasts, quote acknowledgements, acceptance and confirmation status |
 
 To use market data and order entry together, open **two bidirectional connections per product**, each with its own authorized FIX key. Running both sessions on Predictions and Margin simultaneously uses four connections. The operating system normally selects the client source port. Each direction maintains its own FIX sequence on each connection.
 
@@ -68,8 +69,9 @@ Select the profile assigned to the endpoint. The client principal is its canonic
 | 2 | `kalshi.fix.sbe.predictions.nr` | `KalshiNR` |
 | 3 | `kalshi.fix.sbe.margin.md` | `KalshiMD` |
 | 4 | `kalshi.fix.sbe.margin.nr` | `KalshiNR` |
+| 5 | `kalshi.fix.sbe.predictions.rfq` | `KalshiRFQ` |
 
-Encode the eight-byte fixed Logon block first. The reset flag must be 1. The heartbeat interval must be at least three seconds. The two option masks distinguish an omitted boolean from an explicitly supplied false. Enable only options declared for the profile in the XML. NR prices use fixed dollar units. On NR, set both the presence and enabled masks for option bit 0 to request cancel-on-disconnect. Omit it or explicitly set false to let resting orders retain their normal lifetime.
+For MD and NR, encode the eight-byte fixed Logon block first. The Predictions maker profile uses the ten-byte block described under [RFQ market makers](#rfq-market-makers). The reset flag must be 1. The heartbeat interval must be at least three seconds. The two option masks distinguish an omitted boolean from an explicitly supplied false. Enable only options declared for the profile in the XML. NR prices use fixed dollar units. On NR, set both the presence and enabled masks for option bit 0 to request cancel-on-disconnect. Omit it or explicitly set false to let resting orders retain their normal lifetime.
 
 Clients generate encoders and decoders from the public XML and negotiate this exact version. Keep a decoder for each supported version. Incompatible layouts receive a new version or profile and a member notice before their serving endpoints change.
 
@@ -82,9 +84,9 @@ Use sequence 1 and a sending time aligned to a whole millisecond. Join the follo
 5. Decimal session sequence (`1`)
 6. Canonical API key UUID
 7. Logical TargetCompID
-8. Lowercase SHA-256 hex digest of the exact eight option bytes
+8. Lowercase SHA-256 hex digest of the entire fixed Logon block for the selected profile (eight bytes for template 1, ten bytes for maker template 10)
 
-A Predictions MD Logon with a 30-second heartbeat and omitted option masks uses `01 01 1e 00 00 00 00 00` and digest `4139006b015253ecac5de8d3a330979fb38f76bf1733a65fbf739cb63599a37f`. Sign the resulting bytes with the registered Ed25519 key, or RSA-PSS with SHA-256. Send the base64 signature and both identities in template 1. Verify the profile and identities in template 2 before issuing application requests. A rejected Logon does not establish a session.
+A Predictions MD Logon with a 30-second heartbeat and omitted option masks uses `01 01 1e 00 00 00 00 00` and digest `4139006b015253ecac5de8d3a330979fb38f76bf1733a65fbf739cb63599a37f`. Sign the resulting bytes with the registered Ed25519 key, or RSA-PSS with SHA-256. For MD or NR, send the base64 signature and both identities in template 1 and verify the profile and identities in template 2. For maker RFQ, use templates 10 and 11 and verify the echoed shard and options before issuing application requests. A rejected Logon does not establish a session.
 
 The downloadable Logon vectors include the exact signed bytes, public verification keys, signatures, and complete frames. One uses Ed25519 with omitted options and one uses RSA-PSS/SHA-256 with explicit option values. [Download the v1 Logon vectors](https://docs.kalshi.com/fix/kalshi-fix-sbe-logon-v1.json)
 
@@ -159,6 +161,26 @@ Wait for the confirmed execution report when you need a definite outcome. A comm
 Use a key provisioned for the nonpersistent NR endpoint. Before reusing a key from a persistent classic session, reconcile outstanding commands. `KalshiRT` uses its existing classic listener.
 
 Both MD and NR reset their FIX sequence numbers to 1 on reconnect. Recover a book with a fresh snapshot and treat skipped prints explicitly. For an uncertain order outcome, use authorized execution-event replay or reconcile the account and order using its identifiers. Historical replay retains the existing entitlements and locked-key restrictions. An empty asynchronous state read does not establish that an order failed. Submit a new command only after resolving the previous outcome. [Drop-copy and historical-event rules](https://docs.kalshi.com/fix/drop-copy.md)
+
+## RFQ market makers
+
+On an enabled Predictions maker route, connect to the assigned binary destination for `KalshiRFQ`. Send `MakerRFQLogon` (template 10) with profile 5, reset flag 1 and a heartbeat of at least three seconds. The option masks use bit 9 for whole RFQ batches and bit 10 to receive account execution reports while continuing to quote. Bits 0–6 carry the ordinary disconnect and execution-report options listed in the schema. A maker that enables bit 10 must enable bit 1 to skip pending reports and leave cancel-on-disconnect (bit 0) disabled. Set both the presence and value bits for each enabled option.
+
+Append two unsigned bytes to those eight option bytes, first the shard factor (1–100), then the shard key (0 through factor minus one). Use `1, 0` for an unsharded session. Sign the usual Logon fields with the profile token `kalshi.fix.sbe.predictions.rfq` and the SHA-256 digest of **all ten fixed bytes**. For example, an unsharded maker with a 30-second heartbeat and whole-batch delivery signs the fixed bytes `05 01 1e 00 00 02 00 02 01 00`. Check the options, shard and identities echoed by `MakerRFQLogonAck` (template 11) before quoting.
+
+| Maker action or delivery | Client template | Gateway template |
+| - | - | - |
+| Receive a new individual RFQ or its closure | | 310, 311 |
+| Submit an individual quote or receive acceptance | 300 | 312 |
+| Withdraw or confirm an individual quote | 301, 302 | 313, 314 |
+| Receive a whole RFQ batch or its closure | | 315, 316 |
+| Quote all children, withdraw a batch quote, or receive its winning children | 303, 304 | 317 |
+| Confirm the winning batch quote | 305 | 318 |
+| Receive authorized account execution reports with listener option bit 10 | | 210 |
+
+Prices and target costs use ten-thousandths of one US dollar. Quantities use hundredths of a contract. Optional numeric nulls distinguish omitted fields from zero, including `allowedLegMisses`. The schema specifies the order of repeating groups and length-prefixed UTF-8 fields. Supply the server RFQ ID when withdrawing or confirming an individual quote to use the RFQ-ID-aware path. On a quote-timeout rejection, template 312 or 317 may include `retryAfterSeconds`, the number of seconds to wait before quoting again. The existing maker permissions, subaccount restrictions, creator visibility and shard selection apply to binary sessions.
+
+Requester creation, cancellation and acceptance of an individual RFQ use REST or classic `KalshiRT`. Batch requesters create and accept over REST. Maker sessions are nonpersistent and start a fresh sequence on reconnect. See [RFQ messages and business semantics](https://docs.kalshi.com/fix/rfq-messages.md).
 
 
 This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

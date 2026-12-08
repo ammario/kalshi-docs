@@ -583,7 +583,7 @@ operations:
             type:
               type: string
               const: pyth_value
-              x-parser-schema-id: <anonymous-schema-479>
+              x-parser-schema-id: <anonymous-schema-483>
             sid: &ref_0
               type: integer
               description: >-
@@ -610,7 +610,7 @@ operations:
                 underlying_ticker:
                   type: string
                   description: Qualified Pyth underlying ticker
-                  x-parser-schema-id: <anonymous-schema-481>
+                  x-parser-schema-id: <anonymous-schema-485>
                 value_usd:
                   type: string
                   description: >-
@@ -619,16 +619,16 @@ operations:
                     InterestRate.US5Y, InterestRate.US7Y, InterestRate.US10Y,
                     InterestRate.US30Y), this is percent: "4.25000000" means
                     4.25%. The field name is retained for compatibility.
-                  x-parser-schema-id: <anonymous-schema-482>
+                  x-parser-schema-id: <anonymous-schema-486>
                 source_ts_ms:
                   type: integer
                   description: Pyth source timestamp (unix ms)
-                  x-parser-schema-id: <anonymous-schema-483>
+                  x-parser-schema-id: <anonymous-schema-487>
                 received_at:
                   type: integer
                   description: When Kalshi received the Pyth update (unix ms)
-                  x-parser-schema-id: <anonymous-schema-484>
-              x-parser-schema-id: <anonymous-schema-480>
+                  x-parser-schema-id: <anonymous-schema-488>
+              x-parser-schema-id: <anonymous-schema-484>
             sending_ts_ms: &ref_2
               type: integer
               format: int64
@@ -737,7 +737,7 @@ operations:
             type:
               type: string
               const: pyth_value_underlying_list
-              x-parser-schema-id: <anonymous-schema-485>
+              x-parser-schema-id: <anonymous-schema-489>
             id:
               type: integer
               description: >
@@ -765,9 +765,9 @@ operations:
                     two hours
                   items:
                     type: string
-                    x-parser-schema-id: <anonymous-schema-488>
-                  x-parser-schema-id: <anonymous-schema-487>
-              x-parser-schema-id: <anonymous-schema-486>
+                    x-parser-schema-id: <anonymous-schema-492>
+                  x-parser-schema-id: <anonymous-schema-491>
+              x-parser-schema-id: <anonymous-schema-490>
             sending_ts_ms: *ref_2
           x-parser-schema-id: pythUnderlyingListPayload
         title: Pyth Underlying List

@@ -129,7 +129,7 @@ operations:
             type:
               type: string
               const: order_group_updates
-              x-parser-schema-id: <anonymous-schema-414>
+              x-parser-schema-id: <anonymous-schema-418>
             sid:
               type: integer
               description: >-
@@ -161,11 +161,11 @@ operations:
                     - reset
                     - deleted
                     - limit_updated
-                  x-parser-schema-id: <anonymous-schema-416>
+                  x-parser-schema-id: <anonymous-schema-420>
                 order_group_id:
                   type: string
                   description: Order group identifier
-                  x-parser-schema-id: <anonymous-schema-417>
+                  x-parser-schema-id: <anonymous-schema-421>
                 contracts_limit_fp:
                   type: string
                   description: >-
@@ -174,15 +174,15 @@ operations:
                   x-rust-type: common::types::Amount
                   x-rust-serialize-with: >-
                     ws::dto::serde_money::serialize_option_amount_fixed_point_count
-                  x-parser-schema-id: <anonymous-schema-418>
+                  x-parser-schema-id: <anonymous-schema-422>
                 ts_ms:
                   type: integer
                   format: int64
                   description: >-
                     Matching engine timestamp at which the event was processed,
                     as Unix epoch milliseconds.
-                  x-parser-schema-id: <anonymous-schema-419>
-              x-parser-schema-id: <anonymous-schema-415>
+                  x-parser-schema-id: <anonymous-schema-423>
+              x-parser-schema-id: <anonymous-schema-419>
             sending_ts_ms:
               type: integer
               format: int64

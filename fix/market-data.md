@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix/market-data
-lastmod: 2026-11-12T04:15:11.874Z
+lastmod: 2026-12-08T00:21:50.584Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -143,26 +143,28 @@ Sent when a market data request cannot be accepted. Unknown market tickers are n
 
 ## Security Status
 
-`KalshiMD` also streams per-market trading-status changes as `SecurityStatus<35=f>`. Subscribe by `Symbol<55>` with `SecurityStatusRequest<35=e>`. Updates are changes-only; no initial status is sent on subscribe.
+`KalshiMD` also streams per-market trading-status changes as `SecurityStatus<35=f>`. Subscribe by `Symbol<55>` with `SecurityStatusRequest<35=e>`. Use `263=3` to receive the current status first, followed by changes. Use `263=1` for changes only.
 
 ### Security Status Request (35=e)
 
 | Tag | Name | Type | Required | Description |
 | - | - | - | - | - |
-| 263 | SubscriptionRequestType | Char | Y | `1`=Subscribe, `2`=Unsubscribe. |
+| 263 | SubscriptionRequestType | Char | Y | `1`=Subscribe to changes, `2`=Unsubscribe, `3`=Subscribe with initial status (Kalshi). |
 | 55 | Symbol | String | Y | The single market ticker to subscribe to or unsubscribe. |
 
-```fix Example subscribe theme={null}
-8=FIXT.1.1|35=e|49=your-api-key|56=KalshiMD|263=1|55=KXNBAGAME-26MAY25NYKCLE-NYK|
+```fix Example subscribe with initial status theme={null}
+8=FIXT.1.1|35=e|49=your-api-key|56=KalshiMD|263=3|55=KXNBAGAME-26MAY25NYKCLE-NYK|
 ```
 
 ```fix Example unsubscribe theme={null}
 8=FIXT.1.1|35=e|49=your-api-key|56=KalshiMD|263=2|55=KXNBAGAME-26MAY25NYKCLE-NYK|
 ```
 
+The first status for a new `263=3` subscription reflects market metadata at lookup time. A queued update can repeat that status. Repeat subscriptions for the same symbol do not send another snapshot. If the initial lookup is busy or unavailable, the request is rejected and can be retried.
+
 ### Security Status (35=f)
 
-Streamed when a subscribed market changes trading state. Correlate by `Symbol<55>`.
+Sent for the initial status requested by `263=3` and when a subscribed market changes trading state. Correlate by `Symbol<55>`.
 
 | Tag | Name | Type | Required | Description |
 | - | - | - | - | - |
@@ -180,7 +182,7 @@ Streamed when a subscribed market changes trading state. Correlate by `Symbol<55
 * `100`=Kalshi determined: the market was determined; trading has ended and the result is known
 * `101`=Kalshi settled: the market settled. The subscription for that symbol is then dropped.
 
-Scheduled (time-based) opens and closes are not emitted as discrete events and are not reported here.
+The initial status accounts for scheduled opening and closing times. Before opening it reports `18` (not available for trading), and after closing it reports `26` (post-close) until determination. Scheduled opens and closes do not generate live FIX updates.
 
 
 This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

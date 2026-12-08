@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/changelog
-lastmod: 2026-12-04T21:37:54.578Z
+lastmod: 2026-12-08T00:21:50.584Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -19,6 +19,25 @@ Predictions and Margin exchanges. Use the entry tags to filter by API
 surface (`REST`, `WebSocket`, `FIX`) or exchange (`Predictions`, `Margin`).
 FIX API changes, previously tracked on a separate page, now live here under
 the `FIX` tag.
+
+**December 10, 2026**
+
+Send `SecurityStatusRequest` (`35=e`) with `263=3` to receive the current
+status of a market before its live updates. See [Security Status](https://docs.kalshi.com/fix/market-data.md#security-status).
+
+**December 10, 2026**
+
+`GET /margin/markets` accepts up to 100 comma-separated market tickers in the
+`tickers` query parameter and returns only those markets. It combines with
+`status`, and tickers that are not perps markets are ignored.
+
+**December 10, 2026**
+
+Subscribers to `market_lifecycle_v2` receive `event_finalized` once every market in an
+event has settled, after the `settled` message for the last one. The message includes the
+`event_ticker` and `finalized_ts` in Unix seconds. Multivariate (`KXMVE`) and cover
+(`KXRFQ`) events are not included. See the
+[market lifecycle channel](https://docs.kalshi.com/websockets/market-and-event-lifecycle.md).
 
 **December 10, 2026**
 

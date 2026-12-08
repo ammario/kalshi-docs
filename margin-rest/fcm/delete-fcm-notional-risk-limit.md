@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/fcm/delete-fcm-notional-risk-limit
-lastmod: 2026-12-04T21:22:18.441Z
+lastmod: 2026-12-07T17:15:34.136Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt

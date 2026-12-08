@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/api_keys
-lastmod: 2026-12-02T00:23:54.063Z
+lastmod: 2026-12-07T17:15:38.045Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -67,7 +67,7 @@ After generating the key, you will be presented with:
 
 Keys can also be created through the API: `POST /trade-api/v2/api_keys` registers your public key; `POST /trade-api/v2/api_keys/generate` returns a new key pair of the requested `key_type` (`rsa` when omitted). Both are available on every API tier.
 
-In production, an account can hold up to **100** keys that it manages directly, meaning keys created on the account settings page or with these two endpoints. Creating another returns `409` with code `MAXIMUM_NUMBER_OF_API_KEYS_REACHED`; delete one of those keys with `DELETE /trade-api/v2/api_keys/{api_key}` first. Keys issued to the account in other ways, such as through a partner integration, are counted separately. The limit can differ in the demo environment.
+In production, an account can hold up to **200** keys that it manages directly, meaning keys created on the account settings page or with these two endpoints. Creating another returns `409` with code `MAXIMUM_NUMBER_OF_API_KEYS_REACHED`; delete one of those keys with `DELETE /trade-api/v2/api_keys/{api_key}` first. Keys issued to the account in other ways, such as through a partner integration, are counted separately. The limit can differ in the demo environment.
 
 ## Using a API Key
 

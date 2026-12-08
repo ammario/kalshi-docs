@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/incentive-programs/get-dlp-programs
-lastmod: 2026-12-04T21:22:17.804Z
+lastmod: 2026-12-07T17:15:33.479Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
