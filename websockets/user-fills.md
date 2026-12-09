@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/websockets/user-fills
-lastmod: 2026-05-06T00:22:32.946Z
+lastmod: 2026-12-08T20:32:04.607Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -15,6 +15,7 @@ lastmod: 2026-05-06T00:22:32.946Z
 - Market specification optional via `market_ticker`/`market_tickers` (omit to receive all your fills)
 - Supports `update_subscription` with `add_markets` / `delete_markets`
 - Updates sent immediately when your orders are filled
+- An empty market filter means all markets, so adding markets to a subscription created without a filter narrows it: after `add_markets`, or a repeated `subscribe` naming markets, it receives only those markets. Removing the last market with `delete_markets` removes the filter, and the subscription receives all your fills again
 
 **Use case:** Tracking your trading activity
 
@@ -40,6 +41,12 @@ description: >
   - Supports `update_subscription` with `add_markets` / `delete_markets`
 
   - Updates sent immediately when your orders are filled
+
+  - An empty market filter means all markets, so adding markets to a
+  subscription created without a filter narrows it: after `add_markets`, or a
+  repeated `subscribe` naming markets, it receives only those markets. Removing
+  the last market with `delete_markets` removes the filter, and the subscription
+  receives all your fills again
 
 
   **Use case:** Tracking your trading activity

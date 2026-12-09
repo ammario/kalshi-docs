@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/market/batch-get-market-candlesticks
-lastmod: 2026-12-07T17:15:31.307Z
+lastmod: 2026-12-09T03:05:48.793Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -12,7 +12,8 @@ lastmod: 2026-12-07T17:15:31.307Z
 
 - Accepts up to 100 market tickers per request
 - The request may cover at most 10,000 candlestick periods in total: the minutes between `start_ts` and `end_ts`, divided by `period_interval`, multiplied by the number of tickers. A larger request is rejected with 400 `bad_request` (the `details` field gives the requested and maximum counts) even if fewer candlesticks exist; the response is never truncated
-- Returns candlesticks grouped by market_id
+- Returns one entry per market, identified by `market_ticker`, in no guaranteed order. A ticker that does not match any market is left out of the response
+- `start_ts` and `end_ts` must be in seconds; millisecond values are rejected with 400 `bad_request`
 - Optionally includes a synthetic initial candlestick for price continuity (see `include_latest_before_start` parameter)
 
 
@@ -88,7 +89,12 @@ paths:
         counts) even if fewer candlesticks exist; the response is never
         truncated
 
-        - Returns candlesticks grouped by market_id
+        - Returns one entry per market, identified by `market_ticker`, in no
+        guaranteed order. A ticker that does not match any market is left out of
+        the response
+
+        - `start_ts` and `end_ts` must be in seconds; millisecond values are
+        rejected with 400 `bad_request`
 
         - Optionally includes a synthetic initial candlestick for price
         continuity (see `include_latest_before_start` parameter)
@@ -117,7 +123,10 @@ paths:
         - name: period_interval
           in: query
           required: true
-          description: Candlestick period interval in minutes
+          description: >-
+            Candlestick period interval in minutes. Use 1 (1 minute), 60 (1
+            hour), or 1440 (1 day). Any other positive value is not rejected and
+            returns 1-day candlesticks.
           schema:
             type: integer
             format: int32
@@ -161,7 +170,10 @@ components:
       properties:
         markets:
           type: array
-          description: Array of market candlestick data, one entry per requested market.
+          description: >-
+            Array of market candlestick data, one entry per market, in no
+            guaranteed order. A requested ticker that does not match any market
+            has no entry.
           items:
             $ref: '#/components/schemas/MarketCandlesticksResponse'
     MarketCandlesticksResponse:
@@ -295,15 +307,11 @@ components:
         min_dollars:
           $ref: '#/components/schemas/FixedPointDollars'
           nullable: true
-          description: >-
-            Minimum close price of any market during the candlestick period (in
-            dollars).
+          description: Not populated. This field is always omitted from the response.
         max_dollars:
           $ref: '#/components/schemas/FixedPointDollars'
           nullable: true
-          description: >-
-            Maximum close price of any market during the candlestick period (in
-            dollars).
+          description: Not populated. This field is always omitted from the response.
     FixedPointCount:
       type: string
       description: >-

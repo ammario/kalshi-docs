@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/market_lifecycle
-lastmod: 2026-12-06T20:45:04.471Z
+lastmod: 2026-12-08T18:56:50.844Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -76,7 +76,7 @@ Once settlement completes, positions are paid out. In REST, settled markets end 
 
 ## Orders after close
 
-Once `close_time` passes, all order operations, including cancellations, are rejected with `MARKET_INACTIVE`. Resting orders are cancelled shortly after close, and cancellation updates are published on the usual user channels.
+Once `close_time` passes, all order operations, including cancellations, are rejected. A new order, or a request for an order that is still resting, is refused over REST with `409` `market_inactive`, on FIX with `MARKET_INACTIVE`. Resting orders are cancelled shortly after close, and cancellation updates are published on the usual user channels. From then on, a cancel, amend or decrease of one of those orders finds no order and is refused with `404` `not_found` instead (on FIX, `NOT_FOUND`); a batch cancel returns `200` with that error on the order's own entry.
 
 ## WebSocket
 
@@ -84,7 +84,7 @@ Market lifecycle events are delivered on three channels:
 
 | Channel | Markets covered | Event types |
 | - | - | - |
-| `market_lifecycle_v2` | All markets except MVE (`KXMVE*`) and cover (`KXRFQ*`) | `created`, `activated`, `deactivated`, `close_date_updated`, `determined`, `settled`, `metadata_updated` |
+| `market_lifecycle_v2` | All markets except MVE (`KXMVE*`) and cover (`KXRFQ*`) | `created`, `activated`, `deactivated`, `close_date_updated`, `determined`, `settled`, `price_level_structure_updated`, `metadata_updated` |
 | `multivariate_market_lifecycle` | MVE markets only (`KXMVE*`) | `created`, `activated`, `deactivated`, `close_date_updated`, `determined`, `settled` |
 | `cover_market_lifecycle` | Cover markets only (`KXRFQ*`) | `created`, `activated`, `deactivated`, `close_date_updated`, `determined`, `settled` |
 

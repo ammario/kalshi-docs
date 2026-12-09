@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/risk/get-notional-risk-limit
-lastmod: 2026-12-07T17:15:34.636Z
+lastmod: 2026-12-09T03:05:51.937Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -103,8 +103,9 @@ components:
         default_notional_value_risk_limit:
           type: string
           description: >-
-            The notional value risk limit for the user as a fixed-point dollar
-            string with 4 decimal places (e.g., "5000.0000")
+            The account-level notional value risk limit Kalshi has set for the
+            user, as a fixed-point dollar string with 4 decimal places (e.g.,
+            "5000.0000"). An empty string when no such limit is set.
           example: '5000.0000'
         notional_value_risk_limits_by_market_ticker:
           type: object
@@ -116,7 +117,7 @@ components:
             the market-level risk limit overrides the default notional value
             risk limit.
           example:
-            market-abc-123: '5000.0000'
+            KXBTCPERP: '5000.0000'
         total_current_usage:
           allOf:
             - $ref: '#/components/schemas/FixedPointDollars'
@@ -143,7 +144,7 @@ components:
             holds positions or resting orders; like the total, values come from
             the exchange's read model and may slightly trail the engine.
           example:
-            market-abc-123: '1250.0000'
+            KXBTCPERP: '1250.0000'
         member_notional_value_risk_limit:
           allOf:
             - $ref: '#/components/schemas/FixedPointDollars'
@@ -166,9 +167,11 @@ components:
       type: string
       description: >-
         Fixed-point US dollar string. Most request fields accept 2-4 decimal
-        places (e.g., "0.56", "0.5600"); responses emit up to 6. Valid quote
-        intervals for a given market are constrained by that market's price
-        level structure.
+        places (e.g., "0.56", "0.5600"); responses emit up to 6. Order prices
+        for a given market must fall on that market's price grid. `tick_size` is
+        the smallest increment on that grid; a market can use a larger increment
+        in some price ranges, so a multiple of `tick_size` is not always a valid
+        price.
       example: '0.5600'
     ErrorResponse:
       type: object

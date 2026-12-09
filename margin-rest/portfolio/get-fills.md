@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/portfolio/get-fills
-lastmod: 2026-12-07T17:15:34.551Z
+lastmod: 2026-12-09T03:05:51.853Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -103,14 +103,18 @@ paths:
           schema:
             type: integer
             format: int64
-          description: Filter fills after this Unix timestamp
+          description: >-
+            Return fills executed at or after this Unix timestamp, in seconds. A
+            millisecond value is rejected with 400.
         - name: max_ts
           in: query
           required: false
           schema:
             type: integer
             format: int64
-          description: Filter fills before this Unix timestamp
+          description: >-
+            Return fills executed before this Unix timestamp, in seconds. A
+            millisecond value is rejected with 400.
       responses:
         '200':
           description: Fills retrieved successfully
@@ -281,10 +285,16 @@ components:
       type: http
       scheme: bearer
       description: >-
-        User OAuth access token with read::compliance_partner, issued to an
-        explicitly authorized partner. Accepted only on margin fills and margin
-        positions in this lane; generic read and partner client-credentials
-        tokens do not grant access.
+        User OAuth access token. A token a user grants to a connected app is
+        accepted with read::portfolio on margin balance, positions, orders (the
+        list and a single order), fills, funding history, corporate action
+        payment history and risk, and with write::trade on creating, amending,
+        decreasing and canceling a single margin order. A token with
+        read::compliance_partner, issued to an explicitly authorized partner, is
+        accepted only on margin fills and margin positions in this lane. A
+        resource-bound MCP token with read::mcp_portfolio is accepted on margin
+        balance, positions, orders, fills and risk. Generic read and partner
+        client-credentials tokens do not grant access.
 
 ````
 

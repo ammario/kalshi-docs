@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/milestone/get-milestones
-lastmod: 2026-12-07T17:15:33.205Z
+lastmod: 2026-12-09T03:05:50.528Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -82,7 +82,9 @@ paths:
       parameters:
         - name: limit
           in: query
-          description: Number of milestones to return per page
+          description: >-
+            Number of milestones to return per page. Values above 500 are
+            treated as 500.
           required: true
           schema:
             type: integer
@@ -179,7 +181,9 @@ components:
           description: List of milestones.
         cursor:
           type: string
-          description: Cursor for pagination.
+          description: >-
+            Cursor for pagination. Pass it as `cursor` to get the next page.
+            Empty when there are no more results.
     Milestone:
       type: object
       required:
@@ -260,7 +264,7 @@ components:
         last_updated_ts:
           type: string
           format: date-time
-          description: Last time this structured target was updated.
+          description: Last time this milestone was updated.
 
 ````
 

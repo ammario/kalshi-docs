@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/api_keys
-lastmod: 2026-12-07T17:15:38.045Z
+lastmod: 2026-12-08T18:30:22.719Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -251,7 +251,9 @@ axios.get(baseUrl + path, { headers })
 
 Each key carries a list of scopes, set when the key is created (`scopes` on [Create API Key](https://docs.kalshi.com/api-reference/api-keys/create-api-key.md) and [Generate API Key](https://docs.kalshi.com/api-reference/api-keys/generate-api-key.md)). A key created without `scopes` gets `read` and `write`, which is full access. Accounts with data-only access are the exception: their keys are always read-only, whatever `scopes` the request names. Scopes never widen what the account itself is allowed to do.
 
-A parent scope grants its child scopes: `write` covers `write::trade`, `write::transfer`, `write::fcm_risk` and `write::block_trade_accept`, and `read` covers `read::portfolio_balance` and `read::block_trade_accept`. A child scope never grants its parent, and no `write` scope grants `read`.
+A parent scope grants its child scopes: `write` covers `write::trade`, `write::transfer`, `write::fcm_risk` and `write::block_trade_accept`, and `read` covers `read::portfolio_balance` and `read::block_trade_accept`. `write::trade` also covers `write::block_trade_accept`. A child scope never grants its parent, and no `write` scope grants `read`.
+
+A `scopes` list that names `write` must also name `read`; the child scopes can be requested on their own. A list that breaks this rule, or names an unknown scope, returns `400` with code `write_scope_requires_read_scope`.
 
 | REST endpoints | Scope required |
 | - | - |

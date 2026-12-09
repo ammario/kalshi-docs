@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/portfolio/get-balance
-lastmod: 2026-12-07T17:15:31.905Z
+lastmod: 2026-12-09T03:05:49.317Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -8,7 +8,7 @@ lastmod: 2026-12-07T17:15:31.905Z
 
 # Get Balance
 
-> Returns the balance and portfolio value for a member. Both values include all exchange indexes unless `exchange_index` is provided. Pass `subaccount` to use a subaccount instead of the primary account. This endpoint also accepts API keys with the 'read::portfolio_balance' scope.
+> Returns the balance and portfolio value for a member. Both values include all exchange indexes unless `exchange_index` is provided. Pass `subaccount` to use a subaccount instead of the primary account. When `exchange_index` is provided and `subaccount` is omitted, `balance` is that exchange index's balance summed across all subaccounts (the matching `balance_breakdown` entry); pass `subaccount=0` for the primary account's balance on that index. An API key restricted to a subaccount always reads that subaccount: with `exchange_index` its `balance` is that subaccount's balance on the index, and `balance_breakdown` is omitted. This endpoint also accepts API keys with the 'read::portfolio_balance' scope.
 
 For per-subaccount balances, use `GET /portfolio/subaccounts/balances`. It returns existing subaccount and exchange index pairs, so its entry count can differ from `balance_breakdown`. The breakdown uses portfolio valuation snapshots; separate requests may reflect different stages of transfer processing.
 
@@ -77,8 +77,15 @@ paths:
       description: >
         Returns the balance and portfolio value for a member. Both values
         include all exchange indexes unless `exchange_index` is provided. Pass
-        `subaccount` to use a subaccount instead of the primary account. This
-        endpoint also accepts API keys with the 'read::portfolio_balance' scope.
+        `subaccount` to use a subaccount instead of the primary account. When
+        `exchange_index` is provided and `subaccount` is omitted, `balance` is
+        that exchange index's balance summed across all subaccounts (the
+        matching `balance_breakdown` entry); pass `subaccount=0` for the primary
+        account's balance on that index. An API key restricted to a subaccount
+        always reads that subaccount: with `exchange_index` its `balance` is
+        that subaccount's balance on the index, and `balance_breakdown` is
+        omitted. This endpoint also accepts API keys with the
+        'read::portfolio_balance' scope.
 
 
         For per-subaccount balances, use `GET /portfolio/subaccounts/balances`.

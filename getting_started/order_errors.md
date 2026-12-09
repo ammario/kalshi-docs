@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/order_errors
-lastmod: 2026-12-03T18:32:05.119Z
+lastmod: 2026-12-08T20:32:36.322Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -83,7 +83,7 @@ The HTTP statuses below describe request-level errors. For errors reported per e
 | `Post_only_but_execution_type_can't_rest` | `post_only` was sent with `immediate_or_cancel` or `fill_or_kill`. | Use `post_only` only with `good_till_canceled`. |
 | `too_many_orders_in_batch` | The batch has more entries than your tier allows. See [Batch requests](#batch-requests). | Split the batch. |
 
-A request with an `exchange_index` below `-1` or above the highest exchange shard also returns `400`, with a code that states the valid range.
+A request with an `exchange_index` below `-1`, or one that is not `-1` and is not an exchange shard, also returns `400`, with a code that describes the problem. In a batch create or cancel, the error is reported on that entry and the batch still returns `201` or `200`.
 
 ### 404 Not Found
 
@@ -112,11 +112,11 @@ A request with an `exchange_index` below `-1` or above the highest exchange shar
 | - | - | - |
 | `403` | `permission_denied` | The API key is not allowed to call this endpoint. |
 | `403` | `subaccount_is_restricted_by_API_key` | The request names a subaccount other than the one the API key is restricted to. Omit `subaccount` or send the key's own. |
-| `403` (location restriction) | A sentence describing the restriction, with underscores in place of spaces | New orders on this market can be refused because of your location or your account's region. Applies to Create Order and to Batch Create Orders, where one affected entry rejects the whole batch. `reduce_only` orders are not subject to this check. Its wording can change, so do not match on the exact text; other `403` causes keep their own codes. Do not retry, and contact support if you believe it is wrong. If the check itself cannot be completed, the response is a `503` `service_unavailable` instead. |
+| `403` (location restriction) | A sentence describing the restriction, with underscores in place of spaces | New orders on this market can be refused because of your location or your account's region. Applies to Create Order and to Batch Create Orders, where one affected entry rejects the whole batch. `reduce_only` orders are not subject to this check unless your account's region also bars closing positions. Its wording can change, so do not match on the exact text; other `403` causes keep their own codes. Do not retry, and contact support if you believe it is wrong. If the check itself cannot be completed, the response is a `503` `service_unavailable` instead. |
 | `410` | `deprecated_v1_order_endpoint` | The request used a removed legacy write endpoint under `/portfolio/orders`. Use the `/portfolio/events/orders` endpoints. |
 | `429` | `too_many_requests` | The request did not fit in your Write budget. See [Rate Limits and Tiers](https://docs.kalshi.com/getting_started/rate_limits.md). |
 | `408` | `context_canceled` or similar | The request was canceled or timed out before a result came back. The exchange may still have processed it. See [When the outcome is unknown](#when-the-outcome-is-unknown). |
-| `500`, `503`, `504` | `internal_server_error`, `service_unavailable`, or a timeout code such as `deadline_exceeded` | The request failed or timed out part-way. See [When the outcome is unknown](#when-the-outcome-is-unknown). |
+| `500`, `503`, `504` | `internal_server_error`, `service_unavailable`, or a timeout code such as `context_deadline_exceeded` | The request failed or timed out part-way. See [When the outcome is unknown](#when-the-outcome-is-unknown). |
 
 ### When the outcome is unknown
 
@@ -169,8 +169,8 @@ To avoid this, send `market_ticker` on every cancel and decrease and leave `exch
 * `400 missing_parameters` or `400 invalid_parameters`: any one order omits a required field such as `ticker` or `side`, or sends a `side` other than `bid` or `ask`.
 * `400` with a top-level `code`: the body cannot be parsed, as described at the top of this page.
 * `401` or `403 permission_denied`: the request is not authenticated, or the API key is not allowed to call the endpoint.
-* `400` or `403 subaccount_is_restricted_by_API_key`: any one entry names a subaccount that is out of range or that the API key is not allowed to use.
-* A location-restriction `403`: the batch create can be refused if any one entry is for a market the account cannot trade from its location. `reduce_only` entries are not subject to this check. A `503` is returned instead if the check cannot be completed.
+* `400 subaccount_out_of_range` or `403 subaccount_is_restricted_by_API_key`: with an API key that is not restricted to one subaccount, any one entry names a subaccount of 4096 or above (`400`); with a key that is restricted to one subaccount, any one entry names a different subaccount, whatever its number (`403`). With an unrestricted key, a subaccount from 64 to 4095 does not reject the batch: that entry alone is rejected, with an `error` in the batch response.
+* A location-restriction `403`: the batch create can be refused if any one entry is for a market the account cannot trade from its location. `reduce_only` entries are not subject to this check unless your account's region also bars closing positions. A `503` is returned instead if the check cannot be completed.
 * `429 too_many_requests`: the whole batch does not fit in your Write budget.
 
 **Reported per entry.** Once those checks pass, entries are sent one by one, and a failure to convert, route or place an entry, including any rejection by the exchange, is reported inside a `201` (create) or `200` (cancel) response. Each entry of `orders` is in request order and either succeeded or carries an `error` object with the `code`, `message` and `details` described on this page. A failed create has no `order_id`; a failed cancel has `reduced_by` of `0.00`. Entries have no HTTP status of their own, so check every entry for `error`.

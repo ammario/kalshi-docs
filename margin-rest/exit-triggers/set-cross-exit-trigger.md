@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/exit-triggers/set-cross-exit-trigger
-lastmod: 2026-12-07T17:15:35.157Z
+lastmod: 2026-12-09T03:05:52.380Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -154,14 +154,15 @@ components:
           x-oapi-codegen-extra-tags:
             validate: omitempty,max=64
           description: >-
-            Your own identifier, required on a `count` or `anchor_order_id`
-            create because those append a trigger rather than replace one;
-            rejected on every other write. Replaying a key returns the trigger
-            the first request made, in whatever state it has since reached. Keys
-            are single-use per account and belong to the position they created
-            on: reusing one returns the original even once it is `canceled`, and
-            presenting it for another subaccount or ticker returns `409` with
-            error code `idempotency_key_already_used`.
+            Your own identifier, required on a bracket create with `count` or
+            `anchor_order_id` because those append a trigger rather than replace
+            one; rejected on every other write, including a trailing stop with
+            `count`. Replaying a key returns the trigger the first request made,
+            in whatever state it has since reached. Keys are single-use per
+            account and belong to the position they created on: reusing one
+            returns the original even once it is `canceled`, and presenting it
+            for another subaccount or ticker returns `409` with error code
+            `idempotency_key_already_used`.
         kind:
           allOf:
             - $ref: '#/components/schemas/ExitTriggerKind'
@@ -297,9 +298,11 @@ components:
       type: string
       description: >-
         Fixed-point US dollar string. Most request fields accept 2-4 decimal
-        places (e.g., "0.56", "0.5600"); responses emit up to 6. Valid quote
-        intervals for a given market are constrained by that market's price
-        level structure.
+        places (e.g., "0.56", "0.5600"); responses emit up to 6. Order prices
+        for a given market must fall on that market's price grid. `tick_size` is
+        the smallest increment on that grid; a market can use a larger increment
+        in some price ranges, so a multiple of `tick_size` is not always a valid
+        price.
       example: '0.5600'
     ExitTriggerStatus:
       type: string

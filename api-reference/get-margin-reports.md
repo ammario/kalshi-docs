@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/get-margin-reports
-lastmod: 2026-12-07T17:15:30.400Z
+lastmod: 2026-12-09T03:05:47.993Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -75,7 +75,9 @@ paths:
           schema:
             type: string
             format: date
-          description: Must be within 90 days of start_date.
+          description: >-
+            Exclusive end of the range. Must be after start_date and within 90
+            days of it.
       responses:
         '200':
           description: Successful response

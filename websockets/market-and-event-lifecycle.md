@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/websockets/market-and-event-lifecycle
-lastmod: 2026-12-06T20:45:04.471Z
+lastmod: 2026-12-08T20:32:04.607Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -15,6 +15,7 @@ lastmod: 2026-12-06T20:45:04.471Z
 - Receives lifecycle notifications for all markets and events except multivariate ones (tickers starting with `KXMVE`, sent on `multivariate_market_lifecycle`) and cover markets (tickers starting with `KXRFQ`, sent on `cover_market_lifecycle`); `market_ticker` filters are not supported
 - Event creation notifications
 - Event finalization notifications, sent once every market in an event has settled
+- Takes no subscription updates: an `update_subscription` with any action, and a repeated `subscribe`, that pass command validation return `ok` and change nothing. A command that fails validation returns that validation error instead (see the error code table). This channel never returns error code 13
 
 **Use case:** Tracking market lifecycle including creation, de(activation), close date changes, determination, settlement, price level structure changes, and metadata updates
 
@@ -46,6 +47,11 @@ description: >
 
   - Event finalization notifications, sent once every market in an event has
   settled
+
+  - Takes no subscription updates: an `update_subscription` with any action, and
+  a repeated `subscribe`, that pass command validation return `ok` and change
+  nothing. A command that fails validation returns that validation error instead
+  (see the error code table). This channel never returns error code 13
 
 
   **Use case:** Tracking market lifecycle including creation, de(activation),

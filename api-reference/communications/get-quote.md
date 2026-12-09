@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/communications/get-quote
-lastmod: 2026-12-07T17:15:32.649Z
+lastmod: 2026-12-09T03:05:49.992Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -93,8 +93,12 @@ paths:
           $ref: '#/components/responses/BadRequestError'
         '401':
           $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
         '404':
           $ref: '#/components/responses/NotFoundError'
+        '429':
+          $ref: '#/components/responses/RateLimitError'
         '500':
           $ref: '#/components/responses/InternalServerError'
       deprecated: true
@@ -210,7 +214,9 @@ components:
           description: Timestamp when the quote was cancelled
         rest_remainder:
           type: boolean
-          description: Whether to rest the remainder of the quote after execution
+          description: >-
+            Whether to rest the remainder of the quote after execution (visible
+            when the caller is the quote creator)
         post_only:
           type: boolean
           description: >-
@@ -218,7 +224,9 @@ components:
             caller is the quote creator)
         cancellation_reason:
           type: string
-          description: Reason for quote cancellation if cancelled
+          description: >-
+            Reason for quote cancellation if cancelled (visible when the caller
+            is the quote creator)
           x-go-type-skip-optional-pointer: true
         creator_user_id:
           type: string
@@ -240,11 +248,15 @@ components:
           x-go-type-skip-optional-pointer: true
         rfq_creator_order_id:
           type: string
-          description: Order ID for the RFQ creator (private field)
+          description: >-
+            Order ID for the RFQ creator (visible when the caller is the RFQ
+            creator)
           x-go-type-skip-optional-pointer: true
         creator_order_id:
           type: string
-          description: Order ID for the quote creator (private field)
+          description: >-
+            Order ID for the quote creator (visible when the caller is the quote
+            creator)
           x-go-type-skip-optional-pointer: true
         creator_subaccount:
           type: integer
@@ -258,10 +270,14 @@ components:
             RFQ creator)
         yes_contracts_fp:
           $ref: '#/components/schemas/FixedPointCount'
-          description: Number of YES contracts offered in the quote (fixed-point)
+          description: >-
+            Number of YES contracts offered in the quote (fixed-point). Omitted
+            when zero.
         no_contracts_fp:
           $ref: '#/components/schemas/FixedPointCount'
-          description: Number of NO contracts offered in the quote (fixed-point)
+          description: >-
+            Number of NO contracts offered in the quote (fixed-point). Omitted
+            when zero.
     ErrorResponse:
       type: object
       properties:
@@ -304,8 +320,22 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
+    ForbiddenError:
+      description: Forbidden - insufficient permissions
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
     NotFoundError:
       description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    RateLimitError:
+      description: >-
+        Rate limit exceeded. The default cost is 10 tokens per request. Use GET
+        /trade-api/v2/account/endpoint_costs to list non-default endpoint costs.
       content:
         application/json:
           schema:

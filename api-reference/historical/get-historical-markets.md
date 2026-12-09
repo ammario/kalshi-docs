@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/historical/get-historical-markets
-lastmod: 2026-12-07T17:15:33.923Z
+lastmod: 2026-12-09T03:05:51.237Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -8,7 +8,7 @@ lastmod: 2026-12-07T17:15:33.923Z
 
 # Get Historical Markets
 
-> Endpoint for getting markets that have been archived to the historical database. Filters are mutually exclusive.
+> Endpoint for getting markets that have been archived to the historical database. The `tickers`, `event_ticker`, `series_ticker`, and `mve_filter` filters are mutually exclusive.
 
 
 
@@ -72,7 +72,8 @@ paths:
       summary: Get Historical Markets
       description: >
         Endpoint for getting markets that have been archived to the historical
-        database. Filters are mutually exclusive.
+        database. The `tickers`, `event_ticker`, `series_ticker`, and
+        `mve_filter` filters are mutually exclusive.
       operationId: GetHistoricalMarkets
       parameters:
         - $ref: '#/components/parameters/MarketLimitQuery'
@@ -90,6 +91,8 @@ paths:
                 $ref: '#/components/schemas/GetMarketsResponse'
         '400':
           $ref: '#/components/responses/BadRequestError'
+        '429':
+          $ref: '#/components/responses/RateLimitError'
         '500':
           $ref: '#/components/responses/InternalServerError'
 components:
@@ -270,7 +273,11 @@ components:
             - disputed
             - amended
             - finalized
-          description: The current status of the market in its lifecycle.
+          description: >-
+            The current status of the market in its lifecycle. See [Market
+            Lifecycle](https://docs.kalshi.com/getting_started/market_lifecycle)
+            for what each status means and how the `status` filter values of
+            `GET /markets` map to these values.
         yes_bid_dollars:
           $ref: '#/components/schemas/FixedPointDollars'
           description: Price for the highest YES buy offer on this market in dollars
@@ -412,11 +419,6 @@ components:
           nullable: true
           x-omitempty: true
           description: Maximum expiration value that leads to a YES settlement
-        functional_strike:
-          type: string
-          nullable: true
-          x-omitempty: true
-          description: Mapping from expiration values to settlement values
         custom_strike:
           type: object
           nullable: true
@@ -552,6 +554,14 @@ components:
   responses:
     BadRequestError:
       description: Bad request - invalid input
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    RateLimitError:
+      description: >-
+        Rate limit exceeded. The default cost is 10 tokens per request. Use GET
+        /trade-api/v2/account/endpoint_costs to list non-default endpoint costs.
       content:
         application/json:
           schema:

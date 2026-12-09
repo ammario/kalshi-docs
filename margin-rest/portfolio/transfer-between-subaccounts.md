@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/portfolio/transfer-between-subaccounts
-lastmod: 2026-12-07T17:15:34.913Z
+lastmod: 2026-12-09T03:05:52.160Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -8,7 +8,7 @@ lastmod: 2026-12-07T17:15:34.913Z
 
 # Transfer Between Subaccounts
 
-> Transfers funds between the authenticated user's margin subaccounts. Use 0 for the primary account, or 1-63 for numbered subaccounts. Transfers are refused with HTTP 403 and error code `permission_denied` (details: `margin withdrawals are temporarily disabled during settlement and funding`) from shortly before each scheduled settlement or funding run until that run has been processed, and while a cash corporate action is being processed. The details text is the same in each case. Retry with a backoff until the transfer is accepted.
+> Transfers funds between the authenticated user's margin subaccounts. Use 0 for the primary account, or 1-63 for numbered subaccounts. Not available to self-clearing members. Transfers are refused with HTTP 403 and error code `permission_denied` (details: `margin withdrawals are temporarily disabled during settlement and funding`) from shortly before each scheduled settlement or funding run until that run has been processed, and around a cash corporate action: from shortly before its scheduled execution time, including while it is still awaiting approval, until it has been processed and the obligations it creates are no longer outstanding. The details text is the same in each case. Retry with a backoff until the transfer is accepted, unless you are a self-clearing member: those requests get this 403 during the same periods and 400 at any other time.
 
 
 
@@ -59,13 +59,18 @@ paths:
       summary: Transfer Between Subaccounts
       description: >-
         Transfers funds between the authenticated user's margin subaccounts. Use
-        0 for the primary account, or 1-63 for numbered subaccounts. Transfers
-        are refused with HTTP 403 and error code `permission_denied` (details:
-        `margin withdrawals are temporarily disabled during settlement and
-        funding`) from shortly before each scheduled settlement or funding run
-        until that run has been processed, and while a cash corporate action is
-        being processed. The details text is the same in each case. Retry with a
-        backoff until the transfer is accepted.
+        0 for the primary account, or 1-63 for numbered subaccounts. Not
+        available to self-clearing members. Transfers are refused with HTTP 403
+        and error code `permission_denied` (details: `margin withdrawals are
+        temporarily disabled during settlement and funding`) from shortly before
+        each scheduled settlement or funding run until that run has been
+        processed, and around a cash corporate action: from shortly before its
+        scheduled execution time, including while it is still awaiting approval,
+        until it has been processed and the obligations it creates are no longer
+        outstanding. The details text is the same in each case. Retry with a
+        backoff until the transfer is accepted, unless you are a self-clearing
+        member: those requests get this 403 during the same periods and 400 at
+        any other time.
       operationId: ApplyMarginSubaccountTransfer
       requestBody:
         required: true
@@ -84,8 +89,14 @@ paths:
           $ref: '#/components/responses/BadRequestError'
         '401':
           $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '429':
+          $ref: '#/components/responses/RateLimitError'
         '500':
           $ref: '#/components/responses/InternalServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailableError'
       security:
         - kalshiAccessKey: []
           kalshiAccessSignature: []
@@ -163,8 +174,28 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
+    ForbiddenError:
+      description: Forbidden - insufficient permissions
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    RateLimitError:
+      description: >-
+        Rate limit exceeded. The default cost is 10 tokens per request. Use GET
+        /trade-api/v2/account/endpoint_costs to list non-default endpoint costs.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
     InternalServerError:
       description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    ServiceUnavailableError:
+      description: Service temporarily unavailable
       content:
         application/json:
           schema:

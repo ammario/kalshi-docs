@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/account/get-perps-account-api-limits
-lastmod: 2026-12-07T17:15:34.222Z
+lastmod: 2026-12-09T03:05:51.526Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -133,7 +133,9 @@ components:
           $ref: '#/components/schemas/ExchangeInstance'
         level:
           type: string
-          description: API usage level this grant confers (e.g. premier, paragon, prime).
+          description: >-
+            API usage level this grant confers (for example, advanced, expert,
+            premier, paragon, prime, or prestige).
         expires_ts:
           type: integer
           format: int64
@@ -145,7 +147,8 @@ components:
           type: string
           description: >-
             How the grant was created: "volume" (earned from trading volume) or
-            "manual" (assigned by Kalshi).
+            "manual" (assigned by Kalshi, or created by the Predictions Upgrade
+            Account API Usage Level endpoint).
     ExchangeInstance:
       type: string
       enum:

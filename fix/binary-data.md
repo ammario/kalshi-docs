@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix/binary-data
-lastmod: 2026-12-07T22:58:54.773Z
+lastmod: 2026-12-09T01:56:55.370Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -140,9 +140,9 @@ Use template 101 as a replacement snapshot for the subscribed sides. For a large
 
 This binary profile covers ordinary order-book trading. For the optional settlement-report subscription (35=UMS) or accepting an RFQ quote by QuoteID, use the existing classic FIX sessions.
 
-Predictions NR supports markets on the native Predictions shards. A request
-for a Predictions market hosted on the Margin matcher is refused before order
-placement with `UNSUPPORTED_FIX_ROUTE`. Margin NR uses the native Margin matcher.
+Predictions NR supports native Predictions shards and FCC orders on shard 4.
+Use destination 4 or let the gateway route by ticker. Execution reports for
+these orders carry `lastMarket = 4`. Margin NR uses the native Margin matcher.
 
 Ordinary new orders are limit orders. New, cancel, replace and market-scoped mass-cancel requests may select a customer account or a subaccount. Supplying both selectors on those requests is rejected. A session-scoped mass cancel uses the authenticated session and ignores both selectors. Preserve an explicitly supplied subaccount zero for market-scoped cancellation. Prices are in ten-thousandths of a US dollar. Order and fill quantities use hundredths of a contract. The order-group contractsLimit field uses whole contracts. Mass-cancel scope and response are ASCII FIX codes: market scope is byte 0x31 and session scope is byte 0x36. The market determines allowed tick and quantity increments. Average price carries a whole-dollar part and a signed fractional part at scale 10. Fees and collateral values use their schema-specific units. A pending report acknowledges processing. Use the exchange-confirmed new, replaced, canceled, rejected or fill report to decide the actual outcome. [Order entry](https://docs.kalshi.com/fix/order-entry.md) · [Order groups](https://docs.kalshi.com/fix/order-groups.md)
 

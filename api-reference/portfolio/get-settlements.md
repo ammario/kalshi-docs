@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/portfolio/get-settlements
-lastmod: 2026-12-07T17:15:32.143Z
+lastmod: 2026-12-09T03:05:49.541Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -151,14 +151,16 @@ components:
     MinTsQuery:
       name: min_ts
       in: query
-      description: Filter items after this Unix timestamp
+      description: Filter items at or after this Unix timestamp
       schema:
         type: integer
         format: int64
     MaxTsQuery:
       name: max_ts
       in: query
-      description: Filter items before this Unix timestamp
+      description: >-
+        Filter items at or before this Unix timestamp. Get Credit History is the
+        exception; it returns only items before this timestamp.
       schema:
         type: integer
         format: int64
@@ -168,7 +170,9 @@ components:
       required: false
       description: >-
         Subaccount number (0 for primary, 1-63 for subaccounts). If omitted,
-        defaults to all subaccounts.
+        defaults to all subaccounts. Subaccount-restricted API keys can pass
+        only their locked subaccount; on portfolio and historical endpoints,
+        omitting it scopes the request to that subaccount.
       schema:
         type: integer
         minimum: 0

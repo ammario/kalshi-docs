@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/concert_rfqs
-lastmod: 2026-12-02T00:21:23.400Z
+lastmod: 2026-12-08T18:30:22.719Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -102,7 +102,7 @@ An abbreviated example:
 }
 ```
 
-* `scheduled_date` and `start_time` are local to the venue, in `timezone`. `start_time` has no UTC offset and is left out while only the date is announced.
+* `scheduled_date` and `start_time` are local to the venue, in `timezone`. `start_time` has no UTC offset. A show whose start time isn't announced yet isn't listed.
 * `markets` has one entry per offered cover, with the tickers the show has or would get. A ticker listed here names a market that may not exist yet, so create it before sending an RFQ.
 * Read further pages with `page`, up to `total_pages`. A listing holds at most 20 pages (1,000 shows), so narrow the dates to reach later shows in a busy metro.
 
@@ -207,15 +207,15 @@ The create endpoint is charged against your write [rate limit](https://docs.kals
 | - | - | - |
 | 400 | `bad_request` | The body isn't valid JSON, or a field has the wrong type |
 | 400 | `missing_parameters` | A required body field is missing or empty |
-| 400 | `invalid_parameters` | The request can't be served as sent: an unknown cover or metro, an id that isn't `jambase:<id>`, a `scheduled_date` that isn't YYYY-MM-DD, a `date_to` before `date_from`, or a show scheduled further ahead than `max_days_ahead` |
+| 400 | `invalid_parameters` | The request can't be served as sent: an unknown cover or metro, an id that isn't `jambase:<id>`, a `scheduled_date` that isn't YYYY-MM-DD, a `date_to` before `date_from` on the concert listing, or a show scheduled further ahead than `max_days_ahead` |
 | 404 | `not_found` | JamBase has no show with that id |
 | 409 | `concert_cancellation_market_unavailable` | Valid, but not offered: concert markets or the cover are switched off, the show is now listed on another date, has already been canceled or postponed, starts in 7 days or less (whether or not its market already exists), isn't a concert, is at a venue smaller than those offered, or its market has closed |
-| 429 | `concert_cancellation_market_limit_exceeded` | A limit on new concert markets in a rolling 24 hours was reached: the one on your account, or the one across all users. A request that returns an existing market (`created: false`) never counts toward your account's limit. Retrying at once doesn't help |
+| 429 | `concert_cancellation_market_limit_exceeded` | Your account's limit on new concert markets in a rolling 24 hours was reached. A request that returns an existing market (`created: false`) never counts toward it. Retrying at once doesn't help |
 | 429 | `concert_search_limit_exceeded` | The limit on searches across all users was reached. Browse by metro instead, or retry later |
 | 429 | `too_many_requests` | Your API rate limit |
 | 503 | `service_unavailable` | The concert listing couldn't be read just now. Retry later |
 
-The specific reason is in the error's `details` when there is one; a rate-limit error can come without it. A missing or malformed query parameter on the listing, search or availability endpoints returns 400 before the request is looked at further. Such a 400 comes before authentication, with a body of the form `{"msg": "<reason>"}` and no `error` object.
+The specific reason is in the error's `details` when there is one; a rate-limit error can come without it. A query parameter on the listing, search or availability endpoints that is missing or of the wrong form (a date that isn't YYYY-MM-DD, a `page` outside 1 to 20, a `q` shorter than 2 or longer than 80 characters) returns 400 before the request is looked at further. Such a 400 comes before authentication, with a body of the form `{"msg": "<reason>"}` and no `error` object. A listing or search request that passes that check but still can't be served, such as an unknown `metro_id`, a `date_to` before `date_from`, or a `q` too short once surrounding spaces are removed, is refused after authentication with `invalid_parameters` in the usual `error` object. The `bad_request` 400 for a body that can't be read carries `code`, `message` and `details` at the top level, not under `error`.
 
 
 This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

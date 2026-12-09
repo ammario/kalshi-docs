@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/portfolio/get-subaccount-transfers
-lastmod: 2026-12-07T17:15:32.053Z
+lastmod: 2026-12-09T03:05:49.461Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -8,7 +8,7 @@ lastmod: 2026-12-07T17:15:32.053Z
 
 # Get Subaccount Transfers
 
-> Gets a paginated list of all transfers between subaccounts for the authenticated user.
+> Gets a paginated list of all transfers between subaccounts for the authenticated user, newest first.
 
 
 
@@ -71,7 +71,7 @@ paths:
       summary: Get Subaccount Transfers
       description: >-
         Gets a paginated list of all transfers between subaccounts for the
-        authenticated user.
+        authenticated user, newest first.
       operationId: GetSubaccountTransfers
       parameters:
         - $ref: '#/components/parameters/LimitQuery'

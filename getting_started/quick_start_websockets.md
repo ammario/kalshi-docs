@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/quick_start_websockets
-lastmod: 2026-12-02T00:00:27.026Z
+lastmod: 2026-12-08T23:13:02.944Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -239,12 +239,13 @@ async def subscribe_to_markets(self, channels, market_tickers):
     await self.ws.send(json.dumps(subscription_message))
     self.message_id += 1
 
-# Example usage:
-# Subscribe to orderbook updates
-await subscribe_to_markets(["orderbook_delta"], ["KXFUT24-LSV", "KXHARRIS24-LSV"])
+async def subscribe_examples(self):
+    """Example usage, from another async method of the same class"""
+    # Subscribe to orderbook updates
+    await self.subscribe_to_markets(["orderbook_delta"], ["KXFUT24-LSV", "KXHARRIS24-LSV"])
 
-# Subscribe to trade feed
-await subscribe_to_markets(["trade"], ["KXFUT24-LSV"])
+    # Subscribe to trade feed
+    await self.subscribe_to_markets(["trade"], ["KXFUT24-LSV"])
 ```
 
 ## Connection Lifecycle
@@ -455,7 +456,7 @@ To run this example:
 1. Replace `KEY_ID` with your API key ID
 2. Replace `PRIVATE_KEY_PATH` with the path to your private key file
 3. Replace `MARKET_TICKER` with any open market ticker
-4. Run with Python 3.7+
+4. Run with Python 3.9+ and `websockets` 14.0 or later
 
 ## Next Steps
 

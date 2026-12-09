@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/exchange/get-exchange-status
-lastmod: 2026-12-07T17:15:31.043Z
+lastmod: 2026-12-09T03:05:48.551Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -145,8 +145,9 @@ components:
           type: string
           format: date-time
           description: >-
-            Estimated downtime for the current exchange maintenance window.
-            However, this is not guaranteed and can be extended.
+            Estimated time at which the exchange resumes from the current
+            maintenance window. However, this is not guaranteed and can be
+            extended.
           nullable: true
         exchange_index_statuses:
           type: array

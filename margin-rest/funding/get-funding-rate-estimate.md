@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/funding/get-funding-rate-estimate
-lastmod: 2026-12-07T17:15:34.822Z
+lastmod: 2026-12-09T03:05:52.081Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -11,6 +11,10 @@ lastmod: 2026-12-07T17:15:34.822Z
 > Returns the estimated funding rate for the current, in-progress funding period. The value is a time-weighted average of the premium index computed over `[last_funding_time, now)`, so it continues to move as new data accumulates through the window and is only finalized at `next_funding_time`.
 
 Funding measures the premium over clock-aligned bars of one second or longer, depending on the market. The returned `premium_index` is the premium of the final bar evaluated by this estimate, captured from the same calculation inputs. Its observation timestamp can lag the computation time when input feeds are delayed. It is omitted when that bar has no available premium. The estimate remains provisional until funding is finalized.
+
+`market_ticker`, `computed_time`, `funding_rate` and `mark_price` are omitted when no estimate is available for the market.
+
+A `ticker` that is not a margin market returns `200` with none of the estimate fields and `next_funding_time` set to the placeholder `0001-01-01T00:00:00Z`, not `404`. A margin market that has no funding data yet returns the same response, so the placeholder means only that no funding time is available and does not identify an unknown ticker. Use Get Market, which returns `404` for an unknown ticker, to check that a ticker is a margin market.
 
 
 
@@ -75,6 +79,19 @@ paths:
         computation time when input feeds are delayed. It is omitted when that
         bar has no available premium. The estimate remains provisional until
         funding is finalized.
+
+
+        `market_ticker`, `computed_time`, `funding_rate` and `mark_price` are
+        omitted when no estimate is available for the market.
+
+
+        A `ticker` that is not a margin market returns `200` with none of the
+        estimate fields and `next_funding_time` set to the placeholder
+        `0001-01-01T00:00:00Z`, not `404`. A margin market that has no funding
+        data yet returns the same response, so the placeholder means only that
+        no funding time is available and does not identify an unknown ticker.
+        Use Get Market, which returns `404` for an unknown ticker, to check that
+        a ticker is a margin market.
       operationId: GetMarginFundingRateEstimate
       parameters:
         - name: ticker
@@ -140,9 +157,11 @@ components:
       type: string
       description: >-
         Fixed-point US dollar string. Most request fields accept 2-4 decimal
-        places (e.g., "0.56", "0.5600"); responses emit up to 6. Valid quote
-        intervals for a given market are constrained by that market's price
-        level structure.
+        places (e.g., "0.56", "0.5600"); responses emit up to 6. Order prices
+        for a given market must fall on that market's price grid. `tick_size` is
+        the smallest increment on that grid; a market can use a larger increment
+        in some price ranges, so a multiple of `tick_size` is not always a valid
+        price.
       example: '0.5600'
     ErrorResponse:
       type: object

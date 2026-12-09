@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/orders/cancel-all-orders
-lastmod: 2026-12-07T17:15:31.618Z
+lastmod: 2026-12-09T03:05:49.051Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -8,7 +8,7 @@ lastmod: 2026-12-07T17:15:31.618Z
 
 # Cancel All Orders
 
-> Cancels all resting event-market orders for the authenticated Direct member across every exchange shard. If `subaccount` is omitted, matching orders may come from any subaccount. If it is provided, only orders for that subaccount are eligible. Newly placed orders may also be cancelled during the minute after the request.
+> Cancels all resting event-market orders for the authenticated Direct member across every exchange shard. If `subaccount` is omitted, matching orders may come from any subaccount. If it is provided, only orders for that subaccount are eligible. The request repeats its cancellation pass until a pass finds nothing left to cancel or it reaches a fixed limit on passes, so orders placed while it is in progress may also be cancelled. A `204` does not prove that no orders are resting, because if the final pass still cancelled orders, or orders were placed after it, some can remain. List your resting orders afterwards if you need to be sure.
 
 > [!NOTE]
 >
@@ -76,16 +76,26 @@ paths:
         Cancels all resting event-market orders for the authenticated Direct
         member across every exchange shard. If `subaccount` is omitted, matching
         orders may come from any subaccount. If it is provided, only orders for
-        that subaccount are eligible. Newly placed orders may also be cancelled
-        during the minute after the request.
+        that subaccount are eligible. The request repeats its cancellation pass
+        until a pass finds nothing left to cancel or it reaches a fixed limit on
+        passes, so orders placed while it is in progress may also be cancelled.
+        A `204` does not prove that no orders are resting, because if the final
+        pass still cancelled orders, or orders were placed after it, some can
+        remain. List your resting orders afterwards if you need to be sure.
       operationId: CancelAllOrders
       parameters:
         - $ref: '#/components/parameters/SubaccountQuery'
       responses:
         '204':
-          description: All matching resting orders were cancelled
+          description: >-
+            The cancellation passes completed without error. See the endpoint
+            description for when orders can still be resting.
+        '400':
+          $ref: '#/components/responses/BadRequestError'
         '401':
           $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
         '429':
           $ref: '#/components/responses/RateLimitError'
         '500':
@@ -102,13 +112,27 @@ components:
       required: false
       description: >-
         Subaccount number (0 for primary, 1-63 for subaccounts). If omitted,
-        defaults to all subaccounts.
+        defaults to all subaccounts. Subaccount-restricted API keys can pass
+        only their locked subaccount; on portfolio and historical endpoints,
+        omitting it scopes the request to that subaccount.
       schema:
         type: integer
         minimum: 0
   responses:
+    BadRequestError:
+      description: Bad request - invalid input
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
     UnauthorizedError:
       description: Unauthorized - authentication required
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    ForbiddenError:
+      description: Forbidden - insufficient permissions
       content:
         application/json:
           schema:

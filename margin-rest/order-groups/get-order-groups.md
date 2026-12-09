@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/order-groups/get-order-groups
-lastmod: 2026-12-07T17:15:34.935Z
+lastmod: 2026-12-09T03:05:52.180Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -8,7 +8,7 @@ lastmod: 2026-12-07T17:15:34.935Z
 
 # Get Order Groups
 
-> Retrieves all order groups for the authenticated user on the margin exchange.
+> Retrieves all order groups for the authenticated user on the margin exchange. With an API key that is not restricted to a subaccount, `subaccount` also accepts an isolated subaccount number (`64`-`4095`). Unlike Get Orders, it then returns only the order groups held under that subaccount number itself, not those of a managed isolated position that shares the number.
 
 
 
@@ -59,7 +59,11 @@ paths:
       summary: Get Order Groups
       description: >-
         Retrieves all order groups for the authenticated user on the margin
-        exchange.
+        exchange. With an API key that is not restricted to a subaccount,
+        `subaccount` also accepts an isolated subaccount number (`64`-`4095`).
+        Unlike Get Orders, it then returns only the order groups held under that
+        subaccount number itself, not those of a managed isolated position that
+        shares the number.
       operationId: GetMarginOrderGroups
       parameters:
         - $ref: '#/components/parameters/SubaccountQuery'
@@ -74,6 +78,10 @@ paths:
           $ref: '#/components/responses/BadRequestError'
         '401':
           $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '429':
+          $ref: '#/components/responses/RateLimitError'
         '500':
           $ref: '#/components/responses/InternalServerError'
       security:
@@ -88,7 +96,11 @@ components:
       required: false
       description: >-
         Subaccount number (0 for primary, 1-63 for subaccounts). If omitted,
-        defaults to all subaccounts.
+        defaults to all subaccounts. Subaccount-restricted API keys can pass
+        only their locked subaccount; on order and order group operations,
+        omitting it scopes the request to that subaccount. An operation that
+        takes isolated subaccount numbers (64 and above) here, or rejects them,
+        says so in its own description.
       schema:
         type: integer
         minimum: 0
@@ -114,12 +126,17 @@ components:
         contracts_limit_fp:
           $ref: '#/components/schemas/FixedPointCount'
           description: >-
-            String representation of the current maximum contracts allowed over
-            a rolling 15-second window.
+            String representation of the current contracts limit over a rolling
+            window. The group triggers when the contracts matched in the window
+            exceed this number.
           x-go-type-skip-optional-pointer: true
         is_auto_cancel_enabled:
           type: boolean
-          description: Whether auto-cancel is enabled for this order group
+          description: >-
+            Whether the order group is currently triggered. `true` after the
+            group's limit is exceeded or it is triggered manually, in which case
+            new orders in the group are rejected; `false` when the group is
+            active, including after a reset.
           x-go-type-skip-optional-pointer: true
         exchange_index:
           allOf:
@@ -168,6 +185,20 @@ components:
             $ref: '#/components/schemas/ErrorResponse'
     UnauthorizedError:
       description: Unauthorized - authentication required
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    ForbiddenError:
+      description: Forbidden - insufficient permissions
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    RateLimitError:
+      description: >-
+        Rate limit exceeded. The default cost is 10 tokens per request. Use GET
+        /trade-api/v2/account/endpoint_costs to list non-default endpoint costs.
       content:
         application/json:
           schema:

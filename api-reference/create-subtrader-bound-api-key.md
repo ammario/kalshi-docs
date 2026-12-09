@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/create-subtrader-bound-api-key
-lastmod: 2026-12-07T17:15:30.955Z
+lastmod: 2026-12-09T03:05:48.475Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -118,8 +118,8 @@ components:
           type: string
           description: >-
             The subtrader to bind, spelled {your_account_id}_{suffix} with a
-            suffix of 1-16 characters of [a-z0-9]. Must already exist and belong
-            to you.
+            suffix of 1-16 characters of [A-Za-z0-9]. Must already exist and
+            belong to you.
     CreateMarginFcmApiKeyResponse:
       type: object
       required:

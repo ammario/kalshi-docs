@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/portfolio/get-positions
-lastmod: 2026-12-07T17:15:32.123Z
+lastmod: 2026-12-09T03:05:49.522Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -14,7 +14,13 @@ Set `settlement_status=settled` for unarchived settled positions or `all` for bo
 
 Use `count_filter=position` for non-zero net holdings, including closed, unsettled markets. Without a count filter, results may include fully exited positions with trading history, realized P&L or fees.
 
+Pages are counted in events: `limit` caps the number of `event_positions` entries, and every market position of those events that matches the other filters is returned, so `market_positions` can hold more than `limit` entries. Each `event_positions` entry aggregates the event's market positions that match the other filters, such as `count_filter` and `settlement_status`, rather than everything ever traded in the event. `ticker` then narrows `market_positions` to that market without changing the `event_positions` entry: with `count_filter=position`, for example, the event totals leave out the fees and realized P&L of markets in the event that have been fully exited.
+
+When both `ticker` and `event_ticker` are supplied, `ticker` takes precedence and `event_ticker` is ignored: `ticker` selects the event the market belongs to, even when `event_ticker` names a different event. The returned rows still depend on matching positions. The `event_positions` entry is present only when at least one market position in that event matches the other filters, and `market_positions` holds the requested market's row only when that market's own position matches them. With `count_filter=position`, for example, a fully exited market with a sibling market still held returns the event entry and an empty `market_positions`; when nothing in the event matches, both lists are empty.
+
 Registered partners may also use a user OAuth access token with the explicitly granted read::compliance_partner scope.
+
+Available to direct member accounts. FCM member accounts receive 403 with code `permission_denied` here and use `GET /fcm/positions` instead.
 
 
 
@@ -94,8 +100,38 @@ paths:
         exited positions with trading history, realized P&L or fees.
 
 
+        Pages are counted in events: `limit` caps the number of
+        `event_positions` entries, and every market position of those events
+        that matches the other filters is returned, so `market_positions` can
+        hold more than `limit` entries. Each `event_positions` entry aggregates
+        the event's market positions that match the other filters, such as
+        `count_filter` and `settlement_status`, rather than everything ever
+        traded in the event. `ticker` then narrows `market_positions` to that
+        market without changing the `event_positions` entry: with
+        `count_filter=position`, for example, the event totals leave out the
+        fees and realized P&L of markets in the event that have been fully
+        exited.
+
+
+        When both `ticker` and `event_ticker` are supplied, `ticker` takes
+        precedence and `event_ticker` is ignored: `ticker` selects the event the
+        market belongs to, even when `event_ticker` names a different event. The
+        returned rows still depend on matching positions. The `event_positions`
+        entry is present only when at least one market position in that event
+        matches the other filters, and `market_positions` holds the requested
+        market's row only when that market's own position matches them. With
+        `count_filter=position`, for example, a fully exited market with a
+        sibling market still held returns the event entry and an empty
+        `market_positions`; when nothing in the event matches, both lists are
+        empty.
+
+
         Registered partners may also use a user OAuth access token with the
         explicitly granted read::compliance_partner scope.
+
+
+        Available to direct member accounts. FCM member accounts receive 403
+        with code `permission_denied` here and use `GET /fcm/positions` instead.
       operationId: GetPositions
       parameters:
         - $ref: '#/components/parameters/PositionsCursorQuery'
@@ -107,7 +143,9 @@ paths:
           required: false
           description: >-
             Order event groups by ticker ascending. Omit to use the default
-            ordering.
+            ordering: most recently updated event first for unsettled positions;
+            `settlement_status=settled` and `all` are always ordered by event
+            ticker.
           schema:
             type: string
             enum:
@@ -147,7 +185,7 @@ components:
     PositionsLimitQuery:
       name: limit
       in: query
-      description: Parameter to specify the number of results per page. Defaults to 100.
+      description: Number of events (`event_positions` entries) per page. Defaults to 100.
       schema:
         type: integer
         format: int32

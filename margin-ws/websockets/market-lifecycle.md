@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-ws/websockets/market-lifecycle
-lastmod: 2026-10-26T14:48:36.827Z
+lastmod: 2026-12-08T20:32:04.607Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -13,6 +13,8 @@ lastmod: 2026-10-26T14:48:36.827Z
 Requirements:
 - no additional channel-level auth beyond the authenticated WebSocket connection
 - receives every margin market; `market_ticker` filters are not supported
+- no snapshot on subscribe; a market's state is sent only when it next changes
+- takes no subscription updates: an `update_subscription` with any action, and a repeated `subscribe`, that pass command validation return `ok` and change nothing. A command that fails validation returns that validation error instead (see the error code table). This channel never returns error code 13
 
 
 
@@ -32,6 +34,13 @@ description: >
   connection
 
   - receives every margin market; `market_ticker` filters are not supported
+
+  - no snapshot on subscribe; a market's state is sent only when it next changes
+
+  - takes no subscription updates: an `update_subscription` with any action, and
+  a repeated `subscribe`, that pass command validation return `ok` and change
+  nothing. A command that fails validation returns that validation error instead
+  (see the error code table). This channel never returns error code 13
 servers:
   - id: production
     protocol: wss
@@ -73,10 +82,19 @@ operations:
                 required: true
               - name: seq
                 type: integer
-                description: >-
+                description: >
                   Sequential number that should be checked if you want to
                   guarantee you received all the messages. Used for
-                  snapshot/delta consistency
+                  snapshot/delta consistency.
+
+                  Each subscription (`sid`) has its own sequence, starting at 1
+                  and increasing by 1 with every message that carries `seq`.
+
+                  On channels whose data messages carry `seq`, `ok` and `error`
+                  responses sent on that `sid` also take a sequence number.
+
+                  `ticker`, `fill` and `user_orders` data messages carry no
+                  `seq`; on every channel the final `unsubscribed` does.
                 required: true
               - name: msg
                 type: object
@@ -126,10 +144,19 @@ operations:
               x-parser-schema-id: subscriptionId
             seq:
               type: integer
-              description: >-
+              description: >
                 Sequential number that should be checked if you want to
                 guarantee you received all the messages. Used for snapshot/delta
-                consistency
+                consistency.
+
+                Each subscription (`sid`) has its own sequence, starting at 1
+                and increasing by 1 with every message that carries `seq`.
+
+                On channels whose data messages carry `seq`, `ok` and `error`
+                responses sent on that `sid` also take a sequence number.
+
+                `ticker`, `fill` and `user_orders` data messages carry no `seq`;
+                on every channel the final `unsubscribed` does.
               minimum: 1
               x-parser-schema-id: sequenceNumber
             msg:
@@ -199,7 +226,9 @@ securitySchemes:
   - id: apiKey
     name: apiKey
     type: apiKey
-    description: API key authentication required for margin WebSocket connections.
+    description: |
+      API key authentication required for margin WebSocket connections.
+      The API key headers are provided during the WebSocket handshake.
     in: user
     extensions: []
 

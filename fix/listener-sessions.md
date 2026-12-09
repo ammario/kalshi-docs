@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix/listener-sessions
-lastmod: 2026-11-19T16:47:47.600Z
+lastmod: 2026-12-08T23:31:50.648Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -18,11 +18,11 @@ A listener session provides a **real-time, read-only stream** of execution repor
 
 A listener session is not a separate endpoint. It is a **mode** enabled on a standard KalshiNR or KalshiRT order entry session by setting `ListenerSession=Y` (tag 20126) during Logon.
 
-Once connected, the listener session receives the same execution reports as your active trading session in real time, but **cannot send any orders or modifications**.
+Once connected, the listener session receives the same execution reports as your active trading session in real time, but **cannot send any orders or modifications**. A KalshiRFQ listener is the exception: see below.
 
 Listener sessions connect to the same KalshiNR or KalshiRT endpoints listed on the [Connectivity](https://docs.kalshi.com/fix/connectivity.md) page. A **separate API key** is required (read-only scope is sufficient).
 
-A KalshiRFQ session can also choose listener mode. It receives the same execution reports and keeps quoting, so its API key needs the same scopes as any KalshiRFQ session.
+A KalshiRFQ session can also choose listener mode. It receives the same execution reports and keeps quoting: it can still send Quote (35=S), QuoteConfirm (35=U7), QuoteCancel (35=Z) and the batch quote messages. Its API key therefore needs the same scopes as any KalshiRFQ session.
 
 ## Logon Configuration
 
@@ -58,12 +58,13 @@ Listener sessions receive **ExecutionReport (35=8)** messages for all order acti
 
 ## What You Cannot Do
 
-Listener sessions are strictly read-only. The following message types will be **rejected**:
+KalshiNR and KalshiRT listener sessions are strictly read-only. The following message types will be **rejected**:
 
 * NewOrderSingle (35=D)
 * OrderCancelRequest (35=F)
 * OrderCancelReplaceRequest (35=G)
 * OrderMassCancelRequest (35=q)
+* OrderGroupRequest (35=UOG)
 * QuoteRequest / RFQ creation
 * Quote acceptance
 

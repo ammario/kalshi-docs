@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix-margin/market-data
-lastmod: 2026-11-12T04:15:11.883Z
+lastmod: 2026-12-08T23:12:37.727Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -34,21 +34,25 @@ sequenceDiagram
 | Tag | Name | Type | Required | Description |
 | - | - | - | - | - |
 | 263 | SubscriptionRequestType | Char | Y | `0`=Snapshot, `1`=Snapshot plus updates, `2`=Disable previous snapshot plus update request |
+| 267 | NoMDEntryTypes | NumInGroup | N | Number of `269=MDEntryType` entries in the repeating group that follows. Omit the group for both book sides and trades. Ignored for `263=2`. |
+| 269 | MDEntryType | Char | C | Repeating group field. `0`=Bid, `1`=Offer, `2`=Trade. |
 | 146 | NoRelatedSym | Integer | C | Number of `55=Symbol` entries in the repeating group that follows. Required for `263=0` and `263=1`. For `263=2`, the listed symbols are unsubscribed; omit to cancel all of the session's subscriptions. |
 | 55 | Symbol | String | C | Repeating group field. The margin market tickers to subscribe to or cancel. |
 
 Snapshot and snapshot-plus-updates requests can contain up to 1,000 unique symbols. A session can hold up to 100,000 active market data subscriptions.
 
+Trades-only subscriptions send no book snapshots. Trades-only snapshot requests (`263=0` with only `269=2`) are rejected.
+
 ```fix Example snapshot request theme={null}
-8=FIXT.1.1|35=V|49=your-api-key|56=KalshiMD|263=0|146=1|55=BTC-PERP|
+8=FIXT.1.1|35=V|49=your-api-key|56=KalshiMD|263=0|146=1|55=KXBTCPERP|
 ```
 
 ```fix Example snapshot-plus-updates subscription theme={null}
-8=FIXT.1.1|35=V|49=your-api-key|56=KalshiMD|263=1|146=1|55=BTC-PERP|
+8=FIXT.1.1|35=V|49=your-api-key|56=KalshiMD|263=1|146=1|55=KXBTCPERP|
 ```
 
 ```fix Example cancel a symbol theme={null}
-8=FIXT.1.1|35=V|49=your-api-key|56=KalshiMD|263=2|146=1|55=BTC-PERP|
+8=FIXT.1.1|35=V|49=your-api-key|56=KalshiMD|263=2|146=1|55=KXBTCPERP|
 ```
 
 ```fix Example cancel all subscriptions theme={null}
@@ -57,7 +61,7 @@ Snapshot and snapshot-plus-updates requests can contain up to 1,000 unique symbo
 
 ## Market Data Snapshot Full Refresh (35=W)
 
-Sent in response to a snapshot request and immediately after a snapshot-plus-updates subscription is accepted. Correlate by `Symbol<55>`.
+Sent in response to a snapshot request and immediately after a snapshot-plus-updates subscription that includes either book side is accepted. Only requested book sides are included. Correlate by `Symbol<55>`.
 
 | Tag | Name | Type | Required | Description |
 | - | - | - | - | - |
@@ -70,12 +74,12 @@ Sent in response to a snapshot request and immediately after a snapshot-plus-upd
 | 273 | MDEntryTime | UTC Time | Y | Repeating group field. UTC snapshot capture time in `HH:MM:SS.sss` format. |
 
 ```fix Example snapshot response theme={null}
-8=FIXT.1.1|35=W|49=KalshiMD|56=your-api-key|55=BTC-PERP|268=2|269=0|270=19.5000|271=10.00|272=20260817|273=16:00:00.123|269=1|270=19.5100|271=5.00|272=20260817|273=16:00:00.123|
+8=FIXT.1.1|35=W|49=KalshiMD|56=your-api-key|55=KXBTCPERP|268=2|269=0|270=63000.0000|271=10.00|272=20260817|273=16:00:00.123|269=1|270=63001.0000|271=5.00|272=20260817|273=16:00:00.123|
 ```
 
 ## Market Data Incremental Refresh (35=X)
 
-Sent after a subscribed market's aggregated book levels change or a trade occurs. Correlate by `Symbol<55>` on each entry.
+Sent after a subscribed market's aggregated book levels change or a trade occurs, filtered by the requested `MDEntryType<269>` values. Correlate by `Symbol<55>` on each entry.
 
 | Tag | Name | Type | Required | Description |
 | - | - | - | - | - |
@@ -94,16 +98,16 @@ Sent after a subscribed market's aggregated book levels change or a trade occurs
 | 79 | AllocAccount | Integer | C | Book entries only. Subaccount number of your order. `0` identifies a primary or non-numeric account. |
 
 ```fix Example incremental update theme={null}
-8=FIXT.1.1|35=X|49=KalshiMD|56=your-api-key|268=1|279=1|55=BTC-PERP|269=0|270=19.5000|271=15.00|272=20260817|273=16:00:00.456|11=my-order-123|79=3|
+8=FIXT.1.1|35=X|49=KalshiMD|56=your-api-key|268=1|279=1|55=KXBTCPERP|269=0|270=63000.0000|271=15.00|272=20260817|273=16:00:00.456|11=my-order-123|79=3|
 ```
 
 ```fix Example trade update theme={null}
-8=FIXT.1.1|35=X|49=KalshiMD|56=your-api-key|268=1|279=0|55=BTC-PERP|269=2|270=19.5000|271=3.00|272=20260817|273=16:00:00.789|2446=1|1003=02cfae92-12f4-4bc6-b613-4806e3604514|
+8=FIXT.1.1|35=X|49=KalshiMD|56=your-api-key|268=1|279=0|55=KXBTCPERP|269=2|270=63000.0000|271=3.00|272=20260817|273=16:00:00.789|2446=1|1003=02cfae92-12f4-4bc6-b613-4806e3604514|
 ```
 
 ## Market Data Request Reject (35=Y)
 
-Sent when a market data request cannot be accepted. Unknown market tickers are not currently rejected; the server sends an empty snapshot if it has no order book for the requested symbol.
+Sent when a market data request cannot be accepted. A snapshot or snapshot-plus-updates request that names an unknown margin market ticker is rejected as a whole with `281=0` and `Text<58>` = `unknown margin market symbol`: no snapshot is sent and no symbol in that request is subscribed.
 
 | Tag | Name | Type | Required | Description |
 | - | - | - | - | - |
@@ -112,6 +116,7 @@ Sent when a market data request cannot be accepted. Unknown market tickers are n
 
 ### Common Reject Reasons (281)
 
+* `0`=Unknown symbol
 * `2`=Insufficient bandwidth, including request or session symbol limits
 * `4`=Unsupported `SubscriptionRequestType`
 

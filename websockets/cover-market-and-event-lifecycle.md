@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/websockets/cover-market-and-event-lifecycle
-lastmod: 2026-12-02T00:21:23.400Z
+lastmod: 2026-12-08T20:32:04.607Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -15,6 +15,7 @@ lastmod: 2026-12-02T00:21:23.400Z
 - Receives all cover market lifecycle notifications (`market_ticker` filters are not supported)
 - Only emits lifecycle updates for markets and events whose tickers start with `KXRFQ`
 - Event creation notifications
+- Takes no subscription updates: an `update_subscription` with any action, and a repeated `subscribe`, that pass command validation return `ok` and change nothing. A command that fails validation returns that validation error instead (see the error code table). This channel never returns error code 13
 
 **Use case:** Tracking cover market lifecycle including creation, de(activation), close date changes, determination, settlement
 
@@ -47,6 +48,11 @@ description: >
   `KXRFQ`
 
   - Event creation notifications
+
+  - Takes no subscription updates: an `update_subscription` with any action, and
+  a repeated `subscribe`, that pass command validation return `ok` and change
+  nothing. A command that fails validation returns that validation error instead
+  (see the error code table). This channel never returns error code 13
 
 
   **Use case:** Tracking cover market lifecycle including creation,

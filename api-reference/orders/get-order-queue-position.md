@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/orders/get-order-queue-position
-lastmod: 2026-12-07T17:15:31.547Z
+lastmod: 2026-12-09T03:05:49.012Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -8,7 +8,7 @@ lastmod: 2026-12-07T17:15:31.547Z
 
 # Get Order Queue Position
 
->  Endpoint for getting an order's queue position in the order book. This represents the amount of orders that need to be matched before this order receives a partial or full match. Queue position is determined using a price-time priority.
+>  Endpoint for getting an order's queue position in the order book. This is the number of contracts currently resting ahead of it on the same side at the same price, by price-time priority. Orders at better prices are not counted, and the number falls when orders ahead are filled or canceled. An order that is no longer resting, such as a canceled one, still returns `200` with the contracts resting ahead of the place it held, which can be `0.00`, for as long as the order remains in the live data set; check the order's `status` to tell whether it is still resting. Once a canceled or fully executed order has been archived and removed from the live endpoints, this endpoint returns `404` for it. See [Historical Data](https://docs.kalshi.com/getting_started/historical_data) for details.
 
 
 
@@ -69,7 +69,7 @@ paths:
       tags:
         - orders
       summary: Get Order Queue Position
-      description: ' Endpoint for getting an order''s queue position in the order book. This represents the amount of orders that need to be matched before this order receives a partial or full match. Queue position is determined using a price-time priority.'
+      description: ' Endpoint for getting an order''s queue position in the order book. This is the number of contracts currently resting ahead of it on the same side at the same price, by price-time priority. Orders at better prices are not counted, and the number falls when orders ahead are filled or canceled. An order that is no longer resting, such as a canceled one, still returns `200` with the contracts resting ahead of the place it held, which can be `0.00`, for as long as the order remains in the live data set; check the order''s `status` to tell whether it is still resting. Once a canceled or fully executed order has been archived and removed from the live endpoints, this endpoint returns `404` for it. See [Historical Data](https://docs.kalshi.com/getting_started/historical_data) for details.'
       operationId: GetOrderQueuePosition
       parameters:
         - $ref: '#/components/parameters/OrderIdPath'
@@ -107,7 +107,10 @@ components:
       properties:
         queue_position_fp:
           $ref: '#/components/schemas/FixedPointCount'
-          description: The number of preceding shares before the order in the queue.
+          description: >-
+            The number of contracts currently resting ahead of the order on the
+            same side at the same price. For a resting order, `0.00` means it is
+            first in the queue at that price.
     FixedPointCount:
       type: string
       description: >-

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/get-obligation-settlement-details
-lastmod: 2026-12-07T17:15:30.468Z
+lastmod: 2026-12-09T03:05:48.054Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -116,7 +116,7 @@ components:
           type: string
           description: >-
             Opaque cursor; pass as the `cursor` query param to fetch the next
-            page. Absent when there are no more results.
+            page until it is absent. The final page may be empty.
     SettlementDetail:
       type: object
       required:

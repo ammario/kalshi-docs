@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/live-data/get-weather-index-calibrations
-lastmod: 2026-12-07T17:15:33.123Z
+lastmod: 2026-12-09T03:05:50.448Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt

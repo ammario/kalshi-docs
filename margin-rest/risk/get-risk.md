@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/risk/get-risk
-lastmod: 2026-12-07T17:15:34.678Z
+lastmod: 2026-12-09T03:05:51.979Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -122,9 +122,11 @@ components:
       type: string
       description: >-
         Fixed-point US dollar string. Most request fields accept 2-4 decimal
-        places (e.g., "0.56", "0.5600"); responses emit up to 6. Valid quote
-        intervals for a given market are constrained by that market's price
-        level structure.
+        places (e.g., "0.56", "0.5600"); responses emit up to 6. Order prices
+        for a given market must fall on that market's price grid. `tick_size` is
+        the smallest increment on that grid; a market can use a larger increment
+        in some price ranges, so a multiple of `tick_size` is not always a valid
+        price.
       example: '0.5600'
     MarginRiskPosition:
       type: object
@@ -273,10 +275,16 @@ components:
       type: http
       scheme: bearer
       description: >-
-        User OAuth access token with read::compliance_partner, issued to an
-        explicitly authorized partner. Accepted only on margin fills and margin
-        positions in this lane; generic read and partner client-credentials
-        tokens do not grant access.
+        User OAuth access token. A token a user grants to a connected app is
+        accepted with read::portfolio on margin balance, positions, orders (the
+        list and a single order), fills, funding history, corporate action
+        payment history and risk, and with write::trade on creating, amending,
+        decreasing and canceling a single margin order. A token with
+        read::compliance_partner, issued to an explicitly authorized partner, is
+        accepted only on margin fills and margin positions in this lane. A
+        resource-bound MCP token with read::mcp_portfolio is accepted on margin
+        balance, positions, orders, fills and risk. Generic read and partner
+        client-credentials tokens do not grant access.
 
 ````
 

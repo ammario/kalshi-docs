@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/market/get-trades
-lastmod: 2026-12-07T17:15:34.593Z
+lastmod: 2026-12-09T03:05:51.896Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -98,14 +98,18 @@ paths:
           schema:
             type: integer
             format: int64
-          description: Filter trades after this Unix timestamp
+          description: >-
+            Return trades executed at or after this Unix timestamp, in seconds.
+            A millisecond value is rejected with 400.
         - name: max_ts
           in: query
           required: false
           schema:
             type: integer
             format: int64
-          description: Filter trades before this Unix timestamp
+          description: >-
+            Return trades executed before this Unix timestamp, in seconds. A
+            millisecond value is rejected with 400.
         - $ref: '#/components/parameters/IsBlockTradeQuery'
       responses:
         '200':

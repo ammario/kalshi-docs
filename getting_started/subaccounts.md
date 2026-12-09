@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/subaccounts
-lastmod: 2026-11-30T23:56:04.525Z
+lastmod: 2026-12-08T18:56:50.844Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -104,8 +104,8 @@ account. Subaccount-scoped requests match rows created through the API with
 an explicit subaccount identity; RFQs created in the web app are not
 addressable per subaccount. Endpoints outside its allowed set return
 `403 this API key is restricted to a single sub-account and cannot access
-this endpoint`. On FIX, restricted keys support order entry and the maker
-quote lifecycle only — RFQ creation (35=R) and quote acceptance (35=UA) are
+this endpoint`. On FIX, restricted keys support order entry, order groups,
+market data and the maker quote lifecycle only — RFQ creation (35=R) and quote acceptance (35=UA) are
 not available to restricted FIX sessions.
 
 

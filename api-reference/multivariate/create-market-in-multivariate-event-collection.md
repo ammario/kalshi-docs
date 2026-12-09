@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/multivariate/create-market-in-multivariate-event-collection
-lastmod: 2026-12-07T17:15:33.395Z
+lastmod: 2026-12-09T03:05:50.716Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -151,7 +151,9 @@ components:
           description: Market ticker for the created market.
         market:
           $ref: '#/components/schemas/Market'
-          description: Market payload of the created market.
+          description: >-
+            Market payload of the created market. Only returned when
+            with_market_payload is true.
     TickerPair:
       type: object
       required:
@@ -280,7 +282,11 @@ components:
             - disputed
             - amended
             - finalized
-          description: The current status of the market in its lifecycle.
+          description: >-
+            The current status of the market in its lifecycle. See [Market
+            Lifecycle](https://docs.kalshi.com/getting_started/market_lifecycle)
+            for what each status means and how the `status` filter values of
+            `GET /markets` map to these values.
         yes_bid_dollars:
           $ref: '#/components/schemas/FixedPointDollars'
           description: Price for the highest YES buy offer on this market in dollars
@@ -422,11 +428,6 @@ components:
           nullable: true
           x-omitempty: true
           description: Maximum expiration value that leads to a YES settlement
-        functional_strike:
-          type: string
-          nullable: true
-          x-omitempty: true
-          description: Mapping from expiration values to settlement values
         custom_strike:
           type: object
           nullable: true

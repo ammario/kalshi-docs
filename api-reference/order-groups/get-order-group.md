@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/order-groups/get-order-group
-lastmod: 2026-12-07T17:15:31.792Z
+lastmod: 2026-12-09T03:05:49.216Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -8,7 +8,7 @@ lastmod: 2026-12-07T17:15:31.792Z
 
 # Get Order Group
 
->  Retrieves details for a single order group including all order IDs and auto-cancel status.
+>  Retrieves details for a single order group, including the IDs of its resting orders and whether the group is currently triggered (`is_auto_cancel_enabled`).
 
 
 
@@ -69,7 +69,7 @@ paths:
       tags:
         - order-groups
       summary: Get Order Group
-      description: ' Retrieves details for a single order group including all order IDs and auto-cancel status.'
+      description: ' Retrieves details for a single order group, including the IDs of its resting orders and whether the group is currently triggered (`is_auto_cancel_enabled`).'
       operationId: GetOrderGroup
       parameters:
         - $ref: '#/components/parameters/OrderGroupIdPath'
@@ -81,10 +81,16 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/GetOrderGroupResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
         '401':
           $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
         '404':
           $ref: '#/components/responses/NotFoundError'
+        '429':
+          $ref: '#/components/responses/RateLimitError'
         '500':
           $ref: '#/components/responses/InternalServerError'
       security:
@@ -106,7 +112,9 @@ components:
       required: false
       description: >-
         Subaccount number (0 for primary, 1-63 for subaccounts). If omitted,
-        defaults to all subaccounts.
+        defaults to all subaccounts. Subaccount-restricted API keys can pass
+        only their locked subaccount; on portfolio and historical endpoints,
+        omitting it scopes the request to that subaccount.
       schema:
         type: integer
         minimum: 0
@@ -119,18 +127,23 @@ components:
       properties:
         is_auto_cancel_enabled:
           type: boolean
-          description: Whether auto-cancel is enabled for this order group
+          description: >-
+            Whether the order group is currently triggered. `true` after the
+            group's limit is exceeded or it is triggered manually, in which case
+            new orders in the group are rejected; `false` when the group is
+            active, including after a reset.
         contracts_limit_fp:
           $ref: '#/components/schemas/FixedPointCount'
           description: >-
-            String representation of the current maximum contracts allowed over
-            a rolling 15-second window.
+            String representation of the current contracts limit over a rolling
+            window. The group triggers when the contracts matched in the window
+            exceed this number.
           x-go-type-skip-optional-pointer: true
         orders:
           type: array
           items:
             type: string
-          description: List of order IDs that belong to this order group
+          description: List of IDs of the resting orders that belong to this order group
           x-go-type-skip-optional-pointer: true
         exchange_index:
           allOf:
@@ -163,14 +176,34 @@ components:
           type: string
           description: Additional details about the error, if available
   responses:
+    BadRequestError:
+      description: Bad request - invalid input
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
     UnauthorizedError:
       description: Unauthorized - authentication required
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
+    ForbiddenError:
+      description: Forbidden - insufficient permissions
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
     NotFoundError:
       description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    RateLimitError:
+      description: >-
+        Rate limit exceeded. The default cost is 10 tokens per request. Use GET
+        /trade-api/v2/account/endpoint_costs to list non-default endpoint costs.
       content:
         application/json:
           schema:

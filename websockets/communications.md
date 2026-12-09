@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/websockets/communications
-lastmod: 2026-10-26T17:27:52.945Z
+lastmod: 2026-12-08T20:32:04.607Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -16,6 +16,7 @@ lastmod: 2026-10-26T17:27:52.945Z
 - Optional sharding for fanout control:
   - `shard_factor` (1-100) and `shard_key` (`0 <= key < shard_factor`)
 - RFQ events (RFQCreated, RFQDeleted) are sent for all users by default. Set `user_filter: "self"` to receive only RFQs you created. Omitted or empty `user_filter` keeps the default.
+- When an RFQ closes because it executed, the RFQDeleted sent to users other than the RFQ creator and the maker whose quote executed carries the creator's normal `creator_id`, not the shared placeholder, along with the `market_ticker`, even if the RFQ was obscured. An RFQ is obscured when it is created with `obscure_creator_id`, and automatically in some cases: an RFQ created on its own is always obscured on a cover market (ticker starting with `KXRFQ`) or on a combo whose legs are all cover markets, even with `obscure_creator_id` omitted or false. An obscured RFQ that closes without executing keeps the placeholder for those users. An RFQ that is not obscured carries the creator's normal `creator_id` however it closes
 - Quote events (QuoteCreated, QuoteAccepted, QuoteExecuted) are only sent if you created the quote OR you created the RFQ
 - RFQ batch events (RFQBatchCreated, RFQBatchDeleted) follow the RFQ event rules: sent for all users by default, or with `user_filter: "self"` only for RFQ batches you created. Each child RFQ of a batch also arrives as an RFQCreated with `rfq_batch_id` set, right after its batch's RFQBatchCreated, and an RFQDeleted with `rfq_batch_id` set when it closes; filter on `rfq_batch_id` to skip them. Each child trade sends QuoteExecuted, with `rfq_batch_id` set. With sharding, every batch event is partitioned by `rfq_batch_id` instead of the market ticker, while a child's RFQ and quote events are partitioned by its market ticker, so they can arrive on another shard than its batch's events.
 - A child RFQ of a batch can be quoted like a single RFQ. Such a quote competes with batch quotes for that child, with the differences listed on `rfq_batch_id` in RFQCreated. Its QuoteCreated and QuoteAccepted go only to the maker, never to the batch creator, with `rfq_creator_id` set to the shared placeholder.
@@ -49,6 +50,17 @@ description: >
   - RFQ events (RFQCreated, RFQDeleted) are sent for all users by default. Set
   `user_filter: "self"` to receive only RFQs you created. Omitted or empty
   `user_filter` keeps the default.
+
+  - When an RFQ closes because it executed, the RFQDeleted sent to users other
+  than the RFQ creator and the maker whose quote executed carries the creator's
+  normal `creator_id`, not the shared placeholder, along with the
+  `market_ticker`, even if the RFQ was obscured. An RFQ is obscured when it is
+  created with `obscure_creator_id`, and automatically in some cases: an RFQ
+  created on its own is always obscured on a cover market (ticker starting with
+  `KXRFQ`) or on a combo whose legs are all cover markets, even with
+  `obscure_creator_id` omitted or false. An obscured RFQ that closes without
+  executing keeps the placeholder for those users. An RFQ that is not obscured
+  carries the creator's normal `creator_id` however it closes
 
   - Quote events (QuoteCreated, QuoteAccepted, QuoteExecuted) are only sent if
   you created the quote OR you created the RFQ

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/events/get-event-forecast-percentile-history
-lastmod: 2026-12-07T17:15:31.462Z
+lastmod: 2026-12-09T03:05:48.933Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -9,6 +9,9 @@ lastmod: 2026-12-07T17:15:31.462Z
 # Get Event Forecast Percentile History
 
 > Endpoint for getting the historical raw and formatted forecast numbers for an event at specific percentiles.
+
+`start_ts` and `end_ts` are Unix timestamps in seconds. A value too large to be a timestamp in seconds is read as milliseconds and truncated to whole seconds. After that, both must fall on a whole minute, or on a multiple of 5 seconds when `period_interval` is 0, `end_ts` must not be before `start_ts`, and the range between them may span at most 5,000 periods. A request that breaks any of these rules is rejected with 400.
+
 
 
 
@@ -69,9 +72,17 @@ paths:
       tags:
         - events
       summary: Get Event Forecast Percentile History
-      description: >-
+      description: >
         Endpoint for getting the historical raw and formatted forecast numbers
         for an event at specific percentiles.
+
+
+        `start_ts` and `end_ts` are Unix timestamps in seconds. A value too
+        large to be a timestamp in seconds is read as milliseconds and truncated
+        to whole seconds. After that, both must fall on a whole minute, or on a
+        multiple of 5 seconds when `period_interval` is 0, `end_ts` must not be
+        before `start_ts`, and the range between them may span at most 5,000
+        periods. A request that breaks any of these rules is rejected with 400.
       operationId: GetEventForecastPercentilesHistory
       parameters:
         - name: ticker

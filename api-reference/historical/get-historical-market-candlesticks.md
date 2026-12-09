@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/historical/get-historical-market-candlesticks
-lastmod: 2026-12-07T17:15:33.808Z
+lastmod: 2026-12-09T03:05:51.123Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -8,7 +8,7 @@ lastmod: 2026-12-07T17:15:33.808Z
 
 # Get Historical Market Candlesticks
 
->  Endpoint for fetching historical candlestick data for markets that have been archived from the live data set. Time period length of each candlestick in minutes. Valid values: 1 (1 minute), 60 (1 hour), 1440 (1 day). One request can span at most 5,000 periods: if the minutes between `start_ts` and `end_ts` divided by `period_interval` exceed 5,000, the request is rejected with 400 `bad_request`. Split a longer range into several requests.
+>  Endpoint for fetching historical candlestick data for markets that have been archived from the live data set. `period_interval` is the length of each candlestick in minutes. Valid values: 1 (1 minute), 60 (1 hour), 1440 (1 day). One request can span at most 5,000 periods: if the minutes between `start_ts` and `end_ts` divided by `period_interval` exceed 5,000, the request is rejected with 400 `bad_request`. Split a longer range into several requests.
 
 
 
@@ -69,7 +69,7 @@ paths:
       tags:
         - historical
       summary: Get Historical Market Candlesticks
-      description: ' Endpoint for fetching historical candlestick data for markets that have been archived from the live data set. Time period length of each candlestick in minutes. Valid values: 1 (1 minute), 60 (1 hour), 1440 (1 day). One request can span at most 5,000 periods: if the minutes between `start_ts` and `end_ts` divided by `period_interval` exceed 5,000, the request is rejected with 400 `bad_request`. Split a longer range into several requests.'
+      description: ' Endpoint for fetching historical candlestick data for markets that have been archived from the live data set. `period_interval` is the length of each candlestick in minutes. Valid values: 1 (1 minute), 60 (1 hour), 1440 (1 day). One request can span at most 5,000 periods: if the minutes between `start_ts` and `end_ts` divided by `period_interval` exceed 5,000, the request is rejected with 400 `bad_request`. Split a longer range into several requests.'
       operationId: GetMarketCandlesticksHistorical
       parameters:
         - name: ticker
@@ -121,6 +121,8 @@ paths:
           description: Bad request
         '404':
           description: Not found
+        '429':
+          $ref: '#/components/responses/RateLimitError'
         '500':
           description: Internal server error
 components:
@@ -178,6 +180,18 @@ components:
           description: >-
             String representation of the number of contracts bought on the
             market by end of the candlestick period (end_period_ts).
+    ErrorResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Error code
+        message:
+          type: string
+          description: Human-readable error message
+        details:
+          type: string
+          description: Additional details about the error, if available
     BidAskDistributionHistorical:
       type: object
       required:
@@ -188,24 +202,16 @@ components:
       properties:
         open:
           $ref: '#/components/schemas/FixedPointDollars'
-          description: >-
-            Offer price on the market at the start of the candlestick period (in
-            dollars).
+          description: Quoted price at the start of the candlestick period (in dollars).
         low:
           $ref: '#/components/schemas/FixedPointDollars'
-          description: >-
-            Lowest offer price on the market during the candlestick period (in
-            dollars).
+          description: Lowest quoted price during the candlestick period (in dollars).
         high:
           $ref: '#/components/schemas/FixedPointDollars'
-          description: >-
-            Highest offer price on the market during the candlestick period (in
-            dollars).
+          description: Highest quoted price during the candlestick period (in dollars).
         close:
           $ref: '#/components/schemas/FixedPointDollars'
-          description: >-
-            Offer price on the market at the end of the candlestick period (in
-            dollars).
+          description: Quoted price at the end of the candlestick period (in dollars).
     PriceDistributionHistorical:
       type: object
       required:
@@ -275,6 +281,15 @@ components:
         intervals for a given market are constrained by that market's price
         level structure.
       example: '0.5600'
+  responses:
+    RateLimitError:
+      description: >-
+        Rate limit exceeded. The default cost is 10 tokens per request. Use GET
+        /trade-api/v2/account/endpoint_costs to list non-default endpoint costs.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
 
 ````
 

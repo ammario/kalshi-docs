@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/portfolio/get-deposits
-lastmod: 2026-12-07T17:15:32.184Z
+lastmod: 2026-12-09T03:05:49.586Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -163,6 +163,8 @@ components:
             - crypto
             - debit
             - apm
+            - bank_transfer
+            - cash_voucher
           description: Payment method used for the deposit.
         amount_cents:
           type: integer

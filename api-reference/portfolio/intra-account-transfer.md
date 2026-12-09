@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/portfolio/intra-account-transfer
-lastmod: 2026-12-07T17:15:31.927Z
+lastmod: 2026-12-09T03:05:49.337Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -171,7 +171,10 @@ components:
         amount:
           type: integer
           format: int64
-          description: The amount to transfer in centicents
+          description: >-
+            The amount to transfer in centicents (1/100 of a cent, so 10000 is
+            $1.00). Must be positive. Transfer reads return `amount` as a
+            fixed-point dollar string instead.
         source_exchange_shard:
           type: integer
           minimum: 0

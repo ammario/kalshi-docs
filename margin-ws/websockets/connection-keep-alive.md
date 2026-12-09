@@ -181,7 +181,9 @@ securitySchemes:
   - id: apiKey
     name: apiKey
     type: apiKey
-    description: API key authentication required for margin WebSocket connections.
+    description: |
+      API key authentication required for margin WebSocket connections.
+      The API key headers are provided during the WebSocket handshake.
     in: user
     extensions: []
 

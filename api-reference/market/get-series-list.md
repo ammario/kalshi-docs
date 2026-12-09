@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/market/get-series-list
-lastmod: 2026-12-07T17:15:31.244Z
+lastmod: 2026-12-09T03:05:48.730Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -86,12 +86,16 @@ paths:
         - name: tags
           in: query
           required: false
+          description: >-
+            Comma-separated list of tags. Returns series that have at least one
+            of the listed tags.
           schema:
             type: string
           x-go-type-skip-optional-pointer: true
         - name: include_product_metadata
           in: query
           required: false
+          description: If true, includes `product_metadata` in each returned series.
           schema:
             type: boolean
             default: false

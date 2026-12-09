@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix/order-groups
-lastmod: 2026-11-12T04:15:11.878Z
+lastmod: 2026-12-08T23:31:50.648Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -26,12 +26,16 @@ Manage order groups with Create, Reset, Delete, Trigger, and Update operations.
 
 | Tag | Name | Description | Type/Values |
 | - | - | - | - |
-| 79 | AllocAccount | Subaccount number (0-63). When provided on any action, the request targets the order group belonging to that subaccount. Omit (or set to 0) to operate on the primary account. | Integer |
+| 79 | AllocAccount | Subaccount number (0-63). When provided on any action, the request targets the order group belonging to that subaccount. Omit (or set to 0) to operate on the primary account. With an API key restricted to one subaccount, omitting it (or sending 0) targets that subaccount, and any other subaccount is rejected. With an API key restricted to one FCM customer account, omitting it (or sending 0) targets that customer account, and any other value is rejected. | Integer |
 | 100 | ExDestination | Exchange index. Omit for exchange index `0`. | Integer |
 
 > [!NOTE]
 >
-> Order groups are scoped per subaccount. An `OrderGroupID` created under `AllocAccount=2` cannot be reset, updated, deleted, or triggered without also passing `AllocAccount=2` on the follow-up request. If the AllocAccount value does not match the group's owning subaccount, the exchange returns an `ORDER_GROUP_NOT_FOUND` business reject.
+> Order groups are scoped per subaccount. With an unrestricted API key, an `OrderGroupID` created under `AllocAccount=2` cannot be reset, updated, deleted, or triggered without also passing `AllocAccount=2` on the follow-up request. A follow-up request that omits the tag or names another valid subaccount number is rejected with a BusinessMessageReject (35=j) whose `Text<58>` is `NOT_FOUND`. `ORDER_GROUP_NOT_FOUND` is the text when no order group with that `OrderGroupID` is found on the exchange index the request is sent to, so send follow-up requests to the same exchange index the group was created on.
+>
+> An API key restricted to subaccount 2 reaches that group with `AllocAccount=2`, with `AllocAccount=0`, or with the tag omitted. With another valid subaccount number, such as `AllocAccount=3`, its request is rejected with a BusinessMessageReject (35=j) whose `Text<58>` is `subaccount is restricted by API key`, before any order group is looked up.
+>
+> A non-empty AllocAccount value that is not a whole number from 0 to 63 is rejected with a session-level Reject (35=3) whose `RefTagID<371>` is `79`.
 
 ### Fields by Action
 
@@ -130,7 +134,7 @@ Response to order group management requests.
 | - | - | - |
 | 20130 | OrderGroupID | ID of the order group |
 | 20132 | OrderGroupContractsLimit | Current contracts limit (only echoed on Create and Update responses) |
-| 79 | AllocAccount | Subaccount number (0-63) that owns the group |
+| 79 | AllocAccount | Subaccount number (0-63) that owns the group; `0` for the primary account or a non-numeric account, such as an FCM customer account |
 
 > [!NOTE]
 >

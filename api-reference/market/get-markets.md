@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/market/get-markets
-lastmod: 2026-12-07T17:15:31.265Z
+lastmod: 2026-12-09T03:05:48.750Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -8,13 +8,15 @@ lastmod: 2026-12-07T17:15:31.265Z
 
 # Get Markets
 
-> Filter by market status. Possible values: `unopened`, `open`, `closed`, `settled`. Leave empty to return markets with any status.
+> Endpoint for getting data about multiple markets, with optional filters.
+
+ Filter by market status with `status`. Possible values: `unopened`, `open`, `paused`, `closed`, `settled`. Leave empty to return markets with any status. These filter values are not the values of a market's `status` field; see [Market Lifecycle](https://docs.kalshi.com/getting_started/market_lifecycle) for how they map.
  - Only one `status` filter may be supplied at a time.
  - Timestamp filters will be mutually exclusive from other timestamp filters and certain status filters.
 
  | Compatible Timestamp Filters | Additional Status Filters| Extra Notes |
  |------------------------------|--------------------------|-------------|
- | min_created_ts, max_created_ts | `unopened`, `open`, *empty* | |
+ | min_created_ts, max_created_ts | `unopened`, `open`, `paused`, *empty* | |
  | min_close_ts, max_close_ts | `closed`, *empty* | |
  | min_settled_ts, max_settled_ts | `settled`, *empty* | |
  | min_updated_ts, max_updated_ts | *empty* | Incompatible with all filters besides `mve_filter=exclude`. May be combined with `series_ticker`, which requires `mve_filter=exclude` |
@@ -89,15 +91,16 @@ paths:
       tags:
         - market
       summary: Get Markets
-      description: >
-        Filter by market status. Possible values: `unopened`, `open`, `closed`,
-        `settled`. Leave empty to return markets with any status.
+      description: |
+        Endpoint for getting data about multiple markets, with optional filters.
+
+         Filter by market status with `status`. Possible values: `unopened`, `open`, `paused`, `closed`, `settled`. Leave empty to return markets with any status. These filter values are not the values of a market's `status` field; see [Market Lifecycle](https://docs.kalshi.com/getting_started/market_lifecycle) for how they map.
          - Only one `status` filter may be supplied at a time.
          - Timestamp filters will be mutually exclusive from other timestamp filters and certain status filters.
 
          | Compatible Timestamp Filters | Additional Status Filters| Extra Notes |
          |------------------------------|--------------------------|-------------|
-         | min_created_ts, max_created_ts | `unopened`, `open`, *empty* | |
+         | min_created_ts, max_created_ts | `unopened`, `open`, `paused`, *empty* | |
          | min_close_ts, max_close_ts | `closed`, *empty* | |
          | min_settled_ts, max_settled_ts | `settled`, *empty* | |
          | min_updated_ts, max_updated_ts | *empty* | Incompatible with all filters besides `mve_filter=exclude`. May be combined with `series_ticker`, which requires `mve_filter=exclude` |
@@ -182,14 +185,14 @@ components:
     MinCreatedTsQuery:
       name: min_created_ts
       in: query
-      description: Filter items that created after this Unix timestamp
+      description: Return markets created at or after this Unix timestamp (in seconds).
       schema:
         type: integer
         format: int64
     MaxCreatedTsQuery:
       name: max_created_ts
       in: query
-      description: Filter items that created before this Unix timestamp
+      description: Return markets created at or before this Unix timestamp (in seconds).
       schema:
         type: integer
         format: int64
@@ -220,35 +223,49 @@ components:
     MaxCloseTsQuery:
       name: max_close_ts
       in: query
-      description: Filter items that close before this Unix timestamp
+      description: >-
+        Return markets whose close time is at or before this Unix timestamp (in
+        seconds).
       schema:
         type: integer
         format: int64
     MinCloseTsQuery:
       name: min_close_ts
       in: query
-      description: Filter items that close after this Unix timestamp
+      description: >-
+        Return markets whose close time is at or after this Unix timestamp (in
+        seconds).
       schema:
         type: integer
         format: int64
     MinSettledTsQuery:
       name: min_settled_ts
       in: query
-      description: Filter items that settled after this Unix timestamp
+      description: Return markets settled at or after this Unix timestamp (in seconds).
       schema:
         type: integer
         format: int64
     MaxSettledTsQuery:
       name: max_settled_ts
       in: query
-      description: Filter items that settled before this Unix timestamp
+      description: Return markets settled at or before this Unix timestamp (in seconds).
       schema:
         type: integer
         format: int64
     MarketStatusQuery:
       name: status
       in: query
-      description: Filter by market status. Leave empty to return markets with any status.
+      description: >-
+        Filter by market status. Leave empty to return markets with any status.
+        These filter values differ from the values of a market's `status` field.
+        `unopened` matches `initialized` markets whose open time has not passed,
+        `open` matches `active`, `paused` matches `inactive`, `closed` matches
+        markets past their close time that are not `finalized`, and `settled`
+        matches `finalized`. The filter tests each market's stored status, while
+        the `status` field in the response also accounts for the open and close
+        times at the moment of the read, so the two can disagree. A market
+        stored as `active` that has passed its close time matches both `open`
+        and `closed` and is returned with `status` `closed`.
       schema:
         type: string
         enum:
@@ -396,7 +413,11 @@ components:
             - disputed
             - amended
             - finalized
-          description: The current status of the market in its lifecycle.
+          description: >-
+            The current status of the market in its lifecycle. See [Market
+            Lifecycle](https://docs.kalshi.com/getting_started/market_lifecycle)
+            for what each status means and how the `status` filter values of
+            `GET /markets` map to these values.
         yes_bid_dollars:
           $ref: '#/components/schemas/FixedPointDollars'
           description: Price for the highest YES buy offer on this market in dollars
@@ -538,11 +559,6 @@ components:
           nullable: true
           x-omitempty: true
           description: Maximum expiration value that leads to a YES settlement
-        functional_strike:
-          type: string
-          nullable: true
-          x-omitempty: true
-          description: Mapping from expiration values to settlement values
         custom_strike:
           type: object
           nullable: true

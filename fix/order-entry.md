@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix/order-entry
-lastmod: 2026-12-03T20:40:33.510Z
+lastmod: 2026-12-08T23:31:50.648Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -31,7 +31,7 @@ Used to submit a new order to the Exchange.
 | 448 | PartyID | String | N | FCM only. Full customer-account identifier in `<fcm_user_id>_<suffix>` format. See [FCM customer-account identifiers](#fcm-customer-account-identifiers). |
 | 452 | PartyRole | Integer | N | FCM only. `24`=Customer Account. Required when using PartyID. |
 | 453 | NoPartyIDs | Integer | N | FCM only. Number of parties (only 1 supported). |
-| 79 | AllocAccount | Integer | N | Subaccount number (0–63). Alternative to NoPartyIDs. |
+| 79 | AllocAccount | Integer | N | Subaccount number (0–63). Alternative to NoPartyIDs: when NoPartyIDs is present, AllocAccount is ignored. |
 | 526 | SecondaryClOrdID | UUID | N | [Order group](https://docs.kalshi.com/fix/order-groups.md) identifier. |
 | 2964 | SelfTradePreventionType | Integer | N | `1`=Taker At Cross (default), `2`=Maker |
 | 21006 | CancelOrderOnPause | Boolean | N | Cancel order if trading is paused. |
@@ -128,7 +128,7 @@ the original Day value.
 | 6 | AvgPx | Decimal | Y | Average price of all fills on this order. Cents by default, or dollars when `UseDollars=Y`. See [Subpenny Pricing](https://docs.kalshi.com/fix/subpenny-pricing.md). |
 | 11 | ClOrdID | String | Y | ClOrdID from the last message that changed the order. |
 | 14 | CumQty | Decimal | Y | Total quantity filled so far. |
-| 17 | ExecID | String | Y | Unique report ID, sequenced within an exchange index. Format: `clock;event` for exchange index `0` (e.g. `4;7`) and `clock;event;exchange_index` for other indexes (e.g. `4;7;1`). `"-1;-1"` for PENDING reports. |
+| 17 | ExecID | String | Y | Unique report ID, sequenced within an exchange index. Format: `clock;event` for exchange index `0` (e.g. `4;7`) and `clock;event;exchange_index` for other indexes (e.g. `4;7;1`). `"-1;-1"` for PENDING and Rejected reports. |
 | 30 | LastMkt | String | C | Exchange index that produced the report. |
 | 31 | LastPx | Decimal | C | YES fill price, regardless of Side(54). To display the NO fill price, subtract LastPx from 1 in dollar mode (`UseDollars=Y`), or from 100 in cents mode. Whole cents by default, or dollars with four decimal places when `UseDollars=Y`. Present only for ExecType=Trade. See [Subpenny Pricing](https://docs.kalshi.com/fix/subpenny-pricing.md). |
 | 32 | LastQty | Decimal | C | Fill quantity. Present only for ExecType=Trade. |
@@ -138,7 +138,7 @@ the original Day value.
 | 41 | OrigClOrdID | String | C | Previous ClOrdID. Present for Replaced/Canceled orders. |
 | 44 | Price | Decimal | C | Order limit price per contract. Whole cents by default, or dollars with four decimal places when `UseDollars=Y`. See [Subpenny Pricing](https://docs.kalshi.com/fix/subpenny-pricing.md). |
 | 54 | Side | Char | Y | `1`=Buy (Yes), `2`=Sell (No) |
-| 55 | Symbol | String | Y | Market ticker. |
+| 55 | Symbol | String | C | Market ticker. Not present on some rejects, such as a failed RFQ accept (`RFQ_EXECUTION_FAILED`) or a `Service busy, please retry` reject. |
 | 58 | Text | String | N | Human-readable result description. See Text Field Values below. |
 | 59 | TimeInForce | Char | C | Present for Replaced reports: `6`=GTD when expiry exists (including Day deadlines), otherwise `1`=GTC. |
 | 60 | TransactTime | UTCTimestamp | C | Timestamp of the triggering event. |
@@ -222,7 +222,7 @@ Common values for the Text field in Execution Reports:
 * **ORDER\_ATTRIBUTES\_MISMATCH** - Symbol or Side does not match the resting order. `UseCapReservation` (21032) sessions only. Maps to CxlRejReason "Unknown order"
 * **CUSTOMER\_ACCOUNT\_NOT\_FOUND** - maps to OrdRejReason "Unknown account"
 * **PERMISSION\_DENIED\_FOR\_CUSTOMER\_ACCOUNT** - maps to OrdRejReason "Unknown account"
-* **FOK\_INSUFFICIENT\_VOLUME** - maps to ExecutionType "Canceled"
+* **FOK\_INSUFFICIENT\_VOLUME** - a fill-or-kill order could not be filled in full, so none of it was filled. Sent on an ExecutionReport with ExecType "Rejected". Maps to OrdRejReason "Other"
 * **POST\_ONLY\_CROSS** - maps to ExecutionType "Canceled"
 * **ORDER\_GROUP\_CANCEL** - maps to ExecutionType "Canceled"
 * **TAKER\_CANCEL\_FOR\_SELF\_TRADE\_PREVENTION** - maps to ExecutionType "Canceled"
@@ -265,7 +265,7 @@ Some field checks on NewOrderSingle, OrderCancelRequest, and OrderCancelReplaceR
 
 For example, on NewOrderSingle `58=TAG 44` means `Price<44>` is outside the valid range or has more precision than the session's price format allows, `58=TAG 59` means an unsupported `TimeInForce` and `58=TAG 18` an unsupported `ExecInst` combination. Correct the field and resubmit.
 
-This covers only some checks. Other unacceptable values are still answered with a session-level Reject (35=3) naming the tag in `RefTagID<371>`, and no order response follows: for example a malformed `ClOrdID<11>` or `OrigClOrdID<41>`, an `AllocAccount<79>` outside 0-63, or a `Price<44>` on OrderCancelReplaceRequest that does not fit the price format. Handle both responses for every order message.
+This covers only some checks. Other unacceptable values are still answered with a session-level Reject (35=3) naming the tag in `RefTagID<371>`, and no order response follows: for example a malformed `ClOrdID<11>` or `OrigClOrdID<41>`, an `AllocAccount<79>` outside 0-63 when `NoPartyIDs<453>` is absent (with a party group, `AllocAccount` is not read), or a `Price<44>` on OrderCancelReplaceRequest that does not fit the price format. Handle both responses for every order message.
 
 ### OrderCancelReject (35=9)
 
@@ -373,6 +373,8 @@ Response to mass cancel request.
 | - | - | - |
 | 11 | ClOrdID | Request ID |
 | 37 | OrderID | Operation ID |
+| 1369 | MassActionReportID | Same value as OrderID |
+| 530 | MassCancelRequestType | Echoed from the request |
 | 55 | Symbol | Market ticker, echoed when `530=1` |
 | 531 | MassCancelResponse | Cancel orders for a security\<1>, Cancel for session\<6>, or Rejected\<0> |
 | 532 | MassCancelRejectReason | If rejected: Invalid or unknown security\<1> or Other\<99> |

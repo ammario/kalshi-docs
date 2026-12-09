@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/orders/get-orders
-lastmod: 2026-12-07T17:15:34.279Z
+lastmod: 2026-12-09T03:05:51.586Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -9,6 +9,8 @@ lastmod: 2026-12-07T17:15:34.279Z
 # Get Orders
 
 > Endpoint for listing margin orders with optional filtering.
+The `status` filter is deprecated, and the orders returned carry no `status` field.
+With an API key that is not restricted to a subaccount, `subaccount` accepts, besides `0` and `1`-`63`, a market's isolated subaccount number (`64`-`4095`), which lists the orders of the isolated or managed isolated position at that number; such a key gets HTTP 400 for larger numbers. A key restricted to a subaccount gets HTTP 403 for any number other than its own.
 Resource-bound MCP OAuth tokens may read the owner's orders with read::mcp_portfolio.
 
 
@@ -62,6 +64,16 @@ paths:
       description: >
         Endpoint for listing margin orders with optional filtering.
 
+        The `status` filter is deprecated, and the orders returned carry no
+        `status` field.
+
+        With an API key that is not restricted to a subaccount, `subaccount`
+        accepts, besides `0` and `1`-`63`, a market's isolated subaccount number
+        (`64`-`4095`), which lists the orders of the isolated or managed
+        isolated position at that number; such a key gets HTTP 400 for larger
+        numbers. A key restricted to a subaccount gets HTTP 403 for any number
+        other than its own.
+
         Resource-bound MCP OAuth tokens may read the owner's orders with
         read::mcp_portfolio.
       operationId: GetMarginOrders
@@ -103,21 +115,24 @@ components:
     MinTsQuery:
       name: min_ts
       in: query
-      description: Filter items after this Unix timestamp
+      description: Return orders created at or after this Unix timestamp, in seconds
       schema:
         type: integer
         format: int64
     MaxTsQuery:
       name: max_ts
       in: query
-      description: Filter items before this Unix timestamp
+      description: Return orders created at or before this Unix timestamp, in seconds
       schema:
         type: integer
         format: int64
     StatusQuery:
       name: status
       in: query
-      description: Filter by status. Possible values depend on the endpoint.
+      description: >-
+        Filter by order status. The value is matched exactly against the order's
+        status, which is `resting`, `canceled`, or `executed`. Any other value
+        normally returns no orders.
       schema:
         type: string
     MarginOrdersLimitQuery:
@@ -148,7 +163,11 @@ components:
       required: false
       description: >-
         Subaccount number (0 for primary, 1-63 for subaccounts). If omitted,
-        defaults to all subaccounts.
+        defaults to all subaccounts. Subaccount-restricted API keys can pass
+        only their locked subaccount; on order and order group operations,
+        omitting it scopes the request to that subaccount. An operation that
+        takes isolated subaccount numbers (64 and above) here, or rejects them,
+        says so in its own description.
       schema:
         type: integer
         minimum: 0
@@ -275,9 +294,11 @@ components:
       type: string
       description: >-
         Fixed-point US dollar string. Most request fields accept 2-4 decimal
-        places (e.g., "0.56", "0.5600"); responses emit up to 6. Valid quote
-        intervals for a given market are constrained by that market's price
-        level structure.
+        places (e.g., "0.56", "0.5600"); responses emit up to 6. Order prices
+        for a given market must fall on that market's price grid. `tick_size` is
+        the smallest increment on that grid; a market can use a larger increment
+        in some price ranges, so a multiple of `tick_size` is not always a valid
+        price.
       example: '0.5600'
     FixedPointCount:
       type: string
@@ -361,10 +382,16 @@ components:
       type: http
       scheme: bearer
       description: >-
-        User OAuth access token with read::compliance_partner, issued to an
-        explicitly authorized partner. Accepted only on margin fills and margin
-        positions in this lane; generic read and partner client-credentials
-        tokens do not grant access.
+        User OAuth access token. A token a user grants to a connected app is
+        accepted with read::portfolio on margin balance, positions, orders (the
+        list and a single order), fills, funding history, corporate action
+        payment history and risk, and with write::trade on creating, amending,
+        decreasing and canceling a single margin order. A token with
+        read::compliance_partner, issued to an explicitly authorized partner, is
+        accepted only on margin fills and margin positions in this lane. A
+        resource-bound MCP token with read::mcp_portfolio is accepted on margin
+        balance, positions, orders, fills and risk. Generic read and partner
+        client-credentials tokens do not grant access.
 
 ````
 

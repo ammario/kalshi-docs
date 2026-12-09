@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin
-lastmod: 2026-12-03T18:32:05.119Z
+lastmod: 2026-12-08T21:04:59.034Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -91,7 +91,7 @@ The Perps API mirrors the event contract API (same auth, pagination, error forma
 
 **Same channels:** `orderbook_delta`, `ticker`, `trade`, `fill`, `user_orders`, `order_group_updates`, `market_lifecycle_v2` (market deactivation and activation only)
 
-**Margin-only channel:** `corporate_actions` (corporate action notices for single-stock perps; no snapshot on subscribe)
+**Margin-only channels:** `corporate_actions` (corporate action notices for single-stock perps; no snapshot on subscribe) and `exchange_status` (exchange-wide trading pauses and resumes; no snapshot on subscribe)
 
 **Not available on margin:** `market_positions`, `multivariate_market_lifecycle`, `cover_market_lifecycle`, `multivariate`, `communications`
 
@@ -136,7 +136,7 @@ A rejected create, amend, decrease or cancel returns the standard error body. Th
 | HTTP | `code` | Cause |
 | - | - | - |
 | `400` | `invalid_order` | The request failed validation; `details` says why. A `reduce_only` order that is not immediate-or-cancel or fill-or-kill returns this, and a `post_only` order that would cross returns it with details `post only cross`. |
-| `400` | `invalid_price` | The price is zero, off the market's `tick_size`, or outside a [price band](https://docs.kalshi.com/margin/price-banding.md). |
+| `400` | `invalid_price` | The price is zero, not on the market's price grid (`tick_size` is its smallest increment), or outside a [price band](https://docs.kalshi.com/margin/price-banding.md). |
 | `400` | `invalid_order_size` | The count is not allowed, including a fractional count on a market that trades whole contracts only. |
 | `400` | `invalid_amend_quantity_for_order` | The amend or decrease would leave an invalid or fractional count. |
 | `400` | `insufficient_balance` | The account does not have enough margin for the order. |
@@ -181,14 +181,13 @@ Read the next run for a market from `next_funding_time` on the funding rate esti
 
 ### Transfers around settlement, funding and corporate actions
 
-Transfers out of your margin balance, and transfers between margin subaccounts, are refused from shortly before each scheduled settlement or funding run until the run has been processed, and while a cash corporate action is being processed. The response is `403` `permission_denied` with details `margin withdrawals are temporarily disabled during settlement and funding`; the details text is the same whichever of the three is in progress. This is not a permissions problem with your API key. Retry with a backoff until the transfer is accepted: the end of a settlement or funding run does not guarantee the next attempt succeeds, because a corporate action can hold transfers for longer.
+Transfers out of your margin balance, and transfers between margin subaccounts, are refused from shortly before each scheduled settlement or funding run until the run has been processed, and around a cash corporate action: from shortly before its scheduled execution time, including while it is still awaiting approval, until it has been processed and the obligations it creates are no longer outstanding. The response is `403` `permission_denied` with details `margin withdrawals are temporarily disabled during settlement and funding`; the details text is the same whichever of the three is in progress. This is not a permissions problem with your API key. Retry with a backoff until the transfer is accepted: the end of a settlement or funding run does not guarantee the next attempt succeeds, because a corporate action can hold transfers for longer.
 
 ### Exit triggers
 
 * A fired trigger places a reduce-only, immediate-or-cancel **limit** order near the stop price, not a market order. In a fast market it can fill partially or not at all.
 * If the fire order cannot be placed because the exchange is paused, the market is halted or outside its session, or a price band refuses the price, the trigger stays `active`. It is checked again against the current mark, and fires only if its condition is still met at a time when the order can be placed. A crossing that happened while the order could not be placed is not remembered, so if the mark has moved back the trigger does not fire.
 * A stop-loss that would not fire before the position's estimated liquidation price is rejected with `400` `stop_loss_past_liquidation`. The check is best effort: it runs only when a liquidation price estimate is available for the position, so an accepted stop-loss is not a guarantee that it fires before liquidation.
-* On an isolated position, creating a trigger while a resting order would close the position is rejected with `400` `close_order_blocks_exit_trigger`. Cross-margin positions have no such restriction.
 * A cross-margin bracket with a `count` or an `anchor_order_id` is added beside the position's other brackets. It is rejected with `400` if the position has a whole-position bracket, already has 20 brackets, or has an order-anchored bracket that went back to `pending_on_entry` after closing what its order had filled. It is also rejected if it would cover more than the position less what the other brackets have left to close (each one's `count` less its `filled_count`).
 * A position holds one trailing stop. Setting it again changes it in place and keeps its `watermark_price`, so the new stop is measured from that watermark.
 * A take-profit or stop-loss price that the current mark has already passed by more than 2% is rejected with `400` `take_profit_already_breached` or `stop_loss_already_breached`, when a fresh mark price is available. If the mark is missing or stale, this check is skipped; the trigger may still be accepted if its other validations pass, so a successful create does not prove the price was checked against the mark.
@@ -201,7 +200,7 @@ Orders the exchange places for you, for a liquidation, a fired exit trigger or a
 
 ### Unknown tickers on list endpoints
 
-Filtering orders, positions, trades, the funding rate estimate or the premium index by a ticker that is not a margin market returns `200` with an empty result, not `404`.
+Filtering orders, positions, trades, candlesticks, funding history, historical funding rates, corporate action payment history, the funding rate estimate or the premium index by a ticker that is not a margin market returns `200` with an empty result, not `404`. The funding rate estimate's result is not an empty object: it carries none of the estimate fields, and its `next_funding_time` is the placeholder `0001-01-01T00:00:00Z`. The placeholder only means that no funding time is available; a margin market that has no funding data yet returns the same response, so it does not identify an unknown ticker. An estimate is present when `market_ticker`, `computed_time`, `funding_rate` and `mark_price` are returned. To check that a ticker is a margin market, call `GET /margin/markets/{ticker}`, which returns `404` for an unknown ticker.
 
 
 This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

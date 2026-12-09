@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/historical/get-historical-fills
-lastmod: 2026-12-07T17:15:33.830Z
+lastmod: 2026-12-09T03:05:51.143Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -107,8 +107,12 @@ paths:
           description: Bad request
         '401':
           description: Unauthorized
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
         '404':
           $ref: '#/components/responses/NotFoundError'
+        '429':
+          $ref: '#/components/responses/RateLimitError'
         '500':
           description: Internal server error
       security:
@@ -121,14 +125,16 @@ components:
     MinTsQuery:
       name: min_ts
       in: query
-      description: Filter items after this Unix timestamp
+      description: Filter items at or after this Unix timestamp
       schema:
         type: integer
         format: int64
     MaxTsQuery:
       name: max_ts
       in: query
-      description: Filter items before this Unix timestamp
+      description: >-
+        Filter items at or before this Unix timestamp. Get Credit History is the
+        exception; it returns only items before this timestamp.
       schema:
         type: integer
         format: int64
@@ -160,7 +166,9 @@ components:
       required: false
       description: >-
         Subaccount number (0 for primary, 1-63 for subaccounts). If omitted,
-        defaults to all subaccounts.
+        defaults to all subaccounts. Subaccount-restricted API keys can pass
+        only their locked subaccount; on portfolio and historical endpoints,
+        omitting it scopes the request to that subaccount.
       schema:
         type: integer
         minimum: 0
@@ -221,7 +229,7 @@ components:
           description: >
             Deprecated. Use `outcome_side` (or `book_side`) instead. See [Order
             direction](/getting_started/order_direction). This field will not be
-            removed before May 14, 2026.
+            removed before May 28, 2026.
         action:
           type: string
           enum:
@@ -232,7 +240,7 @@ components:
           description: >
             Deprecated. Use `outcome_side` (or `book_side`) instead. See [Order
             direction](/getting_started/order_direction). This field will not be
-            removed before May 14, 2026.
+            removed before May 28, 2026.
         outcome_side:
           $ref: '#/components/schemas/OutcomeSide'
           description: >
@@ -247,10 +255,9 @@ components:
             opposite directions.
 
 
-            `outcome_side` and `book_side` will become the canonical way to
-            determine fill direction. The legacy `action` and `side` fields will
-            be deprecated in a future release — please migrate to these new
-            fields.
+            `outcome_side` and `book_side` are the canonical way to determine
+            fill direction. The legacy `action` and `side` fields are deprecated
+            — please migrate to these fields.
         book_side:
           $ref: '#/components/schemas/BookSide'
           description: >
@@ -259,10 +266,9 @@ components:
             outcome_side 'no'.
 
 
-            `outcome_side` and `book_side` will become the canonical way to
-            determine fill direction. The legacy `action` and `side` fields will
-            be deprecated in a future release — please migrate to these new
-            fields.
+            `outcome_side` and `book_side` are the canonical way to determine
+            fill direction. The legacy `action` and `side` fields are deprecated
+            — please migrate to these fields.
         count_fp:
           $ref: '#/components/schemas/FixedPointCount'
           description: >-
@@ -350,8 +356,22 @@ components:
         level structure.
       example: '0.5600'
   responses:
+    ForbiddenError:
+      description: Forbidden - insufficient permissions
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
     NotFoundError:
       description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    RateLimitError:
+      description: >-
+        Rate limit exceeded. The default cost is 10 tokens per request. Use GET
+        /trade-api/v2/account/endpoint_costs to list non-default endpoint costs.
       content:
         application/json:
           schema:

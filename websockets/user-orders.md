@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/websockets/user-orders
-lastmod: 2026-05-06T00:22:37.667Z
+lastmod: 2026-12-08T20:32:04.607Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -13,7 +13,8 @@ lastmod: 2026-05-06T00:22:37.667Z
 **Requirements:**
 - Authentication required
 - Market specification optional via `market_tickers` (omit to receive all orders)
-- Supports `update_subscription` with `add_markets` / `delete_markets` actions
+- Supports `update_subscription` with `add_markets` / `delete_markets` actions. These, and a repeated `subscribe`, read only `market_tickers`; a singular `market_ticker` is ignored there and the command returns `ok` without changing the filter
+- An empty market filter means all markets, so adding markets to a subscription created without a filter narrows it: after `add_markets`, or a repeated `subscribe` naming markets, it receives only those markets. Removing the last market with `delete_markets` removes the filter, and the subscription receives all orders again
 - Updates sent when your orders are created, filled, canceled, or otherwise updated
 
 **Use case:** Tracking your resting orders, fills, and cancellations in real time
@@ -37,7 +38,16 @@ description: >
   - Market specification optional via `market_tickers` (omit to receive all
   orders)
 
-  - Supports `update_subscription` with `add_markets` / `delete_markets` actions
+  - Supports `update_subscription` with `add_markets` / `delete_markets`
+  actions. These, and a repeated `subscribe`, read only `market_tickers`; a
+  singular `market_ticker` is ignored there and the command returns `ok` without
+  changing the filter
+
+  - An empty market filter means all markets, so adding markets to a
+  subscription created without a filter narrows it: after `add_markets`, or a
+  repeated `subscribe` naming markets, it receives only those markets. Removing
+  the last market with `delete_markets` removes the filter, and the subscription
+  receives all orders again
 
   - Updates sent when your orders are created, filled, canceled, or otherwise
   updated
@@ -123,7 +133,7 @@ operations:
                     description: >
                       Deprecated. Use `outcome_side` (or `book_side`) instead.
                       See [Order direction](/getting_started/order_direction).
-                      This field will not be removed before May 14, 2026.
+                      This field will not be removed before May 28, 2026.
                     deprecated: true
                     required: true
                   - name: outcome_side
@@ -340,7 +350,7 @@ operations:
                   description: >
                     Deprecated. Use `outcome_side` (or `book_side`) instead. See
                     [Order direction](/getting_started/order_direction). This
-                    field will not be removed before May 14, 2026.
+                    field will not be removed before May 28, 2026.
                   x-parser-schema-id: <anonymous-schema-430>
                 outcome_side: *ref_1
                 book_side:

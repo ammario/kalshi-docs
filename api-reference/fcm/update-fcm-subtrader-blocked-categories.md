@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/fcm/update-fcm-subtrader-blocked-categories
-lastmod: 2026-12-07T17:15:33.687Z
+lastmod: 2026-12-09T03:05:50.993Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -129,7 +129,8 @@ components:
           type: string
           description: >-
             A single event category to add to or remove from the blocked set,
-            1-100 characters (e.g. "Politics").
+            1-100 characters (e.g. "Politics"). Leading or trailing whitespace
+            is rejected with 400.
         blocked:
           type: boolean
           description: >-

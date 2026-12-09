@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/multivariate/get-multivariate-event-collections
-lastmod: 2026-12-07T17:15:33.416Z
+lastmod: 2026-12-09T03:05:50.738Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -8,7 +8,7 @@ lastmod: 2026-12-07T17:15:33.416Z
 
 # Get Multivariate Event Collections
 
->  Endpoint for getting data about multivariate event collections.
+>  Endpoint for getting data about multivariate event collections, latest open date first.
 
 
 
@@ -69,14 +69,15 @@ paths:
       tags:
         - multivariate
       summary: Get Multivariate Event Collections
-      description: ' Endpoint for getting data about multivariate event collections.'
+      description: ' Endpoint for getting data about multivariate event collections, latest open date first.'
       operationId: GetMultivariateEventCollections
       parameters:
         - name: status
           in: query
           description: >-
-            Only return collections of a certain status. Can be unopened, open,
-            or closed.
+            Only return collections of a certain status. Can be unopened (open
+            date in the future), open (between its open and close dates), or
+            closed (close date passed).
           schema:
             type: string
             enum:
@@ -95,7 +96,9 @@ paths:
             type: string
         - name: limit
           in: query
-          description: Specify the maximum number of results.
+          description: >-
+            Specify the maximum number of results per page. If omitted, all
+            matching collections are returned in one response.
           schema:
             type: integer
             format: int32
@@ -203,6 +206,7 @@ components:
           type: array
           items:
             type: string
+          deprecated: true
           description: >-
             [DEPRECATED - Use associated_events instead] A list of events
             associated with the collection. Markets in these events can be
@@ -213,14 +217,16 @@ components:
           description: Legacy field. Always false.
         is_single_market_per_event:
           type: boolean
+          deprecated: true
           description: >-
-            [DEPRECATED - Use associated_events instead] Whether the collection
-            accepts multiple markets from the same event passed into Create.
+            [DEPRECATED - Use associated_events instead] Legacy field. Always
+            false; read each event's size_min and size_max in associated_events.
         is_all_yes:
           type: boolean
+          deprecated: true
           description: >-
-            [DEPRECATED - Use associated_events instead] Whether the collection
-            requires that only the market side of 'yes' may be used.
+            [DEPRECATED - Use associated_events instead] Legacy field. Always
+            false; read each event's is_yes_only in associated_events.
         size_min:
           type: integer
           format: int32
@@ -231,8 +237,8 @@ components:
           type: integer
           format: int32
           description: >-
-            The maximum number of markets that must be passed into Create
-            (inclusive).
+            The maximum number of markets that may be passed into Create
+            (inclusive). 0 means no maximum.
         functional_description:
           type: string
           description: >-
@@ -310,7 +316,7 @@ components:
           type: array
           items:
             type: string
-          description: List of active quoters for this event.
+          description: List of active quoters for this event. Currently always empty.
     PriceRange:
       type: object
       required:

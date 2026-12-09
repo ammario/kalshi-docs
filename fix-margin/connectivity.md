@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix-margin/connectivity
-lastmod: 2026-12-03T20:40:33.510Z
+lastmod: 2026-12-08T18:56:50.844Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -77,7 +77,7 @@ Members on the Prime tier or above can also contact [institutional@kalshi.com](m
 * **Excluded**: Logout (35=5), Heartbeat (35=0), TestRequest (35=1)
 * Logon (35=A) **is** rate-limited.
 * Order-entry messages use the margin Write bucket. See [Perps budgets](https://docs.kalshi.com/getting_started/rate_limits.md#perps-budgets) for tier budgets and [Rate Limits and Tiers](https://docs.kalshi.com/getting_started/rate_limits.md) for token-cost behavior.
-* Mass Cancel Request (35=q) is limited to 1 request/second.
+* Mass Cancel Request (35=q) with `530=6` is metered in its own bucket: it refills at 600 tokens per minute and holds 600 tokens. At the default cost of 10 tokens that sustains 1 request/second, with at most 60 in one burst. With `530=1` (one market) it uses the margin Write bucket at the same cost as an order cancel (35=F).
 
 ## Maintenance Window
 

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/portfolio/get-credit-history
-lastmod: 2026-12-07T17:15:32.163Z
+lastmod: 2026-12-09T03:05:49.565Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -128,14 +128,16 @@ components:
     MinTsQuery:
       name: min_ts
       in: query
-      description: Filter items after this Unix timestamp
+      description: Filter items at or after this Unix timestamp
       schema:
         type: integer
         format: int64
     MaxTsQuery:
       name: max_ts
       in: query
-      description: Filter items before this Unix timestamp
+      description: >-
+        Filter items at or before this Unix timestamp. Get Credit History is the
+        exception; it returns only items before this timestamp.
       schema:
         type: integer
         format: int64

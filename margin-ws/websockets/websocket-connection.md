@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-ws/websockets/websocket-connection
-lastmod: 2026-12-01T02:13:59.011Z
+lastmod: 2026-12-08T23:13:02.944Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -9,8 +9,27 @@ lastmod: 2026-12-01T02:13:59.011Z
 # WebSocket Connection
 
 > Main WebSocket connection endpoint.
-Authentication is required during the WebSocket handshake. Clients requesting binary data
+Authentication is required during the WebSocket handshake: send the `KALSHI-ACCESS-KEY`,
+`KALSHI-ACCESS-SIGNATURE` and `KALSHI-ACCESS-TIMESTAMP` headers, signing the timestamp followed by
+`GET` and the path `/trade-api/ws/v2/margin`. Clients requesting binary data
 should verify the HTTP 101 response echoes `Sec-WebSocket-Protocol: kalshi.margin.sbe.v1`.
+
+**One subscription per channel:** a connection holds at most one subscription to each channel. A `subscribe` naming a channel
+you are already subscribed to does not create a second subscription or return `subscribed`. It is applied to the existing `sid`:
+on channels with a market filter it adds the listed markets and returns `ok`, or returns an `error`. An empty filter means all
+markets, so on a `trade`, `fill`, `user_orders` or `corporate_actions` subscription created without a market filter the listed markets
+become its filter and it stops receiving the others. A `ticker` subscription created without a market filter cannot be narrowed
+this way: the repeated `subscribe`, like `update_subscription`, returns error code 13, so `unsubscribe`, wait for `unsubscribed`, then `subscribe` again
+naming the markets. `orderbook_delta` always has a market filter. To change other parameters, `unsubscribe`, wait for `unsubscribed`, then `subscribe` again.
+
+**Singular and plural market parameters:** `market_ticker` names one market and `market_tickers` names several; send one of them, not both.
+If a command gives both, the `subscribe` that creates a subscription uses `market_tickers` and ignores `market_ticker`, while a repeated
+`subscribe` or an `update_subscription` uses `market_ticker` and ignores `market_tickers`. `user_orders` is the exception on those later
+commands: it reads only `market_tickers`.
+
+**Market IDs:** commands also accept `market_id` (one market UUID) and `market_ids` (several), with the same singular and plural rule.
+A non-empty market ID that is not a valid UUID returns error code 11. Only `ticker` filters by them: the `subscribe` that creates a
+subscription applies tickers and IDs together, and later commands that give a ticker ignore the IDs. On every other channel they select no market.
 
 
 
@@ -23,11 +42,61 @@ title: WebSocket Connection
 description: >
   Main WebSocket connection endpoint.
 
-  Authentication is required during the WebSocket handshake. Clients requesting
-  binary data
+  Authentication is required during the WebSocket handshake: send the
+  `KALSHI-ACCESS-KEY`,
+
+  `KALSHI-ACCESS-SIGNATURE` and `KALSHI-ACCESS-TIMESTAMP` headers, signing the
+  timestamp followed by
+
+  `GET` and the path `/trade-api/ws/v2/margin`. Clients requesting binary data
 
   should verify the HTTP 101 response echoes `Sec-WebSocket-Protocol:
   kalshi.margin.sbe.v1`.
+
+
+  **One subscription per channel:** a connection holds at most one subscription
+  to each channel. A `subscribe` naming a channel
+
+  you are already subscribed to does not create a second subscription or return
+  `subscribed`. It is applied to the existing `sid`:
+
+  on channels with a market filter it adds the listed markets and returns `ok`,
+  or returns an `error`. An empty filter means all
+
+  markets, so on a `trade`, `fill`, `user_orders` or `corporate_actions`
+  subscription created without a market filter the listed markets
+
+  become its filter and it stops receiving the others. A `ticker` subscription
+  created without a market filter cannot be narrowed
+
+  this way: the repeated `subscribe`, like `update_subscription`, returns error
+  code 13, so `unsubscribe`, wait for `unsubscribed`, then `subscribe` again
+
+  naming the markets. `orderbook_delta` always has a market filter. To change
+  other parameters, `unsubscribe`, wait for `unsubscribed`, then `subscribe`
+  again.
+
+
+  **Singular and plural market parameters:** `market_ticker` names one market
+  and `market_tickers` names several; send one of them, not both.
+
+  If a command gives both, the `subscribe` that creates a subscription uses
+  `market_tickers` and ignores `market_ticker`, while a repeated
+
+  `subscribe` or an `update_subscription` uses `market_ticker` and ignores
+  `market_tickers`. `user_orders` is the exception on those later
+
+  commands: it reads only `market_tickers`.
+
+
+  **Market IDs:** commands also accept `market_id` (one market UUID) and
+  `market_ids` (several), with the same singular and plural rule.
+
+  A non-empty market ID that is not a valid UUID returns error code 11. Only
+  `ticker` filters by them: the `subscribe` that creates a
+
+  subscription applies tickers and IDs together, and later commands that give a
+  ticker ignore the IDs. On every other channel they select no market.
 servers:
   - id: production
     protocol: wss
@@ -76,7 +145,7 @@ operations:
 
                   If the id is set to 0, the server treats it the same way as if
                   there was no id.
-                required: true
+                required: false
               - name: cmd
                 type: string
                 description: subscribe
@@ -123,6 +192,10 @@ operations:
                     required: false
                   - name: skip_ticker_ack
                     type: boolean
+                    description: >-
+                      If true, `ok` responses on `orderbook_delta`, `ticker`,
+                      `trade`, `fill` and `user_orders` subscriptions omit the
+                      `market_tickers` list.
                     required: false
                   - name: update_interval_ms
                     type: integer
@@ -169,7 +242,6 @@ operations:
         jsonPayloadSchema:
           type: object
           required:
-            - id
             - cmd
             - params
           properties:
@@ -234,6 +306,10 @@ operations:
                   x-parser-schema-id: <anonymous-schema-7>
                 skip_ticker_ack:
                   type: boolean
+                  description: >-
+                    If true, `ok` responses on `orderbook_delta`, `ticker`,
+                    `trade`, `fill` and `user_orders` subscriptions omit the
+                    `market_tickers` list.
                   default: false
                   x-parser-schema-id: <anonymous-schema-8>
                 update_interval_ms:
@@ -315,7 +391,7 @@ operations:
 
                   If the id is set to 0, the server treats it the same way as if
                   there was no id.
-                required: true
+                required: false
               - name: cmd
                 type: string
                 description: unsubscribe
@@ -339,7 +415,6 @@ operations:
         jsonPayloadSchema:
           type: object
           required:
-            - id
             - cmd
             - params
           properties:
@@ -400,7 +475,7 @@ operations:
 
                   If the id is set to 0, the server treats it the same way as if
                   there was no id.
-                required: true
+                required: false
               - name: cmd
                 type: string
                 description: list_subscriptions
@@ -409,7 +484,6 @@ operations:
         jsonPayloadSchema:
           type: object
           required:
-            - id
             - cmd
           properties:
             id: *ref_0
@@ -455,7 +529,7 @@ operations:
 
                   If the id is set to 0, the server treats it the same way as if
                   there was no id.
-                required: true
+                required: false
               - name: cmd
                 type: string
                 description: update_subscription
@@ -508,7 +582,6 @@ operations:
         jsonPayloadSchema: &ref_4
           type: object
           required:
-            - id
             - cmd
             - params
           properties:
@@ -586,7 +659,7 @@ operations:
 
                   If the id is set to 0, the server treats it the same way as if
                   there was no id.
-                required: true
+                required: false
               - name: cmd
                 type: string
                 description: update_subscription
@@ -670,7 +743,7 @@ operations:
 
                   If the id is set to 0, the server treats it the same way as if
                   there was no id.
-                required: true
+                required: false
               - name: cmd
                 type: string
                 description: update_subscription
@@ -864,10 +937,19 @@ operations:
                 required: true
               - name: seq
                 type: integer
-                description: >-
+                description: >
                   Sequential number that should be checked if you want to
                   guarantee you received all the messages. Used for
-                  snapshot/delta consistency
+                  snapshot/delta consistency.
+
+                  Each subscription (`sid`) has its own sequence, starting at 1
+                  and increasing by 1 with every message that carries `seq`.
+
+                  On channels whose data messages carry `seq`, `ok` and `error`
+                  responses sent on that `sid` also take a sequence number.
+
+                  `ticker`, `fill` and `user_orders` data messages carry no
+                  `seq`; on every channel the final `unsubscribed` does.
                 required: true
               - name: sending_ts_ms
                 type: integer
@@ -891,10 +973,19 @@ operations:
             sid: *ref_2
             seq: &ref_6
               type: integer
-              description: >-
+              description: >
                 Sequential number that should be checked if you want to
                 guarantee you received all the messages. Used for snapshot/delta
-                consistency
+                consistency.
+
+                Each subscription (`sid`) has its own sequence, starting at 1
+                and increasing by 1 with every message that carries `seq`.
+
+                On channels whose data messages carry `seq`, `ok` and `error`
+                responses sent on that `sid` also take a sequence number.
+
+                `ticker`, `fill` and `user_orders` data messages carry no `seq`;
+                on every channel the final `unsubscribed` does.
               minimum: 1
               x-parser-schema-id: sequenceNumber
             sending_ts_ms: *ref_5
@@ -952,10 +1043,19 @@ operations:
                 required: false
               - name: seq
                 type: integer
-                description: >-
+                description: >
                   Sequential number that should be checked if you want to
                   guarantee you received all the messages. Used for
-                  snapshot/delta consistency
+                  snapshot/delta consistency.
+
+                  Each subscription (`sid`) has its own sequence, starting at 1
+                  and increasing by 1 with every message that carries `seq`.
+
+                  On channels whose data messages carry `seq`, `ok` and `error`
+                  responses sent on that `sid` also take a sequence number.
+
+                  `ticker`, `fill` and `user_orders` data messages carry no
+                  `seq`; on every channel the final `unsubscribed` does.
                 required: false
               - name: msg
                 type: object
@@ -1162,10 +1262,19 @@ operations:
                 required: false
               - name: seq
                 type: integer
-                description: >-
+                description: >
                   Sequential number that should be checked if you want to
                   guarantee you received all the messages. Used for
-                  snapshot/delta consistency
+                  snapshot/delta consistency.
+
+                  Each subscription (`sid`) has its own sequence, starting at 1
+                  and increasing by 1 with every message that carries `seq`.
+
+                  On channels whose data messages carry `seq`, `ok` and `error`
+                  responses sent on that `sid` also take a sequence number.
+
+                  `ticker`, `fill` and `user_orders` data messages carry no
+                  `seq`; on every channel the final `unsubscribed` does.
                 required: false
               - name: msg
                 type: object
@@ -1352,7 +1461,9 @@ securitySchemes:
   - id: apiKey
     name: apiKey
     type: apiKey
-    description: API key authentication required for margin WebSocket connections.
+    description: |
+      API key authentication required for margin WebSocket connections.
+      The API key headers are provided during the WebSocket handshake.
     in: user
     extensions: []
 

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/quick_start_market_data
-lastmod: 2026-11-13T01:29:02.721Z
+lastmod: 2026-12-08T18:19:39.725Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -10,7 +10,7 @@ lastmod: 2026-11-13T01:29:02.721Z
 
 > Learn how to access real-time market data without authentication
 
-This guide will walk you through accessing Kalshi's public market data endpoints without authentication. You'll learn how to retrieve series information, events, markets, and orderbook data for the popular "Who will have a higher net approval" market.
+This guide will walk you through accessing Kalshi's public market data endpoints without authentication. You'll learn how to retrieve series information, events, markets, and orderbook data for the `KXHIGHNY` series (highest temperature in NYC).
 
 ## Making Unauthenticated Requests
 
@@ -18,7 +18,7 @@ Kalshi provides several public endpoints that don't require API keys. These endp
 
 > [!NOTE]
 >
-> **Note about the API URL**: Despite the "elections" subdomain, the production Trade API provides access to ALL Kalshi markets - not just election-related ones. This includes markets on economics, climate, technology, entertainment, and more.
+> **Note about the API URL**: The production Trade API is also served at `https://api.elections.kalshi.com/trade-api/v2`. Despite the "elections" subdomain, both hosts provide access to ALL Kalshi markets - not just election-related ones. This includes markets on economics, climate, technology, entertainment, and more.
 
 > [!NOTE]
 >
@@ -58,7 +58,7 @@ curl -X GET "https://external-api.kalshi.com/trade-api/v2/series/KXHIGHNY"
 
 ## Step 2: Get Today's Events and Markets
 
-Now that we have the series information, let's get the markets for this series. We'll use the [Get Markets](https://docs.kalshi.com/api-reference/market/get-markets.md) endpoint with the series ticker filter to find all active markets. If there are no open markets today, remove `status=open` or use `status=all` to see the full series history.
+Now that we have the series information, let's get the markets for this series. We'll use the [Get Markets](https://docs.kalshi.com/api-reference/market/get-markets.md) endpoint with the series ticker filter to find all active markets. If there are no open markets today, remove `status=open` to see markets in any status. There is no `status=all` value; an unrecognized status returns `400`.
 
 ```python Python theme={null}
 # Get all open markets for the KXHIGHNY series
@@ -83,7 +83,7 @@ if markets_data['markets']:
 
     print(f"Event Details:")
     print(f"Title: {event_data['event']['title']}")
-    print(f"Category: {event_data['event']['category']}")
+    print(f"Subtitle: {event_data['event']['sub_title']}")
 ```
 
 ```javascript JavaScript theme={null}
@@ -109,7 +109,7 @@ async function getSeriesMarkets() {
 
     console.log('Event Details:');
     console.log(`Title: ${eventData.event.title}`);
-    console.log(`Category: ${eventData.event.category}`);
+    console.log(`Subtitle: ${eventData.event.sub_title}`);
   }
 }
 
@@ -122,7 +122,7 @@ getSeriesMarkets();
 
 ## Step 3: Get Orderbook Data
 
-Now let's fetch the orderbook for a specific market to see the current bids and asks using the [Get Market Orderbook](https://docs.kalshi.com/api-reference/market/get-market-order-book) endpoint. This snippet assumes you still have the `markets_data` from the previous step. If `markets_data['markets']` is empty, pick a market from a different series or remove the `status=open` filter.
+Now let's fetch the orderbook for a specific market to see the current bids and asks using the [Get Market Orderbook](https://docs.kalshi.com/api-reference/market/get-market-orderbook.md) endpoint. This snippet assumes you still have the `markets_data` from the previous step. If `markets_data['markets']` is empty, pick a market from a different series or remove the `status=open` filter.
 
 ```python Python theme={null}
 # Get orderbook for a specific market

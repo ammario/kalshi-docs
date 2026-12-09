@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/markets/create-concert-cancellation-market
-lastmod: 2026-12-07T17:15:33.275Z
+lastmod: 2026-12-09T03:05:50.589Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -50,7 +50,7 @@ Errors carry the specific reason in `details`:
 | 400 | `invalid_parameters` | A field is present but unusable: an unknown cover, a `jambase_event_id` that isn't `jambase:<id>`, a `scheduled_date` that isn't YYYY-MM-DD, or a show scheduled further ahead than `max_days_ahead`. |
 | 404 | `not_found` | The listing source has no show with that id. |
 | 409 | `concert_cancellation_market_unavailable` | The request is valid but the market isn't offered: concert markets or the cover are switched off, the show is now listed on another date, has already been canceled or postponed, starts in 7 days or less (whether or not its market already exists), isn't a concert, or its market has closed. |
-| 429 | `concert_cancellation_market_limit_exceeded` | A daily limit on new concert markets was reached: your account's, or the one across all users. Returning an existing market never counts toward your account's limit. Retrying at once doesn't help. |
+| 429 | `concert_cancellation_market_limit_exceeded` | Your account's daily limit on new concert markets was reached. Returning an existing market never counts toward it. Retrying at once doesn't help. |
 | 429 | `too_many_requests` | Your API rate limit. This endpoint is charged against your write budget. |
 
 
@@ -200,10 +200,9 @@ paths:
         or postponed, starts in 7 days or less (whether or not its market
         already exists), isn't a concert, or its market has closed. |
 
-        | 429 | `concert_cancellation_market_limit_exceeded` | A daily limit on
-        new concert markets was reached: your account's, or the one across all
-        users. Returning an existing market never counts toward your account's
-        limit. Retrying at once doesn't help. |
+        | 429 | `concert_cancellation_market_limit_exceeded` | Your account's
+        daily limit on new concert markets was reached. Returning an existing
+        market never counts toward it. Retrying at once doesn't help. |
 
         | 429 | `too_many_requests` | Your API rate limit. This endpoint is
         charged against your write budget. |

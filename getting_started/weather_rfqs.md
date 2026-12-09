@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/weather_rfqs
-lastmod: 2026-12-02T00:21:23.400Z
+lastmod: 2026-12-08T18:56:50.844Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -12,7 +12,7 @@ lastmod: 2026-12-02T00:21:23.400Z
 
 > [!NOTE]
 >
-> In production, only rain hours (`precip_hours`) is offered, in the contiguous US. The other variables on this page can be tried on demo. [Get Weather Point Market Availability](https://docs.kalshi.com/api-reference/markets/get-weather-point-market-availability.md) says what each environment offers.
+> In production, only the rain variables (`precip_hours` and `precip_total`) are offered, in the contiguous US. The temperature variables on this page can be tried on demo. [Get Weather Point Market Availability](https://docs.kalshi.com/api-reference/markets/get-weather-point-market-availability.md) says what each environment offers.
 
 Weather cover markets let you trade the weather at a point you choose: a latitude and longitude, a window of hours, and a threshold. The market doesn't exist until someone asks for it. You create it with one request, then trade it through the [RFQ system](https://docs.kalshi.com/getting_started/rfqs.md).
 
@@ -151,7 +151,7 @@ A ticker fully defines its market, so a maker can tell what an RFQ is for from t
 | Window length | `24H` | Hours in the window, as they pass: 1 to 25 |
 | Threshold | `G2` | `G` greater than, `L` less than, `B` between with the two values joined by `_` (`B1_4`). A leading `M` marks a negative value (`LM5` is below -5) |
 
-The window segments are the same for a window on one local day and one that crosses local midnight: the ticker gives the start in UTC and the length, never a local date. The first four segments are the event ticker. One event holds every threshold requested for the same variable, point and window, with a creation limit of 40 markets.
+The window segments are the same for a window on one local day and one that crosses local midnight: the ticker gives the start in UTC and the length, never a local date. The first four segments are the event ticker. One event holds every threshold requested for the same variable, point and window, up to a limit on markets per event (currently 40, which may change).
 
 Threshold values in the ticker are in the variable's threshold unit, so `KXRFQRAIN-…-G25` is more than 0.25 inch. The market's `floor_strike` and `cap_strike` give the same thresholds in display units (0.25 for that market), and `rules_primary` states the location, the local window and the comparison in words.
 
@@ -268,7 +268,7 @@ The create endpoint is charged against your write [rate limit](https://docs.kals
 | 400 | `missing_parameters` | A required field is missing or empty |
 | 400 | `invalid_parameters` | The request can't define a market: an hour or threshold out of range, an `end_date` other than `date` or the day after it, a window across midnight, in your `timezone` or the location's, longer than 24 hours, a location outside coverage, an unknown time zone, a window that has ended, or one that starts more than 365 days out |
 | 409 | `weather_point_market_unavailable` | Valid, but not offered: the variable isn't offered at that location, the point is over open water or outside US land, the window starts in less than 6 hours (15 minutes on demo), the market's window crosses midnight in the location's time zone where availability returns `max_window_days: 1` (see [the market's own time zone](#the-markets-own-time-zone)), the location's time zone can't be determined, or weather markets are switched off |
-| 429 | `weather_point_market_limit_exceeded` | A creation limit was reached: the limit on new weather markets your account may create in a rolling 24 hours, the limit on new weather markets across all users in a rolling 24 hours, or 40 markets for one variable, point and window. A request that returns an existing market (`created: false`) never counts toward your account's limit and is answered even when you are at it. Retrying at once doesn't help |
+| 429 | `weather_point_market_limit_exceeded` | A creation limit was reached: the limit on new weather markets your account may create in a rolling 24 hours, or the limit on markets for one variable, point and window (currently 40, which may change; when it is reached, `details` names the event and how many markets it has). A request that returns an existing market (`created: false`) never counts toward your account's limit and is answered even when you are at it. Retrying at once doesn't help |
 | 429 | `too_many_requests` | Your API rate limit |
 
 The specific reason is in the error's `details` when there is one; a rate-limit error can come without it.

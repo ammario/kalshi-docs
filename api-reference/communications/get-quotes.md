@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/communications/get-quotes
-lastmod: 2026-12-07T17:15:32.585Z
+lastmod: 2026-12-09T03:05:49.936Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -8,7 +8,20 @@ lastmod: 2026-12-07T17:15:32.585Z
 
 # Get Quotes
 
-> List quotes. The rfq_id filter requires an RFQ UUID. With rfq_id, quotes are sorted on the RFQ's main side (no for a target-cost RFQ, yes otherwise): the best price first, then the earliest place in line at that price. Pass pagination cursors back unchanged; malformed RFQ IDs or cursors return HTTP 400.
+> List quotes you created or quotes on your RFQs.
+
+**Ownership filters.** `user_filter=self` selects quotes you created, and `rfq_user_filter=self` selects quotes on RFQs you created. The deprecated `quote_creator_user_id` and `rfq_creator_user_id` do the same when set to your own user ID. A `self` filter replaces its deprecated ID, so any value sent in that ID is ignored. After that replacement, at least one of the two owner filters must be set, and each one that is set must name you; otherwise the request returns HTTP 403. When both are set, a quote must satisfy both. Malformed RFQ IDs or cursors return HTTP 400, but only on requests that pass this ownership check.
+
+**Ordering.** Without `rfq_id`, quotes are listed most recently updated first, and the cursor continues in that order. With `rfq_id`, which requires an RFQ UUID, quotes are sorted on the RFQ's main side (`no` for a target-cost RFQ, `yes` otherwise): the best price first, then the earliest place in line at that price. That order holds within one response only. The cursor still continues by last-updated time rather than by price, so a following page can repeat quotes already returned and leave others out.
+
+**Complete ranked list.** Only a request sent with `rfq_id` and without a cursor, whose response returns no cursor, holds a complete ranked list, and it is complete for you and the filters you sent: the quotes visible to you that match the request's ownership, status and time filters, which need not be every quote on the RFQ.
+
+- A maker sending `user_filter=self` on another user's RFQ receives only its own quotes.
+- An open single quote on a child RFQ of a batch is listed for its maker but withheld from the batch's requester.
+- Pass the RFQ ID exactly as it was returned to you. Another spelling of the same UUID, such as a different letter case, passes validation but can leave open quotes out.
+
+When that first response does return a cursor, do not follow it. Either repeat the request without a cursor and with a larger `limit`, or omit `rfq_id`, keep the same ownership, status and time filters, page through, and match quotes on their `rfq_id` field. Pass pagination cursors back unchanged.
+
 
 
 
@@ -69,28 +82,70 @@ paths:
       tags:
         - communications
       summary: Get Quotes
-      description: >-
-        List quotes. The rfq_id filter requires an RFQ UUID. With rfq_id, quotes
-        are sorted on the RFQ's main side (no for a target-cost RFQ, yes
-        otherwise): the best price first, then the earliest place in line at
-        that price. Pass pagination cursors back unchanged; malformed RFQ IDs or
-        cursors return HTTP 400.
+      description: >
+        List quotes you created or quotes on your RFQs.
+
+
+        **Ownership filters.** `user_filter=self` selects quotes you created,
+        and `rfq_user_filter=self` selects quotes on RFQs you created. The
+        deprecated `quote_creator_user_id` and `rfq_creator_user_id` do the same
+        when set to your own user ID. A `self` filter replaces its deprecated
+        ID, so any value sent in that ID is ignored. After that replacement, at
+        least one of the two owner filters must be set, and each one that is set
+        must name you; otherwise the request returns HTTP 403. When both are
+        set, a quote must satisfy both. Malformed RFQ IDs or cursors return HTTP
+        400, but only on requests that pass this ownership check.
+
+
+        **Ordering.** Without `rfq_id`, quotes are listed most recently updated
+        first, and the cursor continues in that order. With `rfq_id`, which
+        requires an RFQ UUID, quotes are sorted on the RFQ's main side (`no` for
+        a target-cost RFQ, `yes` otherwise): the best price first, then the
+        earliest place in line at that price. That order holds within one
+        response only. The cursor still continues by last-updated time rather
+        than by price, so a following page can repeat quotes already returned
+        and leave others out.
+
+
+        **Complete ranked list.** Only a request sent with `rfq_id` and without
+        a cursor, whose response returns no cursor, holds a complete ranked
+        list, and it is complete for you and the filters you sent: the quotes
+        visible to you that match the request's ownership, status and time
+        filters, which need not be every quote on the RFQ.
+
+
+        - A maker sending `user_filter=self` on another user's RFQ receives only
+        its own quotes.
+
+        - An open single quote on a child RFQ of a batch is listed for its maker
+        but withheld from the batch's requester.
+
+        - Pass the RFQ ID exactly as it was returned to you. Another spelling of
+        the same UUID, such as a different letter case, passes validation but
+        can leave open quotes out.
+
+
+        When that first response does return a cursor, do not follow it. Either
+        repeat the request without a cursor and with a larger `limit`, or omit
+        `rfq_id`, keep the same ownership, status and time filters, page
+        through, and match quotes on their `rfq_id` field. Pass pagination
+        cursors back unchanged.
       operationId: GetQuotes
       parameters:
         - $ref: '#/components/parameters/CursorQuery'
         - name: min_ts
           in: query
           description: >-
-            Restricts the response to quotes last updated after a timestamp,
-            formatted as a Unix Timestamp
+            Restricts the response to quotes last updated at or after a
+            timestamp, formatted as a Unix Timestamp
           schema:
             type: integer
             format: int64
         - name: max_ts
           in: query
           description: >-
-            Restricts the response to quotes last updated before a timestamp,
-            formatted as a Unix Timestamp
+            Restricts the response to quotes last updated at or before a
+            timestamp, formatted as a Unix Timestamp
           schema:
             type: integer
             format: int64
@@ -107,7 +162,9 @@ paths:
             default: 500
         - name: status
           in: query
-          description: Filter quotes by status
+          description: >-
+            Filter quotes by status: open, accepted, confirmed, executed or
+            cancelled
           schema:
             type: string
             x-go-type-skip-optional-pointer: true
@@ -170,6 +227,10 @@ paths:
           $ref: '#/components/responses/BadRequestError'
         '401':
           $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '429':
+          $ref: '#/components/responses/RateLimitError'
         '500':
           $ref: '#/components/responses/InternalServerError'
       security:
@@ -300,7 +361,9 @@ components:
           description: Timestamp when the quote was cancelled
         rest_remainder:
           type: boolean
-          description: Whether to rest the remainder of the quote after execution
+          description: >-
+            Whether to rest the remainder of the quote after execution (visible
+            when the caller is the quote creator)
         post_only:
           type: boolean
           description: >-
@@ -308,7 +371,9 @@ components:
             caller is the quote creator)
         cancellation_reason:
           type: string
-          description: Reason for quote cancellation if cancelled
+          description: >-
+            Reason for quote cancellation if cancelled (visible when the caller
+            is the quote creator)
           x-go-type-skip-optional-pointer: true
         creator_user_id:
           type: string
@@ -330,11 +395,15 @@ components:
           x-go-type-skip-optional-pointer: true
         rfq_creator_order_id:
           type: string
-          description: Order ID for the RFQ creator (private field)
+          description: >-
+            Order ID for the RFQ creator (visible when the caller is the RFQ
+            creator)
           x-go-type-skip-optional-pointer: true
         creator_order_id:
           type: string
-          description: Order ID for the quote creator (private field)
+          description: >-
+            Order ID for the quote creator (visible when the caller is the quote
+            creator)
           x-go-type-skip-optional-pointer: true
         creator_subaccount:
           type: integer
@@ -348,10 +417,14 @@ components:
             RFQ creator)
         yes_contracts_fp:
           $ref: '#/components/schemas/FixedPointCount'
-          description: Number of YES contracts offered in the quote (fixed-point)
+          description: >-
+            Number of YES contracts offered in the quote (fixed-point). Omitted
+            when zero.
         no_contracts_fp:
           $ref: '#/components/schemas/FixedPointCount'
-          description: Number of NO contracts offered in the quote (fixed-point)
+          description: >-
+            Number of NO contracts offered in the quote (fixed-point). Omitted
+            when zero.
     ErrorResponse:
       type: object
       properties:
@@ -390,6 +463,20 @@ components:
             $ref: '#/components/schemas/ErrorResponse'
     UnauthorizedError:
       description: Unauthorized - authentication required
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    ForbiddenError:
+      description: Forbidden - insufficient permissions
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    RateLimitError:
+      description: >-
+        Rate limit exceeded. The default cost is 10 tokens per request. Use GET
+        /trade-api/v2/account/endpoint_costs to list non-default endpoint costs.
       content:
         application/json:
           schema:

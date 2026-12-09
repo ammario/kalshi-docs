@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix/rfq-messages
-lastmod: 2026-12-07T22:58:54.773Z
+lastmod: 2026-12-08T23:31:50.648Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -214,8 +214,8 @@ If a new Quote is created when an existing quote for the same market already exi
 | 117 | QuoteId | UUID | Y | Client-assigned quote identifier |
 | 131 | QuoteReqId | UUID | Y | Server-assigned RFQ ID (from QuoteRequest) |
 | 55 | Symbol | String | Y | Market ticker |
-| 132 | BidPx | Integer | C | Yes price in cents (1-99) |
-| 133 | OfferPx | Integer | C | No price in cents (1-99) |
+| 132 | BidPx | Decimal | C | Yes price. Whole cents (1-99) by default, or dollars with up to four decimal places when `UseDollars=Y`. Send `0` or omit the tag to quote no Yes side. See [Subpenny Pricing](https://docs.kalshi.com/fix/subpenny-pricing.md) |
+| 133 | OfferPx | Decimal | C | No price, in the same format as BidPx. Send `0` or omit the tag to quote no No side |
 | 18 | ExecInst | Char | N | `6`=Post Only |
 | 79 | AllocAccount | Integer | N | Subaccount number (0-63). If provided, the quote will be created for the specified subaccount. |
 | 21015 | RestRemainder | Char | N | Y/N - Allow partial fills (default: N) |
@@ -228,6 +228,15 @@ A Quote on a combo whose value is above `0` must carry the same value in `Allowe
 it the Quote is rejected with a QuoteStatusReport whose `Text<58>` is `ALLOWED_LEG_MISSES_REQUIRED`; with
 another value, `ALLOWED_LEG_MISSES_MISMATCH`. Quotes on standard combos and on single markets need no tag.
 The same tag and rule apply to BatchQuote.
+
+> [!NOTE]
+>
+> How `BidPx<132>` and `OfferPx<133>` are read depends on the session's price format:
+>
+> * **Cents (default):** a fractional value is truncated to whole cents, not rejected. `132=45.5` quotes 45 cents. A value above -1 and below 1, such as `132=-0.5`, becomes 0, which quotes no price on that side. A value of -1 or lower is rejected with a QuoteStatusReport with status REJECTED. To decline a side, send `0` or omit the tag.
+> * **Dollars (`UseDollars=Y`):** a price with more than four decimal places is rejected with a session-level Reject (35=3) whose `RefTagID<371>` is `44` (Price), for both BidPx and OfferPx.
+>
+> In either format, a value that is not a decimal number is treated as if the tag were absent.
 
 ### Exchange → Creator (Quote Notification)
 
@@ -280,29 +289,40 @@ A QuoteStatusReport is sent by the exchange:
 
 1. In response to a Quote. Status will be PENDING if processed, or REJECTED if rejected
 2. When an accept fills your quote. Status will be ACCEPTED. Your quote can fill when the requester named another maker's quote: one at the same price, if yours was there first, or, with PreferBetterQuote, one at a worse price than yours
-3. In response to a QuoteCancel. Status will be CANCELLED
+
+A QuoteCancel is answered with a QuoteCancelStatus (35=U9), not a QuoteStatusReport.
+
+Not every failed Quote is answered with a QuoteStatusReport:
+
+* **BusinessMessageReject (35=j):** `QuoteId<117>`, `QuoteReqId<131>` or `Symbol<55>` is missing, the rate limit is exceeded, or the session cannot be served.
+* **Reject (35=3):** a field is in the wrong format, such as a price with too many decimal places or an invalid `AllocAccount<79>`.
+* **QuoteStatusReport with REJECTED:** the `QuoteId<117>` is not a UUID, both prices are zero or absent, a price is 100 cents (\$1.00) or more, or the exchange rejects the quote. A missing conditionally required field is answered this way, not with a BusinessMessageReject: a Quote with neither `BidPx<132>` nor `OfferPx<133>`, and a Quote without `AllowedLegMisses<21048>` on a combo that requires it, as described under Quote (35=S) above.
+
+Handle all three responses for every Quote.
 
 | Tag | Name | Type | Required | Description |
 | - | - | - | - | - |
-| 117 | QuoteId | String | Y | Quote identifier (empty if rejected) |
+| 117 | QuoteId | String | Y | Quote identifier, echoed from the Quote |
 | 131 | QuoteReqId | String | Y | Request reference |
 | 79 | AllocAccount | Integer | C | Subaccount number (0-63). Present if the quote was created for a subaccount |
 | 297 | QuoteStatus | Integer | Y | Current status |
 | 38 | OrderQty | Decimal | C | Original RFQ contract size if specified. |
-| 132 | BidPx | Integer | C | Yes price in cents. Only integer part considered. Not present if REJECTED |
-| 133 | OfferPx | Integer | C | No price in cents. Only integer part considered. Not present if REJECTED |
+| 55 | Symbol | String | C | Market ticker. Not present if REJECTED |
+| 132 | BidPx | Decimal | C | Yes price, in the session's price format: whole cents by default, or dollars with four decimal places when `UseDollars=Y`. Not present if REJECTED |
+| 133 | OfferPx | Decimal | C | No price, in the same format as BidPx. Not present if REJECTED |
 | 134 | BidSize | Decimal | C | Yes contract size offered by the quote. |
 | 135 | OfferSize | Decimal | C | No contract size offered by the quote. |
 | 54 | AcceptedSide | Char | C | Side accepted (1=Yes, 2=No). Only present if ACCEPTED |
 | 60 | TransactTime | UTCTimestamp | C | Quote creation time in UTC, matching WebSocket `quote_created.msg.created_ts` at millisecond precision. Only present if PENDING |
 | 58 | Text | String | C | Rejection reason. Only present if REJECTED |
+| 21047 | RetryAfter | Integer | C | Seconds until you may quote again. Only present if REJECTED for a quote timeout (`Text<58>` = `QUOTE_TIMED_OUT`) |
 
 ### Quote Status Values (297)
 
 * **ACCEPTED\<0>**: Requester accepted the quote
 * **REJECTED\<5>**: Exchange rejected the quote
 * **PENDING\<10>**: Quote processed, awaiting action
-* **CANCELLED\<17>**: Quote cancelled
+* **CANCELLED\<17>**: Batch quote cancelled. Sent only on BatchQuoteStatusReport (35=UQS)
 
 ## QuoteCancel (35=Z)
 
@@ -315,7 +335,7 @@ Market maker cancels an active quote. Each cancel costs 1 Write token when the m
 
 > [!NOTE]
 >
-> Exchange responds with QuoteStatusReport (Status=CANCELLED).
+> Exchange responds with QuoteCancelStatus (35=U9). A QuoteCancel that is missing `QuoteId<117>`, exceeds the rate limit, or arrives on a session that cannot be served is answered with a BusinessMessageReject (35=j) instead.
 
 ## QuoteCancelStatus (35=U9)
 

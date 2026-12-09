@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/exchange_sharding
-lastmod: 2026-11-30T23:56:04.525Z
+lastmod: 2026-12-08T18:30:22.719Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -58,15 +58,15 @@ Market makers can disable this feature on the
 
 > [!WARNING]
 >
-> Auto-routing requires the market ticker: provide `market_ticker` for API2 or `Symbol<55>` for FIX. An order ID alone cannot identify the exchange shard.
+> Auto-routing requires the market ticker: for API2, `ticker` on order creates and amends and `market_ticker` on cancels and decreases; for FIX, `Symbol<55>`. An order ID alone cannot identify the exchange shard.
 
 ### API2
 
-The `exchange_index` query parameter is available on a per-endpoint basis.
+`exchange_index` is available on a per-endpoint basis: a request body field on order creates, amends and decreases, and a query parameter on single-order cancels.
 
 * If `exchange_index >= 0`, routes directly to the target exchange.
-* If `exchange_index` is `-1`, auto-routes using the required `market_ticker`.
-* If `exchange_index` is omitted and `market_ticker` is provided, auto-routes using `market_ticker`.
+* If `exchange_index` is `-1`, auto-routes using the required market ticker.
+* If `exchange_index` is omitted and the market ticker is provided, auto-routes using the market ticker.
 * Otherwise, defaults to exchange index `0`.
 
 An order can only be cancelled, amended or decreased on the shard where it rests. A request that reaches another shard is rejected with code `not_found`, `market_not_found` or `insufficient_shard_balance` (an HTTP `404` on a single-order request) and leaves the order untouched. Send `market_ticker` on every cancel and decrease so the request is routed by ticker. See [Requests sent to the wrong exchange shard](https://docs.kalshi.com/getting_started/order_errors.md#requests-sent-to-the-wrong-exchange-shard).
@@ -97,7 +97,7 @@ The following assignments determine the shard where new events are created. Shar
 
 * All child markets of an event will live on the same exchange shard.
 * There is currently no plan to migrate any live market to a new exchange shard.
-* Single REST order writes that explicitly target a nonzero shard are rate-limited against that shard's Write budget. Auto-routed single REST order writes are billed to the unscoped Write bucket and every nonzero shard's Write bucket. REST batch writes and explicit shard 0 writes use only the unscoped Write budget. See [Rate Limits and Tiers](https://docs.kalshi.com/getting_started/rate_limits.md#sharded-exchanges-have-per-shard-write-budgets).
+* Single REST order writes that explicitly target a nonzero shard are rate-limited against that shard's Write budget. Auto-routed single REST order writes are billed to the unscoped Write bucket and every nonzero shard's Write bucket. REST batch writes and explicit shard 0 writes use only the unscoped Write budget. See [Rate Limits and Tiers](https://docs.kalshi.com/getting_started/rate_limits.md#predictions-per-shard-write-budgets).
 * Providing `ExDestination` / `exchange_index` is unnecessary for all RFQ operations, including FIX [`QuoteRequest` (`35=R`), `Quote` (`35=S`), and `AcceptQuote` (`35=UA`)](https://docs.kalshi.com/fix/rfq-messages), which are routed internally by Kalshi.
 * When trading via FIX, both `MassCancelRequest` and `CancelOrdersOnDisconnect` will target all exchange shards for the FIX session.
 * Automatic routing will incur an additional latency cost.

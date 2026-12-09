@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/events/get-events
-lastmod: 2026-12-07T17:15:31.347Z
+lastmod: 2026-12-09T03:05:48.833Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -401,7 +401,7 @@ components:
         last_updated_ts:
           type: string
           format: date-time
-          description: Last time this structured target was updated.
+          description: Last time this milestone was updated.
     Market:
       type: object
       required:
@@ -509,7 +509,11 @@ components:
             - disputed
             - amended
             - finalized
-          description: The current status of the market in its lifecycle.
+          description: >-
+            The current status of the market in its lifecycle. See [Market
+            Lifecycle](https://docs.kalshi.com/getting_started/market_lifecycle)
+            for what each status means and how the `status` filter values of
+            `GET /markets` map to these values.
         yes_bid_dollars:
           $ref: '#/components/schemas/FixedPointDollars'
           description: Price for the highest YES buy offer on this market in dollars
@@ -651,11 +655,6 @@ components:
           nullable: true
           x-omitempty: true
           description: Maximum expiration value that leads to a YES settlement
-        functional_strike:
-          type: string
-          nullable: true
-          x-omitempty: true
-          description: Mapping from expiration values to settlement values
         custom_strike:
           type: object
           nullable: true

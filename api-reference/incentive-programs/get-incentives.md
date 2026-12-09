@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/incentive-programs/get-incentives
-lastmod: 2026-12-07T17:15:33.439Z
+lastmod: 2026-12-09T03:05:50.757Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -166,7 +166,9 @@ components:
             $ref: '#/components/schemas/IncentiveProgram'
         next_cursor:
           type: string
-          description: Cursor for pagination to get the next page of results
+          description: >-
+            Cursor for pagination to get the next page of results. Pass it as
+            `cursor`. Empty when there are no more results.
     ErrorResponse:
       type: object
       properties:

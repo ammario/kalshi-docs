@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/communications/get-rfqs
-lastmod: 2026-12-07T17:15:32.400Z
+lastmod: 2026-12-09T03:05:49.782Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -8,7 +8,7 @@ lastmod: 2026-12-07T17:15:32.400Z
 
 # Get RFQs
 
-> List RFQs. Pass pagination cursors back unchanged. A malformed cursor or invalid creator_user_id UUID returns HTTP 400. Use user_filter=self to filter by the authenticated user.
+> List RFQs, most recently updated first. Pass pagination cursors back unchanged. A malformed cursor or invalid creator_user_id UUID returns HTTP 400. Use user_filter=self to filter by the authenticated user.
 
 
 
@@ -70,9 +70,9 @@ paths:
         - communications
       summary: Get RFQs
       description: >-
-        List RFQs. Pass pagination cursors back unchanged. A malformed cursor or
-        invalid creator_user_id UUID returns HTTP 400. Use user_filter=self to
-        filter by the authenticated user.
+        List RFQs, most recently updated first. Pass pagination cursors back
+        unchanged. A malformed cursor or invalid creator_user_id UUID returns
+        HTTP 400. Use user_filter=self to filter by the authenticated user.
       operationId: GetRFQs
       parameters:
         - $ref: '#/components/parameters/CursorQuery'
@@ -92,13 +92,14 @@ paths:
             default: 100
         - name: status
           in: query
-          description: Filter RFQs by status
+          description: 'Filter RFQs by status: open or closed'
           schema:
             type: string
         - name: creator_user_id
           in: query
           description: >-
-            Filter RFQs by creator user UUID. Use user_filter=self for the
+            Filter RFQs by creator user UUID. Only your own user ID is accepted;
+            any other returns HTTP 403. Use user_filter=self for the
             authenticated user.
           deprecated: true
           schema:
@@ -122,6 +123,10 @@ paths:
           $ref: '#/components/responses/BadRequestError'
         '401':
           $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '429':
+          $ref: '#/components/responses/RateLimitError'
         '500':
           $ref: '#/components/responses/InternalServerError'
       security:
@@ -160,7 +165,9 @@ components:
       required: false
       description: >-
         Subaccount number (0 for primary, 1-63 for subaccounts). If omitted,
-        defaults to all subaccounts.
+        defaults to all subaccounts. Subaccount-restricted API keys can pass
+        only their locked subaccount; on portfolio and historical endpoints,
+        omitting it scopes the request to that subaccount.
       schema:
         type: integer
         minimum: 0
@@ -265,10 +272,14 @@ components:
             standard.
         rest_remainder:
           type: boolean
-          description: Whether to rest the remainder of the RFQ after execution
+          description: >-
+            Whether to rest the remainder of the RFQ after execution (visible
+            when the caller is the RFQ creator)
         cancellation_reason:
           type: string
-          description: Reason for RFQ cancellation if cancelled
+          description: >-
+            Reason for RFQ cancellation if cancelled (visible when the caller is
+            the RFQ creator)
           x-go-type-skip-optional-pointer: true
         creator_user_id:
           type: string
@@ -282,11 +293,15 @@ components:
         cancelled_ts:
           type: string
           format: date-time
-          description: Timestamp when the RFQ was cancelled
+          description: >-
+            Timestamp when the RFQ was cancelled (visible when the caller is the
+            RFQ creator)
         updated_ts:
           type: string
           format: date-time
-          description: Timestamp when the RFQ was last updated
+          description: >-
+            Timestamp when the RFQ was last updated (visible when the caller is
+            the RFQ creator)
         rfq_batch_id:
           type: string
           description: >-
@@ -355,6 +370,20 @@ components:
             $ref: '#/components/schemas/ErrorResponse'
     UnauthorizedError:
       description: Unauthorized - authentication required
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    ForbiddenError:
+      description: Forbidden - insufficient permissions
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    RateLimitError:
+      description: >-
+        Rate limit exceeded. The default cost is 10 tokens per request. Use GET
+        /trade-api/v2/account/endpoint_costs to list non-default endpoint costs.
       content:
         application/json:
           schema:

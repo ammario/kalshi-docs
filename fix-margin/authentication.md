@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix-margin/authentication
-lastmod: 2026-11-13T01:29:35.616Z
+lastmod: 2026-12-08T23:12:37.727Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -45,7 +45,7 @@ The initiator sends a Logon message. The acceptor responds with either a Logon (
 
 | Tag | Name | Description | Default |
 | - | - | - | - |
-| 141 | ResetSeqNumFlag | Reset sequence numbers on logon. **Must be Y for KalshiNR and KalshiDC.** | N |
+| 141 | ResetSeqNumFlag | Reset sequence numbers on logon. **Send Y on every session except KalshiRT**; those sessions start both sequence numbers at 1 on every connection. | N |
 | 8013 | CancelOrdersOnDisconnect | On any disconnection (including graceful logout), cancel the resting orders placed over FIX with this API key. Orders placed through REST or with another API key are not canceled. See the warning under Logout below. | N |
 | 20126 | ListenerSession | Listen-only session. **KalshiNR/KalshiRT only, requires SkipPendingExecReports=Y.** | N |
 | 20200 | MessageRetentionPeriod | How long session messages are stored for retransmission, max 72 hours. **KalshiRT only.** | 24 |
@@ -54,6 +54,7 @@ The initiator sends a Logon message. The acceptor responds with either a Logon (
 | 21012 | UseExpiredOrdStatus | Emit `Expired<C>` for expiry-style system cancellations instead of `Canceled<4>` | N |
 | 21007 | EnableIocCancelReport | Partially filled IOC orders produce a cancel report | N |
 | 21008 | PreserveOriginalOrderQty | `OrderQty` tag 38 always reflects original order quantity across states | N |
+| 21026 | AlwaysEmitNewBeforeTrade | Emit a standalone `New<0>` execution report before any `Trade<F>` report when both occur in the same matching cycle | N |
 
 ### Signature Generation
 
@@ -65,7 +66,7 @@ PreHashString = SendingTime + SOH + MsgType + SOH + MsgSeqNum + SOH + SenderComp
 
 > [!WARNING]
 >
-> The SendingTime in the PreHashString must match exactly the value in field 52 of the Logon message. SendingTime must be within 30 seconds of the server's current time, or the message will be rejected with `SessionRejectReason<373>=10`.
+> The SendingTime in the PreHashString must match exactly the value in field 52 of the Logon message. SendingTime must be less than 120 seconds from the server's current time. A Logon outside that window is not answered with a Reject (35=3): the server closes the connection. After logon, a message outside that window is rejected with `SessionRejectReason<373>=10` and the server then sends a Logout (35=5). The check is not applied to messages received while the server is waiting for a retransmission it requested from you.
 
 ```python Python (Ed25519) theme={null}
 from base64 import b64encode
@@ -115,7 +116,7 @@ raw_data_value = b64encode(signature).decode('utf-8')
 
 ## Message Retransmission
 
-Message retransmission (ResendRequest, SequenceReset) is only supported on **KalshiRT**. `ResetSeqNumFlag<141>` must always be `Y` on KalshiNR and KalshiDC.
+Message retransmission (ResendRequest, SequenceReset) is only supported on **KalshiRT**. All other sessions keep no sequence state between connections: both sides start at 1 on every connection. Send `ResetSeqNumFlag<141>=Y` with `MsgSeqNum<34>=1` on every Logon to those sessions.
 
 The [drop copy session](https://docs.kalshi.com/fix-margin/drop-copy.md) provides an alternative way to query for missed execution reports. For a real-time streaming feed, see [Listener Sessions](https://docs.kalshi.com/fix-margin/listener-sessions.md).
 

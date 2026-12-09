@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/targets_and_milestones
-lastmod: 2026-10-19T17:32:18.646Z
+lastmod: 2026-12-08T18:56:50.844Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -35,7 +35,7 @@ A milestone's `details.status`, when present, is maintained by a periodic backgr
 
 In practice, `related_event_tickers` is often a superset of `primary_event_tickers`.
 
-For example, a recent `Wyoming General Elections` `one_off_milestone` in Redshift had:
+For example, a `Wyoming General Elections` `one_off_milestone` had:
 
 * `primary_event_tickers`: `SENATEWY-26`
 * `related_event_tickers`: `SENATEWY-26`, `GOVPARTYWY-26`, and `KXHOUSERACE-WYAL-26`

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix/market-settlement
-lastmod: 2026-11-12T04:15:11.873Z
+lastmod: 2026-12-08T23:31:50.648Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -39,8 +39,8 @@ Collateral changes and fees are nested inside each `NoMarketSettlementPartyIDs` 
 | 20108 | NoMarketSettlementPartyIDs | Number of parties |
 | 20109 | MarketSettlementPartyID | Unique identifier for party |
 | 20110 | MarketSettlementPartyRole | Type of party (Customer Account\<24>) |
-| 704 | LongQty | Decimal quantity of YES position held |
-| 705 | ShortQty | Decimal quantity of NO position held |
+| 704 | LongQty | Decimal quantity of YES position held. Present when the party's net position is YES; `705` is then omitted |
+| 705 | ShortQty | Decimal quantity of NO position held. Present otherwise; `704` is then omitted |
 
 #### Collateral Changes (NoCollateralAmountChanges)
 
@@ -55,7 +55,7 @@ Collateral changes and fees are nested inside each `NoMarketSettlementPartyIDs` 
 | Tag | Name | Description |
 | - | - | - |
 | 136 | NoMiscFees | Number of fee entries (always 1) |
-| 137 | MiscFeeAmt | Total settlement fee for this party in dollars, already deducted from `PAYOUT` (zero when no fee) |
+| 137 | MiscFeeAmt | Total settlement fee for this party in dollars, already deducted from `PAYOUT` (zero when no fee). When markets of one event settle together, the fee for the whole group can be reported on one market's entry; see [below](#markets-settled-together) |
 | 138 | MiscFeeCurr | Currency (USD) |
 | 139 | MiscFeeType | Type of fee (Exchange fees\<4>) |
 | 891 | MiscFeeBasis | Unit for fee (Absolute\<0>) |
@@ -69,7 +69,7 @@ Collateral changes and fees are nested inside each `NoMarketSettlementPartyIDs` 
 20107=yes|730=100.00|
 20108=1|
   20109=user-456|20110=24|
-  704=100|705=0|
+  704=100|
   1703=1|
     1704=100.00|1705=PAYOUT|
   136=1|
@@ -84,7 +84,7 @@ Collateral changes and fees are nested inside each `NoMarketSettlementPartyIDs` 
 20107=scalar|730=30.60|
 20108=1|
   20109=user-789|20110=24|
-  704=100.01|705=0|
+  704=100.01|
   1703=1|
     1704=30.6030|1705=PAYOUT|
   136=1|
@@ -114,6 +114,14 @@ The fee reduces the payout, not the settlement price in tag 730. Recover the
 pre-fee payout by adding `MiscFeeAmt` to the `PAYOUT` amount; do not deduct the fee
 again. Rounding applies to the resulting available balance, not independently
 to each payout.
+
+### Markets Settled Together
+
+When several markets of one event settle together, each market in which you hold a non-zero position at settlement still gets its own report. A market of the event in which you hold no position gets no report, so do not wait for one report per market of the event. The amounts are exact only to within `$0.0001`:
+
+* `PAYOUT` is reported truncated to `$0.0001`, so adding `MiscFeeAmt` to it matches a market's pre-fee payout only to within `$0.0001`.
+* The settlement fee for the whole group can be reported on one market's entry, with the other markets showing zero. Sum `MiscFeeAmt` across the group for the total fee.
+* Because each `PAYOUT` is truncated, the amounts summed across the group can be up to `$0.0001` per market below the amount the settlement pays. On an event with collateral return, part of that amount may already have been credited to your balance before settlement, so the change in your balance at settlement can be smaller than the summed `PAYOUT` amounts.
 
 ## Pagination
 

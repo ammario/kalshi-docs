@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix/authentication
-lastmod: 2026-12-01T19:24:46.007Z
+lastmod: 2026-12-08T23:31:50.648Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -45,7 +45,7 @@ The initiator sends a Logon message. The acceptor responds with either a Logon (
 
 | Tag | Name | Description | Default |
 | - | - | - | - |
-| 141 | ResetSeqNumFlag | Reset sequence numbers on logon. **Must be Y for non-retransmission sessions.** | N |
+| 141 | ResetSeqNumFlag | Reset sequence numbers on logon. **Send Y on non-retransmission sessions**, which start both sequence numbers at 1 on every connection. | N |
 | 8013 | CancelOrdersOnDisconnect | On any disconnection (including graceful logout), cancel the resting orders placed over FIX with this API key. Orders placed through REST or with another API key are not canceled. See the warning under Logout below. | N |
 | 20126 | ListenerSession | Listen-only session; a KalshiRFQ listener keeps quoting. **KalshiNR/RT/RFQ only, requires SkipPendingExecReports=Y.** | N |
 | 20127 | ReceiveSettlementReports | Receive settlement reports. **KalshiNR, KalshiRT, and KalshiPT only. Defaults to Y on KalshiPT.** | N (Y on KalshiPT) |
@@ -78,7 +78,7 @@ PreHashString = SendingTime + SOH + MsgType + SOH + MsgSeqNum + SOH + SenderComp
 >
 > The SendingTime in the PreHashString must match **exactly** the value in field 52 of the Logon message. Format: `YYYYMMDD-HH:MM:SS.mmm`.
 >
-> SendingTime must be within 30 seconds of the server's current time, or the message will be rejected with `SessionRejectReason<373>=10`.
+> SendingTime must be within 120 seconds of the server's current time. A Logon outside that window fails, and the server can close the connection without sending a Reject or a Logout, so no `SessionRejectReason<373>` is returned. If the connection closes straight after Logon with no response, check your clock. On an established session, a message outside the window is rejected with `SessionRejectReason<373>=10` and the session is then logged out. The check is not applied to messages received while the server is waiting for a retransmission it requested from you.
 
 ```python Python (Ed25519) theme={null}
 from base64 import b64encode
@@ -121,7 +121,7 @@ raw_data_value = b64encode(signature).decode('utf-8')
 
 Use one active FIX connection per API key. If Logon is rejected, inspect Text (`58`) in the Logout (`35=5`) response:
 
-* `already exists`: check for another connection using the same key before retrying.
+* `already exists`: check for another connection using the same key before retrying. After an unclean disconnect the previous session can hold the key for a while; retry with backoff. See [Duplicate Session](https://docs.kalshi.com/fix/error-handling.md#duplicate-session-already-exists).
 * `rate limit exceeded` or `FIX logon service busy; retry with backoff`: retry with exponential backoff and jitter.
 * `Service shutting down`: the gateway is restarting. Reconnect with backoff.
 * Authentication, permission, or invalid-field errors: correct the issue before retrying. Permission errors include:
@@ -152,7 +152,7 @@ Message retransmission (ResendRequest, SequenceReset) is only supported on **Kal
 
 > [!WARNING]
 >
-> For all other sessions, `ResetSeqNumFlag<141>` in the Logon message must always be `Y` or the Logon will be rejected.
+> All other sessions keep no sequence state between connections: both sides start at 1 on every connection. Send `ResetSeqNumFlag<141>=Y` with `MsgSeqNum<34>=1` on every Logon to those sessions.
 
 The [drop copy session](https://docs.kalshi.com/fix/drop-copy.md) provides an alternative way to query for missed execution reports. For a real-time streaming feed, see [Listener Sessions](https://docs.kalshi.com/fix/listener-sessions.md).
 

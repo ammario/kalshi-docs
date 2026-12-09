@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix-margin/error-handling
-lastmod: 2026-11-13T01:29:35.616Z
+lastmod: 2026-12-08T23:31:50.648Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -44,7 +44,7 @@ Used for session-level protocol violations.
 | 6 | Incorrect data format | Wrong data type |
 | 8 | Signature problem | Authentication failure |
 | 9 | CompID problem | SenderCompID/TargetCompID issue |
-| 10 | SendingTime accuracy | SendingTime must be within 30 seconds of server time |
+| 10 | SendingTime accuracy | SendingTime is 120 seconds or more from server time |
 | 11 | Invalid MsgType | Unknown message type |
 
 ### BusinessMessageReject (35=j)
@@ -106,21 +106,23 @@ In OrderCancelReject (35=9):
 
 ## Common Error Scenarios
 
-**Example: Invalid Tag**
+**Example: Invalid Field Value**
+
+**Scenario**: `AllocAccount<79>` outside 0-63 in NewOrderSingle
 
 ```fix theme={null}
 // Sent
-8=FIXT.1.1|35=D|11=123|38=10|333333=test|...
+8=FIXT.1.1|35=D|11=123|38=10|79=99|...
 
 // Response: Reject
-8=FIXT.1.1|35=3|45=5|58=Undefined tag received|371=333333|372=D|373=3|
+8=FIXT.1.1|35=3|45=5|58=Incorrect data format for value|371=79|372=D|373=6|
 ```
 
 **Example: Order Rejected by Exchange**
 
 ```fix theme={null}
 // Sent
-8=FIXT.1.1|35=D|11=456|38=10|55=BTC-PERP|44=19.5000|...
+8=FIXT.1.1|35=D|11=456|38=10|55=KXBTCPERP|44=63000.0000|...
 
 // Response: ExecutionReport (Rejected)
 8=FIXT.1.1|35=8|11=456|150=8|39=8|58=EXCHANGE_PAUSED|103=2|...
@@ -147,24 +149,24 @@ In OrderCancelReject (35=9):
 
 **Fix**:
 
-* **KalshiNR, KalshiDC**: Set `ResetSeqNumFlag<141>=Y` on every Logon. These sessions require it; Logon will be rejected without it.
+* **KalshiNR, KalshiDC, KalshiMD**: Set `ResetSeqNumFlag<141>=Y` on every Logon and start at `MsgSeqNum<34>=1`. These sessions keep no sequence state between connections, so the server always expects 1.
 * **KalshiRT**: If you don't need to recover missed messages, set `ResetSeqNumFlag<141>=Y` to reset both sides to 1. If you do need retransmission continuity, ensure your local sequence store matches the server's state.
 
 If using QuickFIX, set `ResetOnLogon=Y` in your session config for non-retransmission sessions.
 
 ### SendingTime Rejected
 
-**Symptom**: Reject (35=3) with `SessionRejectReason<373>=10`.
+**Symptom**: Reject (35=3) with `SessionRejectReason<373>=10`, followed by a Logout (35=5). On Logon there is no Reject: the server closes the connection. Messages received while the server is waiting for a retransmission it requested from you are not checked.
 
-**Cause**: The client's clock is more than 30 seconds off from the server. Sync your system clock via NTP.
+**Cause**: The client's clock is 120 seconds or more off from the server. Sync your system clock via NTP.
 
-### Duplicate Session ("already exists")
+### Duplicate Session (already exists)
 
 **Symptom**: Logout (35=5) immediately after Logon with `Text<58>="already exists"`.
 
-**Cause**: Another FIX connection is already active with the same API key and TargetCompID. Only one connection is allowed per API key per session type. This can also occur if a previous connection was not cleanly closed and the server hasn't yet detected the disconnect.
+**Cause**: Another FIX connection is already active with the same API key, on any TargetCompID. Only one connection is allowed per API key. This can also occur if a previous connection was not cleanly closed and the server hasn't yet detected the disconnect.
 
-**Fix**: Ensure the previous session is fully disconnected before reconnecting. If the prior connection was lost unexpectedly, wait for the server's heartbeat timeout to expire (up to 60 seconds depending on your `HeartbeatInt` setting) before retrying. Use separate API keys for concurrent connections.
+**Fix**: Ensure the previous session is fully disconnected before reconnecting. If the prior connection was lost unexpectedly, the server normally detects it at its idle timeout (twice your `HeartbeatInt`, so about 60 seconds with `HeartbeatInt=30`) and then releases the key. That is not an upper bound: if the server could not release the old session itself, for example after a server-side failure, the key stays held until that session expires, which can take up to eight times your `HeartbeatInt` (twice with cancel-on-disconnect), plus a short cleanup delay. If Logon is still rejected with `already exists`, retry with backoff until it is accepted. Use separate API keys for concurrent connections.
 
 ### Logon Signature Rejected
 

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/structured-targets/get-structured-targets
-lastmod: 2026-12-07T17:15:33.143Z
+lastmod: 2026-12-09T03:05:50.467Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -8,7 +8,7 @@ lastmod: 2026-12-07T17:15:33.143Z
 
 # Get Structured Targets
 
-> Page size (min: 1, max: 2000)
+> Endpoint for listing structured targets, with optional filters by ID, type and competition. Without `ids`, results are paginated: `page_size` sets the page size (max 2000, default 100), and the response `cursor` is passed back as `cursor` to get the next page. With `ids`, every matching target is returned in one response with no `cursor`, and `type`, `competition`, `page_size` and `cursor` are not applied.
 
 
 
@@ -69,7 +69,13 @@ paths:
       tags:
         - structured-targets
       summary: Get Structured Targets
-      description: 'Page size (min: 1, max: 2000)'
+      description: >-
+        Endpoint for listing structured targets, with optional filters by ID,
+        type and competition. Without `ids`, results are paginated: `page_size`
+        sets the page size (max 2000, default 100), and the response `cursor` is
+        passed back as `cursor` to get the next page. With `ids`, every matching
+        target is returned in one response with no `cursor`, and `type`,
+        `competition`, `page_size` and `cursor` are not applied.
       operationId: GetStructuredTargets
       parameters:
         - name: ids
@@ -141,7 +147,7 @@ components:
         cursor:
           type: string
           description: >-
-            Pagination cursor for the next page. Empty if there are no more
+            Pagination cursor for the next page. Omitted when there are no more
             results.
     StructuredTarget:
       type: object

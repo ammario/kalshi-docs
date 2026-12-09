@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/historical/get-historical-cutoff-timestamps
-lastmod: 2026-12-07T17:15:33.788Z
+lastmod: 2026-12-09T03:05:51.103Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -10,9 +10,11 @@ lastmod: 2026-12-07T17:15:33.788Z
 
 > Returns the archive's cutoff timestamps. For positions, the cutoff is the backfill horizon; visibility in the historical API waits for a buffered, whole-event handoff.
 
+Markets, trades, fills, and orders are copied to the archive before they are removed from the live endpoints, so a record older than its cutoff can be returned by both for a time. Deduplicate when combining live and historical results.
+
 ## Cutoff fields
 - `market_settled_ts` : Markets that **settled** before this timestamp, and their candlesticks, must be accessed via `GET /historical/markets` and `GET /historical/markets/{ticker}/candlesticks`.
-- `trades_created_ts` : Trades that were **filled** before this timestamp must be accessed via `GET /historical/fills`.
+- `trades_created_ts` : Trades that were **filled** before this timestamp must be accessed via `GET /historical/trades` (public trades) and `GET /historical/fills` (your fills).
 - `orders_updated_ts` : Orders that were **canceled or fully executed** before this timestamp must be accessed via `GET /historical/orders`. Resting (active) orders are always available in `GET /portfolio/orders`.
 - `market_positions_last_updated_ts` : Backfill horizon for settled positions, not a guaranteed archive-visibility boundary. An event moves to `GET /historical/positions` only after its buffered handoff completes. Until then, its settled positions remain available via `GET /portfolio/positions?settlement_status=settled`. Unsettled positions remain available in `GET /portfolio/positions`.
 
@@ -82,6 +84,12 @@ paths:
         buffered, whole-event handoff.
 
 
+        Markets, trades, fills, and orders are copied to the archive before they
+        are removed from the live endpoints, so a record older than its cutoff
+        can be returned by both for a time. Deduplicate when combining live and
+        historical results.
+
+
         ## Cutoff fields
 
         - `market_settled_ts` : Markets that **settled** before this timestamp,
@@ -89,7 +97,8 @@ paths:
         and `GET /historical/markets/{ticker}/candlesticks`.
 
         - `trades_created_ts` : Trades that were **filled** before this
-        timestamp must be accessed via `GET /historical/fills`.
+        timestamp must be accessed via `GET /historical/trades` (public trades)
+        and `GET /historical/fills` (your fills).
 
         - `orders_updated_ts` : Orders that were **canceled or fully executed**
         before this timestamp must be accessed via `GET /historical/orders`.
@@ -109,6 +118,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/GetHistoricalCutoffResponse'
+        '429':
+          $ref: '#/components/responses/RateLimitError'
         '500':
           description: Internal server error
 components:
@@ -132,8 +143,9 @@ components:
           type: string
           format: date-time
           description: >
-            Cutoff based on **trade fill time**. Fills that occurred before this
-            timestamp must be accessed via `GET /historical/fills`.
+            Cutoff based on **trade fill time**. Trades that occurred before
+            this timestamp must be accessed via `GET /historical/trades`, and
+            your fills via `GET /historical/fills`.
         orders_updated_ts:
           type: string
           format: date-time
@@ -146,9 +158,32 @@ components:
           type: string
           format: date-time
           description: >
-            Cutoff based on **position last-update time**. Settled positions
-            archived from the live data set before this timestamp are served
-            through the historical section of position reads.
+            Backfill horizon based on **position last-update time**, not a
+            guaranteed archive-visibility boundary. A settled position appears
+            in `GET /historical/positions` only after its event completes the
+            live-to-historical handoff; until then it remains available via `GET
+            /portfolio/positions?settlement_status=settled`.
+    ErrorResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Error code
+        message:
+          type: string
+          description: Human-readable error message
+        details:
+          type: string
+          description: Additional details about the error, if available
+  responses:
+    RateLimitError:
+      description: >-
+        Rate limit exceeded. The default cost is 10 tokens per request. Use GET
+        /trade-api/v2/account/endpoint_costs to list non-default endpoint costs.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
 
 ````
 

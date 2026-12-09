@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix-margin/listener-sessions
-lastmod: 2026-11-12T04:15:11.881Z
+lastmod: 2026-12-08T18:56:50.844Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -56,6 +56,7 @@ Listener sessions are strictly read-only. The following message types will be **
 * OrderCancelRequest (35=F)
 * OrderCancelReplaceRequest (35=G)
 * OrderMassCancelRequest (35=q)
+* OrderGroupRequest (35=UOG)
 
 
 This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

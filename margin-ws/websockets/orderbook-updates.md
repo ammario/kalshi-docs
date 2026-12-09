@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-ws/websockets/orderbook-updates
-lastmod: 2026-10-28T22:41:38.639Z
+lastmod: 2026-12-08T20:32:04.607Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -12,8 +12,10 @@ lastmod: 2026-10-28T22:41:38.639Z
 
 Requirements:
 - authenticated connection
-- market specification required via `market_ticker` or `market_tickers`
-- sends `orderbook_snapshot` first, then incremental `orderbook_delta` updates
+- market specification required via `market_ticker` or `market_tickers`; a first `subscribe` that names no market returns error code 2. On an existing subscription, a repeated `subscribe` with the existing `update_interval_ms`, or an `update_subscription`, that names no market returns error code 14. These channel rules apply to commands that pass command validation; a command that fails validation returns that validation error instead (see the error code table)
+- sends `orderbook_snapshot` first, then incremental `orderbook_delta` updates. A snapshot omits `bid` or `ask` when that side of the book is empty
+- `delta` is the signed change in resting contracts at `price` on `side`. `client_order_id`, `subaccount`, `subaccount_type` and `last_update_reason` are present only on deltas caused by your own orders
+- supports `update_subscription` with `add_markets` and `delete_markets`
 - supports `get_snapshot` on `update_subscription` to request a fresh snapshot without changing the subscribed markets. Apply every returned snapshot as a replacement for that market's local book
 - each connection has one `orderbook_delta` subscription. A repeated `subscribe` adds new markets to its existing `sid` and sends no snapshot for markets already subscribed
 - a repeated `subscribe` must use the existing `update_interval_ms` (omitting it means `0`); a different valid interval returns error code 11 without adding markets. Use `update_subscription` with `add_markets` to add markets without respecifying the interval. To change it, `unsubscribe`, wait for `unsubscribed`, then `subscribe` again
@@ -47,9 +49,22 @@ description: >
 
   - authenticated connection
 
-  - market specification required via `market_ticker` or `market_tickers`
+  - market specification required via `market_ticker` or `market_tickers`; a
+  first `subscribe` that names no market returns error code 2. On an existing
+  subscription, a repeated `subscribe` with the existing `update_interval_ms`,
+  or an `update_subscription`, that names no market returns error code 14. These
+  channel rules apply to commands that pass command validation; a command that
+  fails validation returns that validation error instead (see the error code
+  table)
 
-  - sends `orderbook_snapshot` first, then incremental `orderbook_delta` updates
+  - sends `orderbook_snapshot` first, then incremental `orderbook_delta`
+  updates. A snapshot omits `bid` or `ask` when that side of the book is empty
+
+  - `delta` is the signed change in resting contracts at `price` on `side`.
+  `client_order_id`, `subaccount`, `subaccount_type` and `last_update_reason`
+  are present only on deltas caused by your own orders
+
+  - supports `update_subscription` with `add_markets` and `delete_markets`
 
   - supports `get_snapshot` on `update_subscription` to request a fresh snapshot
   without changing the subscribed markets. Apply every returned snapshot as a
@@ -135,10 +150,19 @@ operations:
                 required: true
               - name: seq
                 type: integer
-                description: >-
+                description: >
                   Sequential number that should be checked if you want to
                   guarantee you received all the messages. Used for
-                  snapshot/delta consistency
+                  snapshot/delta consistency.
+
+                  Each subscription (`sid`) has its own sequence, starting at 1
+                  and increasing by 1 with every message that carries `seq`.
+
+                  On channels whose data messages carry `seq`, `ok` and `error`
+                  responses sent on that `sid` also take a sequence number.
+
+                  `ticker`, `fill` and `user_orders` data messages carry no
+                  `seq`; on every channel the final `unsubscribed` does.
                 required: true
               - name: msg
                 type: object
@@ -213,10 +237,19 @@ operations:
               x-parser-schema-id: subscriptionId
             seq: &ref_2
               type: integer
-              description: >-
+              description: >
                 Sequential number that should be checked if you want to
                 guarantee you received all the messages. Used for snapshot/delta
-                consistency
+                consistency.
+
+                Each subscription (`sid`) has its own sequence, starting at 1
+                and increasing by 1 with every message that carries `seq`.
+
+                On channels whose data messages carry `seq`, `ok` and `error`
+                responses sent on that `sid` also take a sequence number.
+
+                `ticker`, `fill` and `user_orders` data messages carry no `seq`;
+                on every channel the final `unsubscribed` does.
               minimum: 1
               x-parser-schema-id: sequenceNumber
             msg:
@@ -289,10 +322,19 @@ operations:
                 required: true
               - name: seq
                 type: integer
-                description: >-
+                description: >
                   Sequential number that should be checked if you want to
                   guarantee you received all the messages. Used for
-                  snapshot/delta consistency
+                  snapshot/delta consistency.
+
+                  Each subscription (`sid`) has its own sequence, starting at 1
+                  and increasing by 1 with every message that carries `seq`.
+
+                  On channels whose data messages carry `seq`, `ok` and `error`
+                  responses sent on that `sid` also take a sequence number.
+
+                  `ticker`, `fill` and `user_orders` data messages carry no
+                  `seq`; on every channel the final `unsubscribed` does.
                 required: true
               - name: msg
                 type: object
@@ -507,7 +549,9 @@ securitySchemes:
   - id: apiKey
     name: apiKey
     type: apiKey
-    description: API key authentication required for margin WebSocket connections.
+    description: |
+      API key authentication required for margin WebSocket connections.
+      The API key headers are provided during the WebSocket handshake.
     in: user
     extensions: []
 

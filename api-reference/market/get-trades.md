@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/market/get-trades
-lastmod: 2026-12-07T17:15:31.157Z
+lastmod: 2026-12-09T03:05:48.649Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -143,14 +143,16 @@ components:
     MinTsQuery:
       name: min_ts
       in: query
-      description: Filter items after this Unix timestamp
+      description: Filter items at or after this Unix timestamp
       schema:
         type: integer
         format: int64
     MaxTsQuery:
       name: max_ts
       in: query
-      description: Filter items before this Unix timestamp
+      description: >-
+        Filter items at or before this Unix timestamp. Get Credit History is the
+        exception; it returns only items before this timestamp.
       schema:
         type: integer
         format: int64
@@ -219,7 +221,7 @@ components:
           description: >
             Deprecated. Use `taker_outcome_side` (or `taker_book_side`) instead.
             See [Order direction](/getting_started/order_direction). This field
-            will not be removed before May 14, 2026.
+            will not be removed before May 28, 2026.
         taker_outcome_side:
           type: string
           enum:
@@ -240,10 +242,9 @@ components:
             same price.
 
 
-            `taker_outcome_side` and `taker_book_side` will become the canonical
-            way to determine trade direction. The legacy `taker_side` field will
-            be deprecated in a future release — please migrate to these new
-            fields.
+            `taker_outcome_side` and `taker_book_side` are the canonical way to
+            determine trade direction. The legacy `taker_side` field is
+            deprecated — please migrate to these new fields.
         taker_book_side:
           $ref: '#/components/schemas/BookSide'
           description: >
@@ -252,10 +253,9 @@ components:
             taker_outcome_side 'no'.
 
 
-            `taker_outcome_side` and `taker_book_side` will become the canonical
-            way to determine trade direction. The legacy `taker_side` field will
-            be deprecated in a future release — please migrate to these new
-            fields.
+            `taker_outcome_side` and `taker_book_side` are the canonical way to
+            determine trade direction. The legacy `taker_side` field is
+            deprecated — please migrate to these new fields.
         created_time:
           type: string
           format: date-time

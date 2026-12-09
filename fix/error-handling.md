@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix/error-handling
-lastmod: 2026-11-13T01:29:35.616Z
+lastmod: 2026-12-08T23:31:50.648Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -17,7 +17,7 @@ Kalshi FIX API uses standard FIX error messages with additional detail in the Te
 * **Session-level errors**: Protocol violations, handled with Reject (35=3)
 * **Business-level errors**: Application logic issues, handled with BusinessMessageReject (35=j) or specific rejection messages
 
-A rejected Logon is returned as Logout (`35=5`). See [Reconnecting](https://docs.kalshi.com/fix/authentication.md#reconnecting) for retry guidance.
+A rejected Logon is returned as Logout (`35=5`), except that a Logon whose SendingTime is outside the allowed window can close the connection with no response (see [SendingTime Rejected](#sendingtime-rejected)). See [Reconnecting](https://docs.kalshi.com/fix/authentication.md#reconnecting) for retry guidance.
 
 ## Error Message Types
 
@@ -47,7 +47,7 @@ Used for session-level protocol violations.
 | 7 | Decryption problem | Security issue |
 | 8 | Signature problem | Authentication failure |
 | 9 | CompID problem | SenderCompID/TargetCompID issue |
-| 10 | SendingTime accuracy | SendingTime must be within 30 seconds of server time |
+| 10 | SendingTime accuracy | SendingTime must be within 120 seconds of server time |
 | 11 | Invalid MsgType | Unknown message type |
 
 ### BusinessMessageReject (35=j)
@@ -89,7 +89,7 @@ In ExecutionReport (35=8) with ExecType=Rejected:
 | 4 | Too late to enter | Market is closed, inactive, or settled |
 | 6 | Duplicate order | ClOrdID already used |
 | 8 | Stale order | Timestamp or RFQ quote was expired |
-| 11 | Unsupported order characteristic | Invalid order parameters, order ID/side/ticker mismatch on amend, [field validation rejects](https://docs.kalshi.com/fix/order-entry.md#field-validation-rejects) (`Text<58>` = `TAG <n>`) |
+| 11 | Unsupported order characteristic | Invalid order parameters, [field validation rejects](https://docs.kalshi.com/fix/order-entry.md#field-validation-rejects) (`Text<58>` = `TAG <n>`) |
 | 13 | Incorrect quantity | Invalid order size |
 | 15 | Unknown account | Subaccount or sub-trader does not exist, or the account is not funded on the market's exchange index (`INSUFFICIENT_SHARD_BALANCE`) |
 | 99 | Other | See Text field |
@@ -111,16 +111,16 @@ The full list of `Text<58>` values and the reason code each one maps to is under
 
 ## Common Error Scenarios
 
-**Example: Invalid Tag**
+**Example: Invalid Field Value**
 
-**Scenario**: Undefined tag in NewOrderSingle
+**Scenario**: `AllocAccount<79>` outside 0-63 in NewOrderSingle
 
 ```fix theme={null}
 // Sent
-8=FIXT.1.1|35=D|11=123|38=10|333333=test|...
+8=FIXT.1.1|35=D|11=123|38=10|79=99|...
 
 // Response: Reject
-8=FIXT.1.1|35=3|45=5|58=Undefined tag received|371=333333|372=D|373=3|
+8=FIXT.1.1|35=3|45=5|58=Incorrect data format for value|371=79|372=D|373=6|
 ```
 
 **Example: Order Rejected by Exchange**
@@ -156,24 +156,24 @@ The full list of `Text<58>` values and the reason code each one maps to is under
 
 **Fix**:
 
-* **KalshiNR, KalshiDC, KalshiRFQ, KalshiMD**: Set `ResetSeqNumFlag<141>=Y` on every Logon. These sessions require it; Logon will be rejected without it.
+* **KalshiNR, KalshiDC, KalshiRFQ, KalshiMD**: Set `ResetSeqNumFlag<141>=Y` on every Logon and start at `MsgSeqNum<34>=1`. These sessions keep no sequence state between connections, so the server always expects 1.
 * **KalshiRT, KalshiPT**: If you don't need to recover missed messages, set `ResetSeqNumFlag<141>=Y` to reset both sides to 1. If you do need retransmission continuity, ensure your local sequence store matches the server's state.
 
 If using QuickFIX, set `ResetOnLogon=Y` in your session config for non-retransmission sessions.
 
 ### SendingTime Rejected
 
-**Symptom**: Reject (35=3) with `SessionRejectReason<373>=10`.
+**Symptom**: On an established session, Reject (35=3) with `SessionRejectReason<373>=10`, followed by a Logout (35=5). At Logon, the connection can instead close with no Reject or Logout.
 
-**Cause**: The client's clock is more than 30 seconds off from the server. Sync your system clock via NTP.
+**Cause**: The client's clock is 120 seconds or more off from the server. Sync your system clock via NTP.
 
-### Duplicate Session ("already exists")
+### Duplicate Session (already exists)
 
 **Symptom**: Logout (35=5) immediately after Logon with `Text<58>="already exists"`.
 
 **Cause**: Another FIX connection is already active with the same API key. Only one connection is allowed per API key. This can also occur if a previous connection was not cleanly closed and the server hasn't yet detected the disconnect.
 
-**Fix**: Ensure the previous session is fully disconnected before reconnecting. If the prior connection was lost unexpectedly, wait for the server's heartbeat timeout to expire (up to 60 seconds depending on your `HeartbeatInt` setting) before retrying. Use separate API keys for concurrent connections.
+**Fix**: Ensure the previous session is fully disconnected before reconnecting. If the prior connection was lost unexpectedly, the server normally detects it at its idle timeout (twice your `HeartbeatInt`, so about 60 seconds with `HeartbeatInt=30`) and then releases the key. That is not an upper bound: if the server could not release the old session itself, for example after a server-side failure, the key stays held until that session expires, which can take up to eight times your `HeartbeatInt` (twice with cancel-on-disconnect), plus a short cleanup delay. If Logon is still rejected with `already exists`, retry with backoff until it is accepted. Use separate API keys for concurrent connections.
 
 ### Logon Signature Rejected
 
