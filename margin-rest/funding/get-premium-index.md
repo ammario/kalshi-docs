@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/funding/get-premium-index
-lastmod: 2026-12-09T03:05:52.101Z
+lastmod: 2026-12-09T20:08:29.809Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/changelog
-lastmod: 2026-12-09T03:05:55.535Z
+lastmod: 2026-12-09T14:54:41.762Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -76,6 +76,15 @@ The exception is `GET /communications/quotes` with `rfq_id`, where `limit`
 is still applied as given. To read all of one RFQ's quotes, send a `limit`
 large enough to return them in one page; do not page through that listing
 with the cursor.
+
+**December 10, 2026**
+
+`GET /margin/markets` and `GET /margin/markets/{ticker}` return
+`reporting_contract_size`: the size of the contract defined in the market's
+filed product specification, in the same units as `contract_size`. CFTC
+large-trader reporting counts positions in these reporting contracts, so one
+reporting contract is `reporting_contract_size` / `contract_size` contracts;
+on `KXBTCPERP`, 1 BTC is 10,000 contracts of 0.0001 BTC.
 
 **December 10, 2026**
 

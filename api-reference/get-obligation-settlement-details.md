@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/get-obligation-settlement-details
-lastmod: 2026-12-09T03:05:48.054Z
+lastmod: 2026-12-09T20:08:24.685Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt

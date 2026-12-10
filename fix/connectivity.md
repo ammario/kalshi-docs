@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix/connectivity
-lastmod: 2026-12-08T23:31:50.648Z
+lastmod: 2026-12-10T09:20:38.768Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -12,7 +12,7 @@ lastmod: 2026-12-08T23:31:50.648Z
 
 ## Endpoints
 
-The endpoint tables below list classic FIX ports. The Demo tab also gives the public Predictions maker RFQ port for SBE. For other SBE connections, use the dedicated port assigned for your product and session type. A client sends and receives SBE on the same TLS socket. Market data and nonpersistent order entry use separate sockets. [Binary FIX connections and ports](https://docs.kalshi.com/fix/binary-data.md#connections-and-ports)
+The Production tab lists classic FIX ports and public binary FIX (SBE) endpoints. The Demo tab lists classic FIX ports and the public Predictions maker RFQ endpoint for SBE. A client sends and receives SBE on the same TLS socket. Market data and nonpersistent order entry use separate sockets. [Binary FIX connections and ports](https://docs.kalshi.com/fix/binary-data.md#connections-and-ports)
 
 > [tab] Production
 >
@@ -28,6 +28,18 @@ The endpoint tables below list classic FIX ports. The Demo tab also gives the pu
 > | Post Trade | 8231 | KalshiPT | Read-only stream for market settlement reports and position resolution. Contact [institutional@kalshi.com](mailto:institutional@kalshi.com) for access |
 > | RFQ | 8232 | KalshiRFQ | Market maker session for receiving RFQ broadcasts, submitting quotes, and managing quote lifecycle |
 > | Market Data | 8233 | KalshiMD | Order book snapshots and incremental updates. Available only on market data host |
+>
+> **Public binary FIX (SBE) endpoints**
+>
+> Use the listed hostname for TLS certificate verification and a separate authorized FIX key for each simultaneous session. Predictions market makers use profile 5 for individual and batch RFQs. [Maker RFQ wire guide](https://docs.kalshi.com/fix/binary-data.md#rfq-market-makers)
+>
+> | Product | Session | TLS hostname | Port | TargetCompID |
+> | - | - | - | -: | - |
+> | Predictions | Nonpersistent order entry | `mm.fix.elections.kalshi.com` | 8234 | `KalshiNR` |
+> | Predictions | Market data | `marketdata.fix.elections.kalshi.com` | 8235 | `KalshiMD` |
+> | Predictions | Maker RFQ | `mm.fix.elections.kalshi.com` | 8236 | `KalshiRFQ` |
+> | Margin | Nonpersistent order entry | `margin-mm.fix.elections.kalshi.com` | 8234 | `KalshiNR` |
+> | Margin | Market data | `margin-marketdata.fix.elections.kalshi.com` | 8235 | `KalshiMD` |
 
 > [tab] Demo
 >

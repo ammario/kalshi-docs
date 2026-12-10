@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/events/get-event-fee-changes
-lastmod: 2026-12-09T03:05:48.874Z
+lastmod: 2026-12-09T20:08:25.706Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -21,7 +21,7 @@ Event fees are an override layered on top of the parent series' fee structure. I
 openapi: 3.0.0
 info:
   title: Kalshi Trade API Manual Endpoints
-  version: 3.39.0
+  version: 3.40.0
   description: >-
     Manually defined OpenAPI spec for endpoints being migrated to spec-first
     approach

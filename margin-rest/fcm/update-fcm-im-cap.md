@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/fcm/update-fcm-im-cap
-lastmod: 2026-12-09T03:05:51.487Z
+lastmod: 2026-12-09T20:08:29.112Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/risk/get-notional-risk-limit
-lastmod: 2026-12-09T03:05:51.937Z
+lastmod: 2026-12-10T02:33:20.839Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -12,6 +12,7 @@ lastmod: 2026-12-09T03:05:51.937Z
 Direct members and FCM members may read their own account's limits. For an FCM member the
 account-level limit covers the whole omnibus account: exposure across all client accounts
 is aggregated against it.
+The per-market limit map omits finalized markets and includes temporarily inactive markets with a limit.
 
 
 
@@ -72,6 +73,9 @@ paths:
         all client accounts
 
         is aggregated against it.
+
+        The per-market limit map omits finalized markets and includes
+        temporarily inactive markets with a limit.
       operationId: GetMarginNotionalRiskLimit
       responses:
         '200':

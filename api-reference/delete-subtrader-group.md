@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/delete-subtrader-group
-lastmod: 2026-12-09T03:05:48.456Z
+lastmod: 2026-12-09T20:08:25.181Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt

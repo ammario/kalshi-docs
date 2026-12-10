@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/market/get-markets
-lastmod: 2026-12-09T03:05:51.729Z
+lastmod: 2026-12-09T20:08:29.394Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -124,6 +124,7 @@ components:
         - title
         - underlying_ticker
         - contract_size
+        - reporting_contract_size
         - underlying_multiplier
         - tick_size
         - fractional_trading_enabled
@@ -180,6 +181,12 @@ components:
             fixed-point number with 6 decimal places. Prices are per contract,
             and track the underlying asset's price × `underlying_multiplier` ×
             `contract_size`.
+        reporting_contract_size:
+          type: string
+          description: >-
+            Size of the contract in the market's filed product specification, in
+            the same units as `contract_size`, as a fixed-point number with 6
+            decimal places.
         underlying_multiplier:
           type: string
           description: >-

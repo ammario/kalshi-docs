@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/historical/get-historical-market-candlesticks
-lastmod: 2026-12-09T03:05:51.123Z
+lastmod: 2026-12-09T20:08:28.721Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -18,7 +18,7 @@ lastmod: 2026-12-09T03:05:51.123Z
 openapi: 3.0.0
 info:
   title: Kalshi Trade API Manual Endpoints
-  version: 3.39.0
+  version: 3.40.0
   description: >-
     Manually defined OpenAPI spec for endpoints being migrated to spec-first
     approach

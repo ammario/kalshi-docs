@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/get-large-trader-positions
-lastmod: 2026-12-09T03:05:48.155Z
+lastmod: 2026-12-09T20:08:24.813Z
 ---
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
@@ -8,7 +8,7 @@ lastmod: 2026-12-09T03:05:48.155Z
 
 # Get Large Trader Positions
 
-> Positions of the authenticated clearing member that meet the CFTC large-trader reporting level for a settlement day (25 contracts in every market; each row's reportable_threshold carries it), plus exit-day positions that were reportable on the prior settlement day and are now below the threshold. Members with reportable positions are subject to their own CFTC Part 17 large-trader reporting obligations; this endpoint provides the position data needed to meet them. Empty when no positions meet the reporting level and no prior-day reportable positions need exit reporting. See the [CFTC's Large Trader Reporting Program](https://www.cftc.gov/IndustryOversight/MarketSurveillance/LargeTraderReportingProgram/index.htm).
+> Positions of the authenticated clearing member that meet the CFTC large-trader reporting level of 25 reporting contracts on a settlement day, plus positions that were reportable the prior settlement day and have since fallen below it (exit_day). See the [CFTC's Large Trader Reporting Program](https://www.cftc.gov/IndustryOversight/MarketSurveillance/LargeTraderReportingProgram/index.htm).
 
 
 
@@ -60,14 +60,10 @@ paths:
       summary: Get Large Trader Positions
       description: >-
         Positions of the authenticated clearing member that meet the CFTC
-        large-trader reporting level for a settlement day (25 contracts in every
-        market; each row's reportable_threshold carries it), plus exit-day
-        positions that were reportable on the prior settlement day and are now
-        below the threshold. Members with reportable positions are subject to
-        their own CFTC Part 17 large-trader reporting obligations; this endpoint
-        provides the position data needed to meet them. Empty when no positions
-        meet the reporting level and no prior-day reportable positions need exit
-        reporting. See the [CFTC's Large Trader Reporting
+        large-trader reporting level of 25 reporting contracts on a settlement
+        day, plus positions that were reportable the prior settlement day and
+        have since fallen below it (exit_day). See the [CFTC's Large Trader
+        Reporting
         Program](https://www.cftc.gov/IndustryOversight/MarketSurveillance/LargeTraderReportingProgram/index.htm).
       operationId: GetLargeTraderPositions
       parameters:
@@ -114,8 +110,11 @@ components:
               position:
                 type: integer
                 description: >-
-                  Signed contract count; positive long, negative short. Can be
-                  below the reportable threshold when exit_day is true.
+                  Signed count of reporting contracts; positive long, negative
+                  short. One reporting contract is `reporting_contract_size` /
+                  `contract_size` contracts on the Trade API's `GET
+                  /margin/markets/{ticker}`. Can be below the reportable
+                  threshold when exit_day is true.
               exit_day:
                 type: boolean
                 description: >-
@@ -126,8 +125,8 @@ components:
                 type: integer
                 format: int64
                 description: >-
-                  CFTC reporting level for this market, in contracts; 25 in
-                  every market. A position of at least this size in either
+                  CFTC reporting level for this market, in reporting contracts;
+                  25 in every market. A position of at least this size in either
                   direction is reportable.
     Error:
       type: object
