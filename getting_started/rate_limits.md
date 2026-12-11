@@ -1,7 +1,15 @@
 ---
 url: https://docs.kalshi.com/getting_started/rate_limits
-lastmod: 2026-11-19T03:50:28.528Z
+lastmod: 2026-12-11T17:53:43.390Z
 ---
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.kalshi.com/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -138,7 +146,7 @@ Predictions and Perps (Margin) WebSocket connections share a **per-user limit on
 | Premier | 500 |
 | Paragon | 750 |
 | Prime | 1,000 |
-| Prestige | 1,000 |
+| Prestige | 2,000 |
 
 When you reach the connection limit, new WebSocket handshakes return `429 Too Many Requests`.
 

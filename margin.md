@@ -1,7 +1,15 @@
 ---
 url: https://docs.kalshi.com/margin
-lastmod: 2026-12-08T21:04:59.034Z
+lastmod: 2026-12-11T00:23:41.785Z
 ---
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.kalshi.com/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -135,7 +143,7 @@ A rejected create, amend, decrease or cancel returns the standard error body. Th
 
 | HTTP | `code` | Cause |
 | - | - | - |
-| `400` | `invalid_order` | The request failed validation; `details` says why. A `reduce_only` order that is not immediate-or-cancel or fill-or-kill returns this, and a `post_only` order that would cross returns it with details `post only cross`. |
+| `400` | `invalid_order` | The request failed validation; `details` says why. A `reduce_only` order that is not immediate-or-cancel or fill-or-kill returns this, and during normal trading a `post_only` order that would cross returns it with details `post only cross`. |
 | `400` | `invalid_price` | The price is zero, not on the market's price grid (`tick_size` is its smallest increment), or outside a [price band](https://docs.kalshi.com/margin/price-banding.md). |
 | `400` | `invalid_order_size` | The count is not allowed, including a fractional count on a market that trades whole contracts only. |
 | `400` | `invalid_amend_quantity_for_order` | The amend or decrease would leave an invalid or fractional count. |
@@ -144,7 +152,9 @@ A rejected create, amend, decrease or cancel returns the standard error body. Th
 | `400` | `exceeded_order_group_contracts_limit` | The order's group has hit its contracts limit. |
 | `403` | `stock_perps_insider_blocked` | Your stocks application lists you as an insider of this company. |
 | `409` | `fill_or_kill_insufficient_resting_volume` | A fill-or-kill order could not fill in full. |
-| `409` | `market_inactive` | The market is halted, or outside its trading session. |
+| `409` | `market_inactive` | The market is halted or outside its trading session and no pre-open session is running, or a session is running and the market is due to be deactivated or is past its close time. |
+| `409` | `pre_open_order_type_not_allowed` | The market is in a pre-open session and the order is immediate-or-cancel or fill-or-kill. |
+| `409` | `pre_open_cross` | The market is in a pre-open session and the order, at a price that passes validation, is at or through the best price on the other side. |
 | `409` | `trading_is_paused` / `exchange_is_paused` | Trading or the exchange is paused. |
 | `409` | `market_version_mismatch` | The `market_version` you sent is no longer current. |
 | `409` | `stock_perps_application_required` | An approved stocks application is required to open or increase an equities position. |
@@ -169,7 +179,11 @@ This covers order, fill and trade prices, orderbook levels, `tick_size`, `bid` a
 
 ### Trading sessions
 
-Some markets do not trade around the clock. A market's `schedule` object says whether it is open now and gives the next scheduled open or close; it is `null` for markets that trade 24/7. An order sent while the market is outside its session is rejected with `409` `market_inactive`, the same response as for a halted market.
+Some markets do not trade around the clock. A market's `schedule` object says whether it is open now and gives the next scheduled open or close; it is `null` for markets that trade 24/7. An order sent while the market is outside its session, with no pre-open session running, is rejected with `409` `market_inactive`, the same response as for a halted market.
+
+A market that is halted, outside its trading session, or not yet open can have a pre-open session. Nothing trades in one, and it takes only orders that rest on the book: good-till-canceled, or with an expiration time. An immediate-or-cancel or fill-or-kill order is rejected with `409` `pre_open_order_type_not_allowed`, and a resting limit order whose price passes validation and is at or through the best price on the other side is rejected with `409` `pre_open_cross`. A `post_only` order that would cross also gets `pre_open_cross`. An account limited to closing positions cannot place an order in a session. A good-till-canceled order or one with an expiration time is refused with `409` `DECREASE_POSITION_ONLY`, and so is a fill-or-kill order larger than the position it would close. Any other immediate-or-cancel or fill-or-kill order gets `409` `pre_open_order_type_not_allowed`. On any other account a `reduce_only` order, which is always immediate-or-cancel or fill-or-kill, gets `pre_open_order_type_not_allowed`.
+
+`409` `market_inactive` does not mean that no session is running. During a session a market that is due to be deactivated, or whose close time has passed, returns it for an otherwise valid order, including a good-till-canceled order that would not cross.
 
 ### Funding times
 

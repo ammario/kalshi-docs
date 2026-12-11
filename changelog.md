@@ -1,7 +1,15 @@
 ---
 url: https://docs.kalshi.com/changelog
-lastmod: 2026-12-09T14:54:41.762Z
+lastmod: 2026-12-11T17:49:10.047Z
 ---
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.kalshi.com/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -76,6 +84,19 @@ The exception is `GET /communications/quotes` with `rfq_id`, where `limit`
 is still applied as given. To read all of one RFQ's quotes, send a `limit`
 large enough to return them in one page; do not page through that listing
 with the cursor.
+
+**December 17, 2026**
+
+A subaccount can now set a multiplier for a market so that its fills count more, less, or not at all
+toward order group limits. Each contract filled in the market adds `multiplier` to the rolling
+15-second total of the order's group; markets without one count 1 per contract, and `0` exempts the
+market. Multipliers range from 0 to 10,000, apply to fills after the update, and are cleared when the
+market settles.
+
+Set one with `PUT /portfolio/order_group_multipliers` and list them with
+`GET /portfolio/order_group_multipliers`. Multipliers are available on prediction markets only.
+
+See [Order Groups](https://docs.kalshi.com/getting_started/order_groups.md#market-multipliers).
 
 **December 10, 2026**
 

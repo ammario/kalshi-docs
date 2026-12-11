@@ -1,7 +1,15 @@
 ---
 url: https://docs.kalshi.com/fix-margin/order-entry
-lastmod: 2026-12-08T23:31:50.648Z
+lastmod: 2026-12-11T00:23:41.785Z
 ---
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.kalshi.com/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.kalshi.com/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -195,6 +203,8 @@ Common values include:
 * `ORDER_GROUP_NOT_FOUND`
 * `FOK_INSUFFICIENT_VOLUME`
 * `POST_ONLY_CROSS`
+* `PRE_OPEN_ORDER_TYPE_NOT_ALLOWED` - an immediate-or-cancel or fill-or-kill order sent while the market is in a pre-open session. OrdRejReason "Unsupported order characteristic"
+* `PRE_OPEN_CROSS` - a resting limit order or a price replacement whose price passes validation and is at or through the best price on the other side while the market is in a pre-open session. OrdRejReason "Other" (CxlRejReason "Other" on cancel and replace)
 * `ORDER_GROUP_CANCEL`
 * `TAKER_CANCEL_FOR_SELF_TRADE_PREVENTION`
 * `MAKER_CANCEL_FOR_SELF_TRADE_PREVENTION`
@@ -241,6 +251,7 @@ Exchange-returned amend and cancel failures are returned as OrderCancelReject (3
 | `ORDER_ID_CLIENT_ORDER_ID_MISMATCH`, `ORDER_SIDE_MISMATCH`, `ORDER_TICKER_MISMATCH` | Unknown order |
 | `ORDER_ALREADY_EXISTS` (the request's `ClOrdID` is already in use) | Duplicate ClOrdID |
 | `AMEND_ORDER_NO_OP` (the replace changes nothing) | Other |
+| `PRE_OPEN_CROSS` (the replacement would cross during a pre-open session) | Other |
 | `EXCHANGE_PAUSED`, `TRADING_PAUSED` | Other |
 | `TAG <n>` ([field validation](#field-validation-rejects)) | Other |
 | `Service busy, please retry` (not applied; resend) | Other |
