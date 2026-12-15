@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/communications/get-communications-id
-lastmod: 2026-12-11T17:34:58.272Z
+lastmod: 2026-12-14T19:51:01.702Z
 ---
 ---
 agent:

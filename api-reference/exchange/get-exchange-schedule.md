@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/exchange/get-exchange-schedule
-lastmod: 2026-12-11T17:34:56.895Z
+lastmod: 2026-12-14T19:51:00.737Z
 ---
 ---
 agent:

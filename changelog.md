@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/changelog
-lastmod: 2026-12-11T20:01:33.807Z
+lastmod: 2026-12-15T20:04:41.271Z
 ---
 ---
 agent:
@@ -27,6 +27,22 @@ Predictions and Margin exchanges. Use the entry tags to filter by API
 surface (`REST`, `WebSocket`, `FIX`) or exchange (`Predictions`, `Margin`).
 FIX API changes, previously tracked on a separate page, now live here under
 the `FIX` tag.
+
+**December 17, 2026**
+
+ExecutionReports for immediate-or-cancel orders canceled with nothing filled
+now carry Text (58) = `IMMEDIATE_OR_CANCELLED` on all sessions.
+
+**December 17, 2026**
+
+`PUT /margin/isolated/positions/{ticker}/exit_trigger`,
+`PUT /margin/cross/positions/{ticker}/exit_trigger` and
+`PUT /margin/cross/positions/{ticker}/exit_trigger/{trigger_id}` accept a cap
+for each leg, in dollars (`stop_loss_slippage_amount`,
+`take_profit_slippage_amount`) or basis points (`stop_loss_slippage_bps`,
+`take_profit_slippage_bps`): how far that leg's exit order may fill past the
+mark (stop-loss, trailing stop) or the take-profit price. An edit that omits a
+leg's cap keeps it. Exit triggers return the caps.
 
 **December 17, 2026**
 
@@ -396,6 +412,42 @@ decimal order entry on December 10.
 The rollout for metals, energy, and index perps moves from December 17 to December 10.
 Crypto perps are scheduled for December 17.
 See the [Perps Decimal Order Entry rollout timeline](https://docs.kalshi.com/margin/decimal-order-entry.md#rollout-timeline) for tickers and dates.
+
+**TBD**
+
+The `schedule` object on `GET /margin/markets` and
+`GET /margin/markets/{ticker}` adds `is_pre_open`, `next_pre_open_ts` and
+`pre_open`. A market that is halted, outside its trading session, or not
+yet open can be in a pre-open session, in which orders can rest but nothing
+executes; its `schedule` is then non-null even if it trades 24/7. `pre_open` describes the
+session the market is in, otherwise the earliest session that applies to it and has not ended, which
+may already be running while the market trades: `start_ts`, `end_ts`, the session's band width
+around the reference price `reference_width_bps` and around the top of book `top_of_book_width_bps`. See [Trading sessions](https://docs.kalshi.com/margin.md#trading-sessions) and
+[Price Banding](https://docs.kalshi.com/margin/price-banding.md). Pre-open sessions are not live
+yet, so `is_pre_open` is false and `next_pre_open_ts` and `pre_open` are
+null until they are.
+
+**TBD**
+
+Messages on the margin `market_lifecycle_v2` channel add `is_pre_open` and
+`pre_open`, which carries the session's `start_ts_ms` and `end_ts_ms` while
+`is_pre_open` is true. When a market outside its trading hours enters a
+pre-open session the channel sends `deactivated` with `is_pre_open` true,
+and `activated` at the open. When a session starts at the close, the close
+and the session can arrive as one `deactivated` message with `is_pre_open`
+true. A halted market can also be in a pre-open session: the channel sends
+`deactivated` with `is_pre_open` true. A resume or a reopening inside a
+session is refused, so the session runs to its end. When a session ends
+while the market stays deactivated, the channel sends `deactivated` with
+`is_pre_open` false. A market waiting for its first open is deactivated:
+the channel sends nothing when it is created and `activated` at its first
+open. In a pre-open session before then the channel sends `deactivated`
+with `is_pre_open` true. After its close time a market is deactivated and
+`is_pre_open` is false. At the close, the channel sends a message if
+either flag changes. Moving the close later sends `activated` only if the
+market can trade again.
+Pre-open sessions are not live yet, so `is_pre_open` is false until they
+are. See [Trading sessions](https://docs.kalshi.com/margin.md#trading-sessions).
 
 **TBD**
 

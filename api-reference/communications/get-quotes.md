@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/communications/get-quotes
-lastmod: 2026-12-11T17:34:58.635Z
+lastmod: 2026-12-14T19:51:01.936Z
 ---
 ---
 agent:

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/portfolio/get-target-balance-allocation
-lastmod: 2026-12-11T17:34:59.810Z
+lastmod: 2026-12-14T19:51:02.761Z
 ---
 ---
 agent:

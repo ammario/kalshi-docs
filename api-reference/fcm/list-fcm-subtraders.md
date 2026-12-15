@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/fcm/list-fcm-subtraders
-lastmod: 2026-12-11T17:34:59.637Z
+lastmod: 2026-12-14T19:51:02.645Z
 ---
 ---
 agent:

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/exit-triggers/get-isolated-exit-triggers
-lastmod: 2026-12-11T17:35:01.317Z
+lastmod: 2026-12-14T19:51:04.163Z
 ---
 ---
 agent:
@@ -189,6 +189,22 @@ components:
           description: >-
             Trailing distance in basis points of the watermark. Trailing
             triggers only.
+        stop_loss_slippage_amount:
+          $ref: '#/components/schemas/FixedPointDollars'
+          description: >-
+            The stop-loss or trailing stop's slippage cap in dollars. Neither
+            stop-loss field is set when it uses the default.
+        stop_loss_slippage_bps:
+          type: integer
+          description: The stop-loss or trailing stop's slippage cap in basis points.
+        take_profit_slippage_amount:
+          $ref: '#/components/schemas/FixedPointDollars'
+          description: >-
+            The take-profit's slippage cap in dollars. Neither take-profit field
+            is set when it uses the default.
+        take_profit_slippage_bps:
+          type: integer
+          description: The take-profit's slippage cap in basis points.
         watermark_price:
           $ref: '#/components/schemas/FixedPointDollars'
           description: >-

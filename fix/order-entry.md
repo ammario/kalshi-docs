@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix/order-entry
-lastmod: 2026-12-08T23:31:50.648Z
+lastmod: 2026-12-14T23:28:06.540Z
 ---
 ---
 agent:
@@ -235,7 +235,7 @@ Common values for the Text field in Execution Reports:
 * **ORDER\_GROUP\_CANCEL** - maps to ExecutionType "Canceled"
 * **TAKER\_CANCEL\_FOR\_SELF\_TRADE\_PREVENTION** - maps to ExecutionType "Canceled"
 * **MAKER\_CANCEL\_FOR\_SELF\_TRADE\_PREVENTION** - maps to ExecutionType "Canceled"
-* **IMMEDIATE\_OR\_CANCELLED** - maps to ExecutionType "Canceled"
+* **IMMEDIATE\_OR\_CANCELLED** - an immediate-or-cancel order canceled with nothing filled, or the unfilled remainder of a partially filled one on a session with `EnableIocCancelReport` (21007). Maps to ExecutionType "Canceled"
 * **REDUCE\_ONLY** - reduce-only order canceled because there was no position to reduce. Maps to ExecutionType "Canceled"
 * **CLOSE\_CANCEL** - canceled when the market closed, or reopened after a halt
 * **EXPIRY\_CANCEL** - canceled at the order's expiration time

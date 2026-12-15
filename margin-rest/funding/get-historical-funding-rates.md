@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/funding/get-historical-funding-rates
-lastmod: 2026-12-11T17:35:01.014Z
+lastmod: 2026-12-14T19:51:03.974Z
 ---
 ---
 agent:

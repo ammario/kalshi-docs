@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin/price-banding
-lastmod: 2026-12-11T00:27:23.680Z
+lastmod: 2026-12-14T21:48:47.240Z
 ---
 ---
 agent:
@@ -36,7 +36,7 @@ For US equities during the overnight session (8 PM to 4 AM ET, on nights before 
 
 **Pre-open band**
 
-Applies in a [pre-open session](https://docs.kalshi.com/margin.md#trading-sessions), where every order rests. Anchored on the underlying's recent reference price, scaled by contract size and underlying multiplier. By default, a bid must be at or below 150% of the reference price and an ask at or above 50% of it. The band follows the reference price as it updates, and imposes no limit when no recent reference price is available. After a stock split or a mark adjustment, a reference price counts only when the feed stamps it after the market's halt is lifted. The book band still applies in a pre-open session. The fair-value band and the overnight settlement band do not: an order can rest outside the overnight settlement band, and that band cancels nothing while the market is accepting pre-open orders. Leaving the pre-open session does not by itself cancel anything. A resting order outside the overnight settlement band is canceled the next time the exchange checks that band, if the overnight session is still running then; if the overnight session has ended by then, the order stays and can trade.
+Applies in a [pre-open session](https://docs.kalshi.com/margin.md#trading-sessions), where every order rests. Anchored on the underlying's recent reference price, scaled by contract size and underlying multiplier. By default, a bid must be at or below 150% of the reference price and an ask at or above 50% of it. The band follows the reference price as it updates, and imposes no limit when no recent reference price is available. After a stock split or a mark adjustment, a reference price counts only when the feed stamps it after the market's halt is lifted. The book band still applies in a pre-open session, at the session's own width. By default, a bid must be at most the higher of 150% of the best ask or 1,000 ticks above the best ask, and an ask at least the lower of half the best bid or 1,000 ticks below the best bid. For example, with no asks and a reference price of \$100.00, the book band caps a bid at \$150.00 in a pre-open session and at \$200.00 outside one. The fair-value band and the overnight settlement band do not: an order can rest outside the overnight settlement band, and that band cancels nothing while the market is accepting pre-open orders. Leaving the pre-open session does not by itself cancel anything. A resting order outside the overnight settlement band is canceled the next time the exchange checks that band, if the overnight session is still running then; if the overnight session has ended by then, the order stays and can trade.
 
 **Notes**
 

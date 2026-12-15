@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/historical/get-historical-market
-lastmod: 2026-12-11T17:35:00.079Z
+lastmod: 2026-12-14T19:51:02.946Z
 ---
 ---
 agent:

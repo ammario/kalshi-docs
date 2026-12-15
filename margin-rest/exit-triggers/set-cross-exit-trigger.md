@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/exit-triggers/set-cross-exit-trigger
-lastmod: 2026-12-11T17:35:01.413Z
+lastmod: 2026-12-14T19:51:04.222Z
 ---
 ---
 agent:
@@ -198,6 +198,34 @@ components:
           description: >-
             Trailing distance in basis points of the tracked watermark (not the
             entry price). Trailing only; mutually exclusive with `trail_amount`.
+        stop_loss_slippage_amount:
+          $ref: '#/components/schemas/FixedPointDollars'
+          description: >-
+            How far the stop-loss or trailing stop exit order may fill past the
+            mark, in dollars. Requires `stop_loss_price` or a trail. Mutually
+            exclusive with `stop_loss_slippage_bps`. An edit that omits both
+            keeps the current cap.
+        stop_loss_slippage_bps:
+          type: integer
+          minimum: 0
+          maximum: 9999
+          description: >-
+            The same cap in basis points of the mark. Mutually exclusive with
+            `stop_loss_slippage_amount`.
+        take_profit_slippage_amount:
+          $ref: '#/components/schemas/FixedPointDollars'
+          description: >-
+            How far the take-profit exit order may fill past the take-profit
+            price, in dollars. Requires `take_profit_price`. Mutually exclusive
+            with `take_profit_slippage_bps`. An edit that omits both keeps the
+            current cap.
+        take_profit_slippage_bps:
+          type: integer
+          minimum: 0
+          maximum: 9999
+          description: >-
+            The same cap in basis points of the take-profit price. Mutually
+            exclusive with `take_profit_slippage_amount`.
     ExitTrigger:
       type: object
       required:
@@ -254,6 +282,22 @@ components:
           description: >-
             Trailing distance in basis points of the watermark. Trailing
             triggers only.
+        stop_loss_slippage_amount:
+          $ref: '#/components/schemas/FixedPointDollars'
+          description: >-
+            The stop-loss or trailing stop's slippage cap in dollars. Neither
+            stop-loss field is set when it uses the default.
+        stop_loss_slippage_bps:
+          type: integer
+          description: The stop-loss or trailing stop's slippage cap in basis points.
+        take_profit_slippage_amount:
+          $ref: '#/components/schemas/FixedPointDollars'
+          description: >-
+            The take-profit's slippage cap in dollars. Neither take-profit field
+            is set when it uses the default.
+        take_profit_slippage_bps:
+          type: integer
+          description: The take-profit's slippage cap in basis points.
         watermark_price:
           $ref: '#/components/schemas/FixedPointDollars'
           description: >-

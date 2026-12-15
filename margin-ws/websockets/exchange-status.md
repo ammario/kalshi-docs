@@ -155,7 +155,7 @@ operations:
             type:
               type: string
               const: exchange_status
-              x-parser-schema-id: <anonymous-schema-137>
+              x-parser-schema-id: <anonymous-schema-140>
             sid:
               type: integer
               description: >-
@@ -190,22 +190,22 @@ operations:
                   description: >-
                     False while the exchange is paused and accepts no state
                     changes. Present on exchange status messages.
-                  x-parser-schema-id: <anonymous-schema-139>
+                  x-parser-schema-id: <anonymous-schema-142>
                 trading_active:
                   type: boolean
                   description: >-
                     False while trading is paused exchange-wide; trading is open
                     only while both this and `exchange_active` are true. Present
                     on trading messages.
-                  x-parser-schema-id: <anonymous-schema-140>
+                  x-parser-schema-id: <anonymous-schema-143>
                 ts_ms:
                   type: integer
                   format: int64
                   description: >-
                     Unix timestamp in milliseconds when the exchange published
                     the change.
-                  x-parser-schema-id: <anonymous-schema-141>
-              x-parser-schema-id: <anonymous-schema-138>
+                  x-parser-schema-id: <anonymous-schema-144>
+              x-parser-schema-id: <anonymous-schema-141>
             sending_ts_ms:
               type: integer
               format: int64

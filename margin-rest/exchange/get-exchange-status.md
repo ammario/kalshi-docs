@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/exchange/get-exchange-status
-lastmod: 2026-12-11T17:35:00.412Z
+lastmod: 2026-12-14T19:51:03.185Z
 ---
 ---
 agent:

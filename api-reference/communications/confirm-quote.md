@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/communications/confirm-quote
-lastmod: 2026-12-11T17:34:58.778Z
+lastmod: 2026-12-14T19:51:02.038Z
 ---
 ---
 agent:

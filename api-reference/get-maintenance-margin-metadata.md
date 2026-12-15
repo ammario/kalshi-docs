@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/get-maintenance-margin-metadata
-lastmod: 2026-12-11T17:34:56.381Z
+lastmod: 2026-12-14T19:51:00.343Z
 ---
 ---
 agent:

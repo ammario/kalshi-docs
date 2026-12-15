@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/historical/get-historical-fills
-lastmod: 2026-12-11T17:34:59.951Z
+lastmod: 2026-12-14T19:51:02.868Z
 ---
 ---
 agent:

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/funding/get-funding-rate-estimate
-lastmod: 2026-12-14T16:45:27.209Z
+lastmod: 2026-12-14T19:51:03.990Z
 ---
 ---
 agent:
