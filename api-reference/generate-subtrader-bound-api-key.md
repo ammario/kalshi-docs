@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/generate-subtrader-bound-api-key
-lastmod: 2026-12-14T19:51:00.664Z
+lastmod: 2026-12-16T00:54:55.153Z
 ---
 ---
 agent:

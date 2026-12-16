@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/orders/decrease-order
-lastmod: 2026-12-14T19:51:03.295Z
+lastmod: 2026-12-16T00:54:58.300Z
 ---
 ---
 agent:

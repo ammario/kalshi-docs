@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/create-subtrader-group
-lastmod: 2026-12-14T19:51:00.519Z
+lastmod: 2026-12-16T00:54:55.054Z
 ---
 ---
 agent:
@@ -111,6 +111,13 @@ components:
           description: >-
             List of subtrader IDs belonging to the clearing member that will
             comprise the group. Subtraders must not belong to another group.
+        name:
+          type: string
+          maxLength: 128
+          description: >-
+            Optional group name. Surrounding spaces are trimmed, and a non-empty
+            name must be unique among the clearing member's groups (409 on a
+            duplicate).
     CreateMarginSubtraderGroupResponse:
       type: object
       required:

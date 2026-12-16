@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/update-subtrader-group
-lastmod: 2026-12-14T19:51:00.536Z
+lastmod: 2026-12-16T00:54:55.074Z
 ---
 ---
 agent:
@@ -16,7 +16,7 @@ agent:
 
 # Update Subtrader Group
 
-> Replace a margin subtrader group's membership.
+> Replace a margin subtrader group's membership. This also replaces the group's name, so resend the current name to keep it; an omitted name clears it.
 
 
 
@@ -73,7 +73,10 @@ paths:
           format: uuid
     put:
       summary: Update Subtrader Group
-      description: Replace a margin subtrader group's membership.
+      description: >-
+        Replace a margin subtrader group's membership. This also replaces the
+        group's name, so resend the current name to keep it; an omitted name
+        clears it.
       operationId: UpdateMarginSubtraderGroup
       requestBody:
         required: true
@@ -112,6 +115,13 @@ components:
           description: >-
             Full desired list of subtrader IDs belonging to the clearing member.
             Subtraders must not belong to another group.
+        name:
+          type: string
+          maxLength: 128
+          description: >-
+            Optional group name. Surrounding spaces are trimmed, and a non-empty
+            name must be unique among the clearing member's groups (409 on a
+            duplicate).
     Error:
       type: object
       required:

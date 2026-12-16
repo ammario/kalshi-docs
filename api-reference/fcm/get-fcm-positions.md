@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/fcm/get-fcm-positions
-lastmod: 2026-12-14T19:51:02.793Z
+lastmod: 2026-12-16T00:54:57.689Z
 ---
 ---
 agent:
@@ -31,7 +31,7 @@ subtrader or the request is rejected.
 openapi: 3.0.0
 info:
   title: Kalshi Trade API Manual Endpoints
-  version: 3.40.0
+  version: 3.41.0
   description: >-
     Manually defined OpenAPI spec for endpoints being migrated to spec-first
     approach

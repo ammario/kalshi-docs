@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/portfolio/intra-account-transfer
-lastmod: 2026-12-14T19:51:04.021Z
+lastmod: 2026-12-16T00:54:58.704Z
 ---
 ---
 agent:

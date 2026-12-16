@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin
-lastmod: 2026-12-15T20:04:41.271Z
+lastmod: 2026-12-15T23:03:24.476Z
 ---
 ---
 agent:
@@ -160,7 +160,7 @@ A rejected create, amend, decrease or cancel returns the standard error body. Th
 | `409` | `stock_perps_application_required` | An approved stocks application is required to open or increase an equities position. |
 | `409` | `stock_perps_confirmation_required` | The stock was listed after you submitted your stocks application. Confirm your disclosures in the Kalshi app before trading it. Reduce-only orders are not affected. |
 | `409` | `TRADING_BLOCKED` | The account is blocked from trading. |
-| `409` | `DECREASE_POSITION_ONLY` | The account is limited to closing positions. Use IOC or FOK to close. A FOK order must fit within the open position. Amending a resting order is also refused. |
+| `409` | `DECREASE_POSITION_ONLY` | The account is limited to closing positions. Use IOC or FOK to close. A FOK order must fit within the open position. Amending a resting order is also refused. A pre-open session takes neither order type, so the account cannot place an order in one: an IOC or FOK order that would otherwise be accepted returns `pre_open_order_type_not_allowed`. |
 | `409` | `order_already_exists` | The `client_order_id` has already been used. |
 
 `NOTIONAL_RISK_LIMIT_EXCEEDED`, `TRADING_BLOCKED`, and `DECREASE_POSITION_ONLY` are returned in upper case.
@@ -179,13 +179,9 @@ This covers order, fill and trade prices, orderbook levels, `tick_size`, `bid` a
 
 ### Trading sessions
 
-Some markets do not trade around the clock. A market's `schedule` object says whether it is open now and gives the next scheduled open or close; it is `null` for markets that trade 24/7, except while one is in a pre-open session, halted or waiting for its first open. An order sent while the market is outside its session, with no pre-open session running, is rejected with `409` `market_inactive`, the same response as for a halted market.
+Some markets do not trade around the clock. A market's `schedule` object says whether it is open now and gives the next scheduled open or close; it is `null` for markets that trade 24/7, except while one is in a pre-open session, halted or waiting for its first open. An order sent while the market is outside its session, with no pre-open session running, is rejected with `409` `market_inactive`.
 
-A market that is halted, outside its trading session, or not yet open can have a pre-open session. Nothing trades in one, and it takes only orders that rest on the book: good-till-canceled, or with an expiration time. An immediate-or-cancel or fill-or-kill order is rejected with `409` `pre_open_order_type_not_allowed`, and a resting limit order whose price passes validation and is at or through the best price on the other side is rejected with `409` `pre_open_cross`. A `post_only` order that would cross also gets `pre_open_cross`. An account limited to closing positions cannot place an order in a session. A good-till-canceled order or one with an expiration time is refused with `409` `DECREASE_POSITION_ONLY`, and so is a fill-or-kill order larger than the position it would close. Any other immediate-or-cancel or fill-or-kill order gets `409` `pre_open_order_type_not_allowed`. On any other account a `reduce_only` order, which is always immediate-or-cancel or fill-or-kill, gets `pre_open_order_type_not_allowed`.
-
-`409` `market_inactive` does not mean that no session is running. During a session a market that is due to be deactivated, or whose close time has passed, returns it for an otherwise valid order, including a good-till-canceled order that would not cross.
-
-On the `schedule` object, `is_pre_open` is true while the pre-open order rules apply: from when the market enters a session until the session ends, except while the market is open, and `next_pre_open_ts` gives the start of the next session until it starts; `is_open` stays false until the open. `pre_open` describes the session the market is in, otherwise the earliest session that applies to it and has not ended: its start and end times, and the session's band width around the reference price and around the top of book. That session may already be running while the market trades. A session runs to its end: inside it, a reopening of the market or a resume that would open it is refused, a halted market in one shows `schedule` closed until the session ends, or until its first open if that comes later, and a market waiting for its first open in one shows it closed until that open. A resume at or after the end that lifts the market's last halt clears the halt. Trading still depends on the market's first open and its trading hours. Pre-open sessions are not live yet.
+A market that is halted, outside its trading session, or not yet open can have a pre-open session. Nothing trades in one: it takes only limit orders that rest without crossing, priced inside the [pre-open band](https://docs.kalshi.com/margin/price-banding.md). `schedule.is_pre_open` says whether these rules apply now, and `schedule.pre_open` gives the session's times and band widths. [Order rejections](https://docs.kalshi.com/margin.md#order-rejections) lists what a refused order returns. Pre-open sessions are not live yet.
 
 ### Funding times
 

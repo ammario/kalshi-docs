@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/get-subtrader-groups
-lastmod: 2026-12-14T19:51:00.504Z
+lastmod: 2026-12-16T00:54:55.032Z
 ---
 ---
 agent:
@@ -99,6 +99,7 @@ components:
       required:
         - group_id
         - member_subtrader_ids
+        - name
       properties:
         group_id:
           type: string
@@ -107,6 +108,9 @@ components:
           type: array
           items:
             type: string
+        name:
+          type: string
+          description: Group name, empty for a group without one.
     Error:
       type: object
       required:

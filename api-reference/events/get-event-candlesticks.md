@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/events/get-event-candlesticks
-lastmod: 2026-12-14T19:51:00.919Z
+lastmod: 2026-12-16T00:54:55.454Z
 ---
 ---
 agent:
@@ -29,7 +29,7 @@ One response covers at most 5,000 candlestick periods in total across the event'
 openapi: 3.0.0
 info:
   title: Kalshi Trade API Manual Endpoints
-  version: 3.40.0
+  version: 3.41.0
   description: >-
     Manually defined OpenAPI spec for endpoints being migrated to spec-first
     approach

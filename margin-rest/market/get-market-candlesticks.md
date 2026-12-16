@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/market/get-market-candlesticks
-lastmod: 2026-12-14T19:51:03.452Z
+lastmod: 2026-12-16T00:54:58.434Z
 ---
 ---
 agent:
