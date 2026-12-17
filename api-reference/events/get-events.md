@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/events/get-events
-lastmod: 2026-12-16T00:54:55.475Z
+lastmod: 2026-12-17T00:23:10.210Z
 ---
 ---
 agent:

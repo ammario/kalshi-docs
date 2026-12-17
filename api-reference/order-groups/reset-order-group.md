@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/order-groups/reset-order-group
-lastmod: 2026-12-16T00:54:55.917Z
+lastmod: 2026-12-17T00:23:10.601Z
 ---
 ---
 agent:

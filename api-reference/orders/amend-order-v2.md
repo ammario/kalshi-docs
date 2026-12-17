@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/orders/amend-order-v2
-lastmod: 2026-12-16T00:54:55.789Z
+lastmod: 2026-12-17T00:23:10.487Z
 ---
 ---
 agent:
@@ -20,6 +20,7 @@ agent:
 
 > [!NOTE]
 >
+> Send both `price` and `count` on every amend, even when one or both stay the same.
 > Amending only expiry or decreasing size preserves queue position. Increasing size or changing price forfeits queue position and places the order at the back of the queue.
 
 
@@ -147,6 +148,7 @@ components:
         - ticker
         - side
         - count
+        - price
       example:
         ticker: HIGHNY-24JAN01-T60
         side: bid
@@ -170,8 +172,8 @@ components:
           allOf:
             - $ref: '#/components/schemas/FixedPointDollars'
           description: >-
-            New limit price in fixed-point dollars. Omit to keep the resting
-            price. Event markets reject an explicit "0.0000", which requests a
+            Limit price in fixed-point dollars. Send the current price to keep
+            it. Event markets reject an explicit "0.0000", which requests a
             price change.
         count:
           $ref: '#/components/schemas/FixedPointCount'
@@ -195,8 +197,8 @@ components:
           description: >-
             New Unix expiration timestamp in seconds. Omit to preserve the
             current expiry, or use 0 to remove it (good-till-canceled). A
-            nonzero expiry must be in the future. For an expiry-only amendment,
-            omit the price and send the current total quantity to preserve queue
+            nonzero expiry must be in the future. To change only the expiry,
+            send the current price and total quantity to preserve queue
             position.
         exchange_index:
           allOf:

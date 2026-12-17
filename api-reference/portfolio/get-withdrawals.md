@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/portfolio/get-withdrawals
-lastmod: 2026-12-16T00:54:56.307Z
+lastmod: 2026-12-17T00:23:10.979Z
 ---
 ---
 agent:

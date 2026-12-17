@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/orders/decrease-order-v2
-lastmod: 2026-12-16T00:54:55.808Z
+lastmod: 2026-12-17T00:23:10.505Z
 ---
 ---
 agent:

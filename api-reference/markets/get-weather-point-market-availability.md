@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/markets/get-weather-point-market-availability
-lastmod: 2026-12-16T00:54:57.262Z
+lastmod: 2026-12-17T00:23:11.796Z
 ---
 ---
 agent:

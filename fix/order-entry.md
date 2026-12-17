@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix/order-entry
-lastmod: 2026-12-14T23:28:06.540Z
+lastmod: 2026-12-17T00:23:16.945Z
 ---
 ---
 agent:
@@ -91,7 +91,7 @@ are unchanged.
 | 38 | OrderQty | Decimal | Y | New total quantity. If equal to filled qty, order is canceled. If less, rejected. |
 | 40 | OrdType | Char | Y | `2`=Limit |
 | 41 | OrigClOrdID | String | Y | ClOrdID of the order to modify. |
-| 44 | Price | Decimal | N | Omit to keep the current limit price. An explicit zero is rejected. Send whole cents (1–99) by default, or dollars with up to four decimal places when `UseDollars=Y`. See [Subpenny Pricing](https://docs.kalshi.com/fix/subpenny-pricing.md). |
+| 44 | Price | Decimal | Y | Send the current limit price to keep it. An explicit zero is rejected. Send whole cents (1–99) by default, or dollars with up to four decimal places when `UseDollars=Y`. See [Subpenny Pricing](https://docs.kalshi.com/fix/subpenny-pricing.md). |
 | 50 | SenderSubID | String | N | Header field identifying the operator performing this modification; printable ASCII, max 16 characters. |
 | 54 | Side | Char | Y | Must match original order. |
 | 55 | Symbol | String | Y | Must match original order. |

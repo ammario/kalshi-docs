@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/get-self-clearing-subtrader-groups
-lastmod: 2026-12-16T01:17:38.539Z
+lastmod: 2026-12-17T00:23:09.478Z
 ---
 ---
 agent:

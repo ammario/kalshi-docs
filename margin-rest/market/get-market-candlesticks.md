@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/market/get-market-candlesticks
-lastmod: 2026-12-16T00:54:58.434Z
+lastmod: 2026-12-17T00:23:12.851Z
 ---
 ---
 agent:
@@ -288,6 +288,10 @@ components:
             orderbook had no asks at that time.
     PriceDistributionHistorical:
       type: object
+      description: >-
+        Spread legs count toward volume and notional at their execution prices.
+        Only outright trades set open, high, low, close and mean. All five are
+        null when no outright trade occurs.
       required:
         - open
         - low
@@ -300,37 +304,29 @@ components:
           allOf:
             - $ref: '#/components/schemas/FixedPointDollars'
           nullable: true
-          description: >-
-            Price of the first trade during the candlestick period (in dollars).
-            Null if no trades occurred.
+          description: Price of the first trade during the candlestick period (in dollars).
         low:
           allOf:
             - $ref: '#/components/schemas/FixedPointDollars'
           nullable: true
-          description: >-
-            Lowest trade price during the candlestick period (in dollars). Null
-            if no trades occurred.
+          description: Lowest trade price during the candlestick period (in dollars).
         high:
           allOf:
             - $ref: '#/components/schemas/FixedPointDollars'
           nullable: true
-          description: >-
-            Highest trade price during the candlestick period (in dollars). Null
-            if no trades occurred.
+          description: Highest trade price during the candlestick period (in dollars).
         close:
           allOf:
             - $ref: '#/components/schemas/FixedPointDollars'
           nullable: true
-          description: >-
-            Price of the last trade during the candlestick period (in dollars).
-            Null if no trades occurred.
+          description: Price of the last trade during the candlestick period (in dollars).
         mean:
           allOf:
             - $ref: '#/components/schemas/FixedPointDollars'
           nullable: true
           description: >-
             Volume-weighted average price during the candlestick period (in
-            dollars). Null if no trades occurred.
+            dollars).
         previous:
           allOf:
             - $ref: '#/components/schemas/FixedPointDollars'

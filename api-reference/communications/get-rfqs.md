@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/communications/get-rfqs
-lastmod: 2026-12-16T00:54:56.493Z
+lastmod: 2026-12-17T00:23:11.138Z
 ---
 ---
 agent:

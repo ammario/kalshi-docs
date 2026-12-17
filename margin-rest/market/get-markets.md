@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/market/get-markets
-lastmod: 2026-12-16T00:54:58.337Z
+lastmod: 2026-12-17T00:23:12.764Z
 ---
 ---
 agent:
@@ -254,7 +254,9 @@ components:
             position sizes as long_leverage_estimates.
         price:
           $ref: '#/components/schemas/FixedPointDollars'
-          description: Last trade price in dollars.
+          description: >-
+            Last trade price in dollars. Spread-leg executions do not update
+            this price.
         volume:
           $ref: '#/components/schemas/FixedPointCount'
           description: One sided total trade volume.

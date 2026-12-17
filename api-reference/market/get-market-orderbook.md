@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/market/get-market-orderbook
-lastmod: 2026-12-16T00:54:55.323Z
+lastmod: 2026-12-17T00:23:10.062Z
 ---
 ---
 agent:

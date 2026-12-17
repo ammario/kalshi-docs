@@ -145,7 +145,8 @@ operations:
                     type: string
                     description: >-
                       Last traded price in USD as a fixed-point decimal string
-                      (4 decimals).
+                      (4 decimals). Spread-leg executions do not update this
+                      price.
                     required: true
                   - name: bid
                     type: string
@@ -320,7 +321,7 @@ operations:
                   type: string
                   description: >-
                     Last traded price in USD as a fixed-point decimal string (4
-                    decimals).
+                    decimals). Spread-leg executions do not update this price.
                   x-rust-type: common::types::Price
                   x-rust-serialize-with: ws::dto::serde_money::serialize_price_dollars
                   x-parser-schema-id: <anonymous-schema-79>

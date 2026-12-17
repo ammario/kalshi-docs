@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/portfolio/get-balance
-lastmod: 2026-12-16T00:54:58.551Z
+lastmod: 2026-12-17T00:23:12.949Z
 ---
 ---
 agent:

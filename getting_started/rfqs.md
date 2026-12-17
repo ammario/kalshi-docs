@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/rfqs
-lastmod: 2026-12-08T20:32:36.322Z
+lastmod: 2026-12-17T00:42:54.023Z
 ---
 ---
 agent:
@@ -104,16 +104,57 @@ Quote prices use their own grid, not the market's `price_ranges`. Quotes on a si
 
 A new quote on the same RFQ replaces the maker's previous quote.
 
-### Post-only quotes
+### Quote timeouts
 
-If a confirmed quote is cancelled because the maker's
-post-only order would cross the book at execution, that cancellation counts
-toward the same quoting penalties as failing to confirm an accepted quote.
-Repeated failures can temporarily rate limit the maker's ability to create new
-quotes. While quoting is restricted, Create Quote returns `409`
+Repeated failures to confirm accepted quotes can temporarily prevent you from
+creating new quotes. While quoting is restricted, Create Quote returns `409`
 `quote_timed_out`. For a temporary restriction, the `X-Retry-After` response
 header specifies the remaining quote timeout duration in seconds. If the
 restriction persists, contact support.
+
+We use the **lower of the two timeouts** in the table below,
+based on the confirm rate for each window.
+
+> [tab] Standard
+>
+> | Confirm Rate | Last 50 (seconds) | Last 10,000 (seconds) |
+> | -: | -: | -: |
+> | 100% | 0.0 | 0.0 |
+> | 90% | 0.0 | 0.0 |
+> | 88% | 0.2 | 14.4 |
+> | 86% | 0.7 | 57.6 |
+> | 84% | 1.6 | 129.6 |
+> | 82% | 2.8 | 230.4 |
+> | 80% | 4.4 | 360.0 |
+> | 70% | 17.8 | 360.0 |
+> | 50% | 71.1 | 360.0 |
+> | 25% | 187.8 | 360.0 |
+> | 0% | 360.0 | 360.0 |
+
+> [tab] Burst
+>
+> | Confirm Rate | Last 50 (seconds) | Last 10,000 (seconds) |
+> | -: | -: | -: |
+> | 100% | 0.0 | 0.0 |
+> | 90% | 0.0 | 0.0 |
+> | 88% | 0.0 | 0.0 |
+> | 86% | 0.0 | 0.0 |
+> | 84% | 0.0 | 0.0 |
+> | 82% | 0.0 | 0.0 |
+> | 80% | 0.0 | 0.0 |
+> | 70% | 5.6 | 360.0 |
+> | 50% | 50.6 | 360.0 |
+> | 25% | 170.2 | 360.0 |
+> | 0% | 360.0 | 360.0 |
+
+A burst lasts three minutes and can start once per hour.
+[Get Quote Stats](https://docs.kalshi.com/api-reference/communications/get-quote-stats.md) shows when your latest burst started.
+
+#### Post-only quotes
+
+If a confirmed quote is cancelled because your post-only order would cross
+the book at execution, it counts against your confirm rate just like a missed
+confirmation.
 
 ## Timing
 
@@ -204,7 +245,7 @@ These are the REST `code` values. FIX reports the same conditions in uppercase, 
 | `409` `rfq_closed` | RFQ was deleted, expired, or already executed |
 | `400` `expired` | The quote or RFQ is no longer in a state that allows this action |
 | `400` `insufficient_balance` | Not enough funds for the trade |
-| `409` `quote_timed_out` | Create Quote is refused because quoting is restricted for your account, usually temporarily after repeated unconfirmed quotes; see [Post-only quotes](#post-only-quotes) |
+| `409` `quote_timed_out` | Your account is restricted from creating quotes. See [Quote timeouts](#quote-timeouts) |
 | `409` `already_exists` | You already have an open RFQ on this market ticker and did not set `replace_existing` |
 | `429` `open_rfq_limit_exceeded` | You have too many open RFQs (the limit is about 100 per subaccount) and did not set `replace_existing`. Retrying does not help until some close |
 | `400` `rfq_market_not_open` | The market is not open for RFQs |
