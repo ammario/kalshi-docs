@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/changelog
-lastmod: 2026-12-17T00:23:16.945Z
+lastmod: 2026-12-18T19:28:55.364Z
 ---
 ---
 agent:
@@ -27,6 +27,20 @@ Predictions and Margin exchanges. Use the entry tags to filter by API
 surface (`REST`, `WebSocket`, `FIX`) or exchange (`Predictions`, `Margin`).
 FIX API changes, previously tracked on a separate page, now live here under
 the `FIX` tag.
+
+**December 24, 2026**
+
+[Create Order](https://docs.kalshi.com/api-reference/orders/create-order-v2.md) can return `409 order_in_progress`
+if an identical request with the same `client_order_id` is still pending.
+A one-order batch can return the same code in its entry error.
+Wait for the original response or [check the outcome](https://docs.kalshi.com/getting_started/order_errors.md#when-the-outcome-is-unknown)
+before retrying.
+
+**December 24, 2026**
+
+Reading an individual RFQ or RFQ batch by ID will require the same account
+access as listing it. Applicant accounts will receive `403 permission_denied`
+on these detail requests.
 
 **December 24, 2026**
 

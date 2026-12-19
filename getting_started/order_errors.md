@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/order_errors
-lastmod: 2026-12-08T20:32:36.322Z
+lastmod: 2026-12-18T19:28:55.364Z
 ---
 ---
 agent:
@@ -106,6 +106,7 @@ A request with an `exchange_index` below `-1`, or one that is not `-1` and is no
 
 | `code` | Meaning | What to do |
 | - | - | - |
+| `order_in_progress` | An identical create request with this `client_order_id` is still being processed. This retry was declined. | Wait for the original response. If it is missing, [check the outcome](#when-the-outcome-is-unknown) before retrying. |
 | `order_already_exists` | The `client_order_id` is already in use. See [Client order IDs](#client-order-ids). | Do not resubmit. Look the order up to learn its state. |
 | `fill_or_kill_insufficient_resting_volume` | A `fill_or_kill` order could not fill in full, so nothing traded. | Resubmit with a smaller count or a different price. |
 | `market_inactive` | The market is not open for trading: it has not opened, it is inactive, or it has closed. | Check the market's `status`. See [Market Lifecycle](https://docs.kalshi.com/getting_started/market_lifecycle.md). |
@@ -133,7 +134,7 @@ A `408` or `5xx` response, a timeout, or a connection that drops before the resp
 1. Find out what happened: wait for the order's update on the [`user_orders`](https://docs.kalshi.com/websockets/user-orders) WebSocket channel, or read it back with [Get Orders](https://docs.kalshi.com/api-reference/orders/get-orders.md), allowing for the [read delay](#reading-an-order-back).
 2. Resubmit only once you know the first attempt did not take effect.
 
-Sending a `client_order_id` on every new order helps: a resubmission is rejected with `order_already_exists` while the first order is still open. It does not protect you once that order has filled, canceled or expired.
+Send a [client order ID](#client-order-ids) on every new order. An `order_in_progress` response leaves the original outcome unknown. An `order_already_exists` response means the ID is already in use.
 
 ## Client order IDs
 
@@ -142,7 +143,8 @@ Sending a `client_order_id` on every new order helps: a resubmission is rejected
 * It can be up to 64 characters, using letters, digits and `_`, `-`, `:`, `+`, `=`, `/`. A UUID fits. On Create Order, any other value is rejected with `400 invalid_parameters` and no `details` field. In Batch Create Orders, only that entry is rejected: the batch still returns `201`, and the entry carries an `error` with code `invalid_parameters` and an empty `details`.
 * On an amend, a malformed `client_order_id` or `updated_client_order_id` is also a `400`, but the `code` is a parser message that starts with `ID_parse_error`. Match it by prefix.
 * It must be unique per subaccount on the market's exchange shard. The same ID can be used by two subaccounts, or on two shards, without conflict.
-* A duplicate is rejected with code `order_already_exists`: an HTTP `409` on Create Order, an entry error inside the `201` on Batch Create Orders. The response does not include the original order, so look it up with [Get Orders](https://docs.kalshi.com/api-reference/orders/get-orders.md).
+* Overlapping identical requests to Create Order or a one-order batch can return `order_in_progress`. The original request continues. The API will not resubmit the declined retry.
+* Both `order_in_progress` and `order_already_exists` return HTTP `409` on Create Order or an entry error inside the `201` on Batch Create Orders. Neither response includes the original order.
 * An ID is reserved while its order is open. Once the order fills, cancels or expires the ID may still be rejected for a while, but that is not guaranteed: it can become usable again immediately. Do not rely on `order_already_exists` to detect a retry of an order that may already have closed, and do not reuse IDs; generate a new one for every order.
 * An amend can replace it with `updated_client_order_id`, which must not be in use by another open order.
 
