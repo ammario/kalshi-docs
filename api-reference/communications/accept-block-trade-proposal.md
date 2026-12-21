@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/communications/accept-block-trade-proposal
-lastmod: 2026-12-17T00:23:11.103Z
+lastmod: 2026-12-20T22:04:23.209Z
 ---
 ---
 agent:
@@ -16,7 +16,7 @@ agent:
 
 # Accept Block Trade Proposal
 
->  Endpoint for accepting a block trade proposal. The caller accepts as whichever side it is named on, and may book that side onto any of its own subaccounts, including one the proposal did not name. Without a subaccount, the side keeps the one the proposal named. A side that has already accepted may accept again to move to another subaccount until the trade executes. The trade executes once both sides have accepted. A proposal that is no longer pending returns 409, and a pending proposal past its expiration returns 400 with code `expired`.
+>  Endpoint for accepting a block trade proposal. The caller accepts as whichever side it is named on, and may book that side onto any of its own subaccounts, including one the proposal did not name. Without a subaccount, the side keeps the one the proposal named. A side that has already accepted may accept again to move to another subaccount until the trade executes. The trade executes once both sides have accepted. A proposal that is no longer pending returns 409, and a pending proposal past its expiration returns 400 with code `expired`. Before the trade executes, accepting or moving to another subaccount may return 400 with code `insufficient_balance`. A refused move leaves the previous acceptance in effect. Accepting reserves no funds, and execution checks both sides.
 
 
 
@@ -77,7 +77,7 @@ paths:
       tags:
         - communications
       summary: Accept Block Trade Proposal
-      description: ' Endpoint for accepting a block trade proposal. The caller accepts as whichever side it is named on, and may book that side onto any of its own subaccounts, including one the proposal did not name. Without a subaccount, the side keeps the one the proposal named. A side that has already accepted may accept again to move to another subaccount until the trade executes. The trade executes once both sides have accepted. A proposal that is no longer pending returns 409, and a pending proposal past its expiration returns 400 with code `expired`.'
+      description: ' Endpoint for accepting a block trade proposal. The caller accepts as whichever side it is named on, and may book that side onto any of its own subaccounts, including one the proposal did not name. Without a subaccount, the side keeps the one the proposal named. A side that has already accepted may accept again to move to another subaccount until the trade executes. The trade executes once both sides have accepted. A proposal that is no longer pending returns 409, and a pending proposal past its expiration returns 400 with code `expired`. Before the trade executes, accepting or moving to another subaccount may return 400 with code `insufficient_balance`. A refused move leaves the previous acceptance in effect. Accepting reserves no funds, and execution checks both sides.'
       operationId: AcceptBlockTradeProposal
       parameters:
         - name: block_trade_proposal_id

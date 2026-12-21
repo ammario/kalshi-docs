@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/get-funding-estimate-by-asset-class
-lastmod: 2026-12-17T00:23:09.322Z
+lastmod: 2026-12-20T22:04:21.303Z
 ---
 ---
 agent:

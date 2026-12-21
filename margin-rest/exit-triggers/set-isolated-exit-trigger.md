@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/exit-triggers/set-isolated-exit-trigger
-lastmod: 2026-12-17T00:23:13.261Z
+lastmod: 2026-12-20T22:04:26.220Z
 ---
 ---
 agent:

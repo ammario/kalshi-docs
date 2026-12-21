@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/live-data/get-multiple-live-data
-lastmod: 2026-12-17T00:23:11.621Z
+lastmod: 2026-12-20T22:04:23.854Z
 ---
 ---
 agent:

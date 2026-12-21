@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/search/get-tags-for-series-categories
-lastmod: 2026-12-17T00:23:11.556Z
+lastmod: 2026-12-20T22:04:23.764Z
 ---
 ---
 agent:

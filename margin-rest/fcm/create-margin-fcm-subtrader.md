@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/fcm/create-margin-fcm-subtrader
-lastmod: 2026-12-17T00:23:12.397Z
+lastmod: 2026-12-20T22:04:24.945Z
 ---
 ---
 agent:

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/portfolio/get-intra-account-transfers
-lastmod: 2026-12-17T00:23:10.747Z
+lastmod: 2026-12-20T22:04:22.742Z
 ---
 ---
 agent:

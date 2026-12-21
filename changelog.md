@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/changelog
-lastmod: 2026-12-18T19:28:55.364Z
+lastmod: 2026-12-20T05:57:22.972Z
 ---
 ---
 agent:

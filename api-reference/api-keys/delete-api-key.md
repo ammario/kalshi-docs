@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/api-keys/delete-api-key
-lastmod: 2026-12-17T00:23:11.468Z
+lastmod: 2026-12-20T22:04:23.652Z
 ---
 ---
 agent:

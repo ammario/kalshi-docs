@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/order-groups/trigger-order-group
-lastmod: 2026-12-17T00:23:10.626Z
+lastmod: 2026-12-20T22:04:22.601Z
 ---
 ---
 agent:
