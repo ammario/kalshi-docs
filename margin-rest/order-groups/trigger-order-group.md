@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/order-groups/trigger-order-group
-lastmod: 2026-12-20T22:04:26.175Z
+lastmod: 2026-12-21T22:39:37.293Z
 ---
 ---
 agent:

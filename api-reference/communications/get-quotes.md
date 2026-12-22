@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/communications/get-quotes
-lastmod: 2026-12-20T22:04:23.432Z
+lastmod: 2026-12-21T22:39:34.340Z
 ---
 ---
 agent:
@@ -22,13 +22,13 @@ agent:
 
 **Ordering.** Without `rfq_id`, quotes are listed most recently updated first, and the cursor continues in that order. With `rfq_id`, which requires an RFQ UUID, quotes are sorted on the RFQ's main side (`no` for a target-cost RFQ, `yes` otherwise): the best price first, then the earliest place in line at that price. That order holds within one response only. The cursor still continues by last-updated time rather than by price, so a following page can repeat quotes already returned and leave others out.
 
-**Complete ranked list.** Only a request sent with `rfq_id` and without a cursor, whose response returns no cursor, holds a complete ranked list, and it is complete for you and the filters you sent: the quotes visible to you that match the request's ownership, status and time filters, which need not be every quote on the RFQ.
+**Complete ranked list.** Only a request sent with `rfq_id` and without a cursor, whose response returns no cursor, holds a complete ranked list, and it is complete for you and the filters you sent: the quotes visible to you that match the request's ownership, status, and time filters, which need not be every quote on the RFQ.
 
 - A maker sending `user_filter=self` on another user's RFQ receives only its own quotes.
 - An open single quote on a child RFQ of a batch is listed for its maker but withheld from the batch's requester.
 - Pass the RFQ ID exactly as it was returned to you. Another spelling of the same UUID, such as a different letter case, passes validation but can leave open quotes out.
 
-When that first response does return a cursor, do not follow it. Either repeat the request without a cursor and with a larger `limit`, or omit `rfq_id`, keep the same ownership, status and time filters, page through, and match quotes on their `rfq_id` field. Pass pagination cursors back unchanged.
+When that first response does return a cursor, do not follow it. Either repeat the request without a cursor and with a larger `limit`, or omit `rfq_id`, keep the same ownership, status, and time filters, page through, and match quotes on their `rfq_id` field. Pass pagination cursors back unchanged.
 
 
 
@@ -118,7 +118,7 @@ paths:
         **Complete ranked list.** Only a request sent with `rfq_id` and without
         a cursor, whose response returns no cursor, holds a complete ranked
         list, and it is complete for you and the filters you sent: the quotes
-        visible to you that match the request's ownership, status and time
+        visible to you that match the request's ownership, status, and time
         filters, which need not be every quote on the RFQ.
 
 
@@ -135,7 +135,7 @@ paths:
 
         When that first response does return a cursor, do not follow it. Either
         repeat the request without a cursor and with a larger `limit`, or omit
-        `rfq_id`, keep the same ownership, status and time filters, page
+        `rfq_id`, keep the same ownership, status, and time filters, page
         through, and match quotes on their `rfq_id` field. Pass pagination
         cursors back unchanged.
       operationId: GetQuotes
@@ -171,7 +171,7 @@ paths:
         - name: status
           in: query
           description: >-
-            Filter quotes by status: open, accepted, confirmed, executed or
+            Filter quotes by status: open, accepted, confirmed, executed, or
             cancelled
           schema:
             type: string

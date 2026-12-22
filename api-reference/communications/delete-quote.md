@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/communications/delete-quote
-lastmod: 2026-12-20T22:04:23.518Z
+lastmod: 2026-12-21T22:39:34.434Z
 ---
 ---
 agent:

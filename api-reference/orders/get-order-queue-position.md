@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/orders/get-order-queue-position
-lastmod: 2026-12-20T22:04:22.301Z
+lastmod: 2026-12-21T22:39:33.223Z
 ---
 ---
 agent:

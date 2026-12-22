@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/historical/get-historical-orders
-lastmod: 2026-12-20T22:04:24.713Z
+lastmod: 2026-12-21T22:39:35.695Z
 ---
 ---
 agent:

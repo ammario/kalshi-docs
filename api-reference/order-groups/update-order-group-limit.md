@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/order-groups/update-order-group-limit
-lastmod: 2026-12-20T22:04:22.624Z
+lastmod: 2026-12-21T22:39:33.552Z
 ---
 ---
 agent:

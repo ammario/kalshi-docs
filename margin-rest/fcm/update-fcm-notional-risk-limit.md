@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/fcm/update-fcm-notional-risk-limit
-lastmod: 2026-12-20T22:04:25.271Z
+lastmod: 2026-12-21T22:39:35.993Z
 ---
 ---
 agent:

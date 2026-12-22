@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/websockets/websocket-connection
-lastmod: 2026-12-08T23:13:02.944Z
+lastmod: 2026-12-21T22:39:41.027Z
 ---
 ---
 agent:
@@ -29,7 +29,7 @@ exponential backoff rather than in a tight loop, and close connections you no lo
 **One subscription per channel:** a connection holds at most one subscription to each channel. A `subscribe` naming a channel
 you are already subscribed to does not create a second subscription or return `subscribed`. It is applied to the existing `sid`:
 on channels with a market filter it adds the listed markets and returns `ok`, or returns an `error`. An empty filter means all
-markets, so on a `trade`, `fill`, `market_positions` or `user_orders` subscription created without a market filter the listed markets
+markets, so on a `trade`, `fill`, `market_positions`, or `user_orders` subscription created without a market filter the listed markets
 become its filter and it stops receiving the others. A `ticker` subscription created without a market filter cannot be narrowed
 this way: the repeated `subscribe`, like `update_subscription`, returns error code 13, so `unsubscribe`, wait for `unsubscribed`, then `subscribe` again
 naming the markets. `orderbook_delta` always has a market filter. To change other parameters, `unsubscribe`, wait for `unsubscribed`, then `subscribe` again.
@@ -87,7 +87,7 @@ description: >
   on channels with a market filter it adds the listed markets and returns `ok`,
   or returns an `error`. An empty filter means all
 
-  markets, so on a `trade`, `fill`, `market_positions` or `user_orders`
+  markets, so on a `trade`, `fill`, `market_positions`, or `user_orders`
   subscription created without a market filter the listed markets
 
   become its filter and it stops receiving the others. A `ticker` subscription
@@ -2450,7 +2450,7 @@ operations:
                       subscribe_underlyings/unsubscribe_underlyings on
                       pyth_value
 
-                      - 29: update_interval_ms must be 0, 100 or 1000 - Invalid
+                      - 29: update_interval_ms must be 0, 100, or 1000 - Invalid
                       update_interval_ms on orderbook_delta
 
 
@@ -2606,7 +2606,7 @@ operations:
                     underlying_tickers for
                     subscribe_underlyings/unsubscribe_underlyings on pyth_value
 
-                    - 29: update_interval_ms must be 0, 100 or 1000 - Invalid
+                    - 29: update_interval_ms must be 0, 100, or 1000 - Invalid
                     update_interval_ms on orderbook_delta
 
 

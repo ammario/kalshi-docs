@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/websockets/pyth-value
-lastmod: 2026-11-18T21:24:33.275Z
+lastmod: 2026-12-21T22:39:41.027Z
 ---
 ---
 agent:
@@ -26,7 +26,7 @@ Connect using an authenticated Kalshi WebSocket session. See [Quick Start: WebSo
 
 ## Underlying tickers
 
-The reference table below lists supported underlyings: spot metals, metal, commodity and agriculture indices, an equity index, FX pairs, and Treasury yields. Index descriptions note Pyth's publishing schedule (24/7, 24/5, or 23/5); spot metals, agriculture indices, FX pairs, and Treasury yields follow their market sessions. Agriculture indices marked `/USc` are quoted in US cents.
+The reference table below lists supported underlyings: spot metals, metal, commodity, and agriculture indices, an equity index, FX pairs, and Treasury yields. Index descriptions note Pyth's publishing schedule (24/7, 24/5, or 23/5); spot metals, agriculture indices, FX pairs, and Treasury yields follow their market sessions. Agriculture indices marked `/USc` are quoted in US cents.
 
 | Pyth feed ID | Pyth symbol                     | Description                                             |
 |--------------|---------------------------------|---------------------------------------------------------|
@@ -205,7 +205,7 @@ description: >
 
 
   The reference table below lists supported underlyings: spot metals, metal,
-  commodity and agriculture indices, an equity index, FX pairs, and Treasury
+  commodity, and agriculture indices, an equity index, FX pairs, and Treasury
   yields. Index descriptions note Pyth's publishing schedule (24/7, 24/5, or
   23/5); spot metals, agriculture indices, FX pairs, and Treasury yields follow
   their market sessions. Agriculture indices marked `/USc` are quoted in US

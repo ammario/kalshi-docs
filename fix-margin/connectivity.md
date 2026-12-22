@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix-margin/connectivity
-lastmod: 2026-12-08T18:56:50.844Z
+lastmod: 2026-12-21T22:39:41.027Z
 ---
 ---
 agent:
@@ -18,7 +18,7 @@ agent:
 
 > Endpoints, transport configuration, and rate limits for the Kalshi Margin FIX API
 
-For binary Margin market data and nonpersistent order entry, request the assigned SBE ports and keep the assigned hostname as the TLS server name. [Binary FIX sessions, ports and signed Logon](https://docs.kalshi.com/fix/binary-data.md)
+For binary Margin market data and nonpersistent order entry, request the assigned SBE ports and keep the assigned hostname as the TLS server name. [Binary FIX sessions, ports, and signed Logon](https://docs.kalshi.com/fix/binary-data.md)
 
 ## Endpoints
 

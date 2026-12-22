@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/historical/get-historical-market-candlesticks
-lastmod: 2026-12-20T22:04:24.669Z
+lastmod: 2026-12-21T22:39:35.649Z
 ---
 ---
 agent:
@@ -176,7 +176,7 @@ components:
         price:
           $ref: '#/components/schemas/PriceDistributionHistorical'
           description: >-
-            Open, high, low, close (OHLC) and more data for trade YES contract
+            Open, high, low, close (OHLC), and more data for trade YES contract
             prices on the market during the candlestick period.
         volume:
           $ref: '#/components/schemas/FixedPointCount'

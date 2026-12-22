@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/structured-targets/get-structured-targets
-lastmod: 2026-12-20T22:04:23.968Z
+lastmod: 2026-12-21T22:39:34.901Z
 ---
 ---
 agent:
@@ -16,7 +16,7 @@ agent:
 
 # Get Structured Targets
 
-> Endpoint for listing structured targets, with optional filters by ID, type and competition. Without `ids`, results are paginated: `page_size` sets the page size (max 2000, default 100), and the response `cursor` is passed back as `cursor` to get the next page. With `ids`, every matching target is returned in one response with no `cursor`, and `type`, `competition`, `page_size` and `cursor` are not applied.
+> Endpoint for listing structured targets, with optional filters by ID, type and competition. Without `ids`, results are paginated: `page_size` sets the page size (max 2000, default 100), and the response `cursor` is passed back as `cursor` to get the next page. With `ids`, every matching target is returned in one response with no `cursor`, and `type`, `competition`, `page_size`, and `cursor` are not applied.
 
 
 
@@ -83,7 +83,7 @@ paths:
         sets the page size (max 2000, default 100), and the response `cursor` is
         passed back as `cursor` to get the next page. With `ids`, every matching
         target is returned in one response with no `cursor`, and `type`,
-        `competition`, `page_size` and `cursor` are not applied.
+        `competition`, `page_size`, and `cursor` are not applied.
       operationId: GetStructuredTargets
       parameters:
         - name: ids

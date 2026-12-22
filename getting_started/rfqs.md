@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/rfqs
-lastmod: 2026-12-17T00:42:54.023Z
+lastmod: 2026-12-21T22:39:41.027Z
 ---
 ---
 agent:
@@ -158,7 +158,7 @@ confirmation.
 
 ## Timing
 
-The exchange designates certain markets as High Volatility Markets (HVM). All combo markets are HVMs, and so are markets whose event ticker begins with `KXMLB`, `KXNBA`, `KXNFL` or `KXRFQ`. The last is the prefix of the [weather](https://docs.kalshi.com/getting_started/weather_rfqs.md) and [concert](https://docs.kalshi.com/getting_started/concert_rfqs.md) cover markets. HVMs use shorter confirmation and execution windows.
+The exchange designates certain markets as High Volatility Markets (HVM). All combo markets are HVMs, and so are markets whose event ticker begins with `KXMLB`, `KXNBA`, `KXNFL`, or `KXRFQ`. The last is the prefix of the [weather](https://docs.kalshi.com/getting_started/weather_rfqs.md) and [concert](https://docs.kalshi.com/getting_started/concert_rfqs.md) cover markets. HVMs use shorter confirmation and execution windows.
 
 | | Standard | HVM |
 | - | - | - |

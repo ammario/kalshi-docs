@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin
-lastmod: 2026-12-15T23:03:24.476Z
+lastmod: 2026-12-21T22:39:41.027Z
 ---
 ---
 agent:
@@ -97,7 +97,7 @@ The Perps API mirrors the event contract API (same auth, pagination, error forma
 
 ### WebSocket API
 
-**Same channels:** `orderbook_delta`, `ticker`, `trade`, `fill`, `user_orders`, `order_group_updates`, `market_lifecycle_v2` (market deactivation, pre-open and activation only)
+**Same channels:** `orderbook_delta`, `ticker`, `trade`, `fill`, `user_orders`, `order_group_updates`, `market_lifecycle_v2` (market deactivation, pre-open, and activation only)
 
 **Margin-only channels:** `corporate_actions` (corporate action notices for single-stock perps; no snapshot on subscribe) and `exchange_status` (exchange-wide trading pauses and resumes; no snapshot on subscribe)
 
@@ -139,7 +139,7 @@ The Perps API mirrors the event contract API (same auth, pagination, error forma
 
 ### Order rejections
 
-A rejected create, amend, decrease or cancel returns the standard error body. The `code` names the cause:
+A rejected create, amend, decrease, or cancel returns the standard error body. The `code` names the cause:
 
 | HTTP | `code` | Cause |
 | - | - | - |
@@ -175,11 +175,11 @@ Prices in the Perps API are in dollars per contract, not per unit of the underly
 
 For example, with Bitcoin at \$64,000, a market with an `underlying_multiplier` of `1` and a `contract_size` of `0.0001` is priced near `6.4000`. With SHIB at \$0.00002, a market with an `underlying_multiplier` of `1000` and a `contract_size` of `1000` is priced near `20.0000`.
 
-This covers order, fill and trade prices, orderbook levels, `tick_size`, `bid` and `ask`, mark prices, `entry_price`, `estimated_liquidation_price`, and exit trigger prices, including `trail_amount`. A field that is not per contract says so in its name, such as `settlement_price_per_share`.
+This covers order, fill, and trade prices, orderbook levels, `tick_size`, `bid`, and `ask`, mark prices, `entry_price`, `estimated_liquidation_price`, and exit trigger prices, including `trail_amount`. A field that is not per contract says so in its name, such as `settlement_price_per_share`.
 
 ### Trading sessions
 
-Some markets do not trade around the clock. A market's `schedule` object says whether it is open now and gives the next scheduled open or close; it is `null` for markets that trade 24/7, except while one is in a pre-open session, halted or waiting for its first open. An order sent while the market is outside its session, with no pre-open session running, is rejected with `409` `market_inactive`.
+Some markets do not trade around the clock. A market's `schedule` object says whether it is open now and gives the next scheduled open or close; it is `null` for markets that trade 24/7, except while one is in a pre-open session, halted, or waiting for its first open. An order sent while the market is outside its session, with no pre-open session running, is rejected with `409` `market_inactive`.
 
 A market that is halted, outside its trading session, or not yet open can have a pre-open session. Nothing trades in one: it takes only limit orders that rest without crossing, priced inside the [pre-open band](https://docs.kalshi.com/margin/price-banding.md). `schedule.is_pre_open` says whether these rules apply now, and `schedule.pre_open` gives the session's times and band widths. [Order rejections](https://docs.kalshi.com/margin.md#order-rejections) lists what a refused order returns. Pre-open sessions are not live yet.
 
@@ -208,11 +208,11 @@ Transfers out of your margin balance, and transfers between margin subaccounts, 
 
 ### Liquidation and other system fills
 
-Orders the exchange places for you, for a liquidation, a fired exit trigger or an auto-rebalance, appear in your orders and fills with `order_source` `system`. Only the order carries `order_reason` (`liquidation`, `take_profit_stop_loss` or `auto_rebalance`). Fills over REST and the `fill` and `user_orders` WebSocket messages carry `order_source` alone, so look the order up by `order_id` to learn why it was placed.
+Orders the exchange places for you, for a liquidation, a fired exit trigger, or an auto-rebalance, appear in your orders and fills with `order_source` `system`. Only the order carries `order_reason` (`liquidation`, `take_profit_stop_loss`, or `auto_rebalance`). Fills over REST and the `fill` and `user_orders` WebSocket messages carry `order_source` alone, so look the order up by `order_id` to learn why it was placed.
 
 ### Unknown tickers on list endpoints
 
-Filtering orders, positions, trades, candlesticks, funding history, historical funding rates, corporate action payment history, the funding rate estimate or the premium index by a ticker that is not a margin market returns `200` with an empty result, not `404`. The funding rate estimate's result is not an empty object: it carries none of the estimate fields, and its `next_funding_time` is the placeholder `0001-01-01T00:00:00Z`. The placeholder only means that no funding time is available; a margin market that has no funding data yet returns the same response, so it does not identify an unknown ticker. An estimate is present when `market_ticker`, `computed_time`, `funding_rate` and `mark_price` are returned. To check that a ticker is a margin market, call `GET /margin/markets/{ticker}`, which returns `404` for an unknown ticker.
+Filtering orders, positions, trades, candlesticks, funding history, historical funding rates, corporate action payment history, the funding rate estimate, or the premium index by a ticker that is not a margin market returns `200` with an empty result, not `404`. The funding rate estimate's result is not an empty object: it carries none of the estimate fields, and its `next_funding_time` is the placeholder `0001-01-01T00:00:00Z`. The placeholder only means that no funding time is available; a margin market that has no funding data yet returns the same response, so it does not identify an unknown ticker. An estimate is present when `market_ticker`, `computed_time`, `funding_rate`, and `mark_price` are returned. To check that a ticker is a margin market, call `GET /margin/markets/{ticker}`, which returns `404` for an unknown ticker.
 
 
 This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

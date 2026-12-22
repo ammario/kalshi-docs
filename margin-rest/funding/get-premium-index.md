@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/funding/get-premium-index
-lastmod: 2026-12-20T22:04:25.975Z
+lastmod: 2026-12-22T02:43:36.091Z
 ---
 ---
 agent:
@@ -16,11 +16,11 @@ agent:
 
 # Get Premium Index
 
-> Returns an informational per-second premium index for a market, for a window of up to one hour. Each point is the signed fraction by which the impact-price book sat above or below the underlying index at that second, before any time weighting.
+> Returns an informational per-second premium index for a market, for a window of up to one hour. Each point is the signed fraction by which the market sat above or below the underlying index, before any time weighting. Each market funds on bars of one second or longer, and every second of a bar carries that bar's premium: its impact-price book, or for markets that price funding from trades, such as equities, its mark price, against its average index price.
 
 **These values are for informational purposes only and may not exactly match the premium-index values used in actual funding calculations.**
 
-A second with no measurable premium reports `0` — the book was halted, the underlying was closed, or an input was unavailable. Points are only those recorded, so the response may be sparse or empty for a range that predates the retention period or was never recorded.
+A bar with no measurable premium reports `0` on each of its seconds — the book was halted, the underlying was closed, an input was unavailable, or, for a market that prices funding from trades, the bar had no qualifying trade. Points are only those recorded, so the response may be sparse or empty for a range that predates the retention period or was never recorded.
 
 
 
@@ -73,18 +73,23 @@ paths:
       description: >
         Returns an informational per-second premium index for a market, for a
         window of up to one hour. Each point is the signed fraction by which the
-        impact-price book sat above or below the underlying index at that
-        second, before any time weighting.
+        market sat above or below the underlying index, before any time
+        weighting. Each market funds on bars of one second or longer, and every
+        second of a bar carries that bar's premium: its impact-price book, or
+        for markets that price funding from trades, such as equities, its mark
+        price, against its average index price.
 
 
         **These values are for informational purposes only and may not exactly
         match the premium-index values used in actual funding calculations.**
 
 
-        A second with no measurable premium reports `0` — the book was halted,
-        the underlying was closed, or an input was unavailable. Points are only
-        those recorded, so the response may be sparse or empty for a range that
-        predates the retention period or was never recorded.
+        A bar with no measurable premium reports `0` on each of its seconds —
+        the book was halted, the underlying was closed, an input was
+        unavailable, or, for a market that prices funding from trades, the bar
+        had no qualifying trade. Points are only those recorded, so the response
+        may be sparse or empty for a range that predates the retention period or
+        was never recorded.
       operationId: GetMarginPremiumIndex
       parameters:
         - name: ticker

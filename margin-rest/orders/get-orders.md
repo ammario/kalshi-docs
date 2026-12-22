@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/orders/get-orders
-lastmod: 2026-12-20T22:04:25.439Z
+lastmod: 2026-12-21T22:39:36.175Z
 ---
 ---
 agent:
@@ -215,11 +215,11 @@ components:
           minimum: 0
           maximum: 63
           description: >-
-            Present when cancel, amend and decrease can target the order by
+            Present when cancel, amend, and decrease can target the order by
             subaccount number, 0 for the primary subaccount or 1-63 for a
             numbered subaccount. Pass it as the `subaccount` query parameter on
             those calls. Omitted otherwise, for example for managed isolated,
-            ISV and swaps orders.
+            ISV, and swaps orders.
         client_order_id:
           type: string
         ticker:
@@ -403,12 +403,12 @@ components:
         User OAuth access token. A token a user grants to a connected app is
         accepted with read::portfolio on margin balance, positions, orders (the
         list and a single order), fills, funding history, corporate action
-        payment history and risk, and with write::trade on creating, amending,
-        decreasing and canceling a single margin order. A token with
+        payment history, and risk, and with write::trade on creating, amending,
+        decreasing, and canceling a single margin order. A token with
         read::compliance_partner, issued to an explicitly authorized partner, is
         accepted only on margin fills and margin positions in this lane. A
         resource-bound MCP token with read::mcp_portfolio is accepted on margin
-        balance, positions, orders, fills and risk. Generic read and partner
+        balance, positions, orders, fills, and risk. Generic read and partner
         client-credentials tokens do not grant access.
 
 ````

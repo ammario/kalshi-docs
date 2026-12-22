@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/api-keys/generate-api-key
-lastmod: 2026-12-20T22:04:23.631Z
+lastmod: 2026-12-21T22:39:34.548Z
 ---
 ---
 agent:
@@ -155,7 +155,7 @@ components:
             market-data sessions, plus margin WebSocket sessions scoped to the
             subtrader's own data. On REST it can only read its own subtrader's
             data through `GET /fcm/orders`, `GET /fcm/positions`, `GET
-            /fcm/subtraders/event_contract_daily_cap` and the Perps `GET
+            /fcm/subtraders/event_contract_daily_cap`, and the Perps `GET
             /margin/fcm/subtraders/risk_controls`; every other authenticated
             endpoint, including key management, is denied. Mutually exclusive
             with subaccount.

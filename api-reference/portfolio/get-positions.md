@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/portfolio/get-positions
-lastmod: 2026-12-20T22:04:22.929Z
+lastmod: 2026-12-21T22:39:33.854Z
 ---
 ---
 agent:
@@ -20,7 +20,7 @@ agent:
 
 Set `settlement_status=settled` for unarchived settled positions or `all` for both states. These results paginate by event ticker; cursors are specific to settlement status. Archived positions are available via `GET /historical/positions`.
 
-Use `count_filter=position` for non-zero net holdings, including closed, unsettled markets. Without a count filter, results may include fully exited positions with trading history, realized P&L or fees.
+Use `count_filter=position` for non-zero net holdings, including closed, unsettled markets. Without a count filter, results may include fully exited positions with trading history, realized P&L, or fees.
 
 Pages are counted in events: `limit` caps the number of `event_positions` entries, and every market position of those events that matches the other filters is returned, so `market_positions` can hold more than `limit` entries. Each `event_positions` entry aggregates the event's market positions that match the other filters, such as `count_filter` and `settlement_status`, rather than everything ever traded in the event. `ticker` then narrows `market_positions` to that market without changing the `event_positions` entry: with `count_filter=position`, for example, the event totals leave out the fees and realized P&L of markets in the event that have been fully exited.
 
@@ -105,7 +105,7 @@ paths:
 
         Use `count_filter=position` for non-zero net holdings, including closed,
         unsettled markets. Without a count filter, results may include fully
-        exited positions with trading history, realized P&L or fees.
+        exited positions with trading history, realized P&L, or fees.
 
 
         Pages are counted in events: `limit` caps the number of

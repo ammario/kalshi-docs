@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/exchange_sharding
-lastmod: 2026-12-08T18:30:22.719Z
+lastmod: 2026-12-21T22:39:41.027Z
 ---
 ---
 agent:
@@ -70,14 +70,14 @@ Market makers can disable this feature on the
 
 ### API2
 
-`exchange_index` is available on a per-endpoint basis: a request body field on order creates, amends and decreases, and a query parameter on single-order cancels.
+`exchange_index` is available on a per-endpoint basis: a request body field on order creates, amends, and decreases, and a query parameter on single-order cancels.
 
 * If `exchange_index >= 0`, routes directly to the target exchange.
 * If `exchange_index` is `-1`, auto-routes using the required market ticker.
 * If `exchange_index` is omitted and the market ticker is provided, auto-routes using the market ticker.
 * Otherwise, defaults to exchange index `0`.
 
-An order can only be cancelled, amended or decreased on the shard where it rests. A request that reaches another shard is rejected with code `not_found`, `market_not_found` or `insufficient_shard_balance` (an HTTP `404` on a single-order request) and leaves the order untouched. Send `market_ticker` on every cancel and decrease so the request is routed by ticker. See [Requests sent to the wrong exchange shard](https://docs.kalshi.com/getting_started/order_errors.md#requests-sent-to-the-wrong-exchange-shard).
+An order can only be cancelled, amended, or decreased on the shard where it rests. A request that reaches another shard is rejected with code `not_found`, `market_not_found`, or `insufficient_shard_balance` (an HTTP `404` on a single-order request) and leaves the order untouched. Send `market_ticker` on every cancel and decrease so the request is routed by ticker. See [Requests sent to the wrong exchange shard](https://docs.kalshi.com/getting_started/order_errors.md#requests-sent-to-the-wrong-exchange-shard).
 
 ### FIX
 

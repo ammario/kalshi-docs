@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/incentive-programs/get-dlp-programs
-lastmod: 2026-12-20T22:04:24.314Z
+lastmod: 2026-12-21T22:39:35.280Z
 ---
 ---
 agent:
@@ -16,7 +16,7 @@ agent:
 
 # Get DLP Programs
 
->  The public listing of the Designated Liquidity Provider (DLP) program, the one behind the DLP Rewards page: the programs taking bids, with their incentive period, the number of DLPs sought and when bidding closes; and the programs whose DLPs are selected and whose incentive period has not ended, with how many were selected. It carries no rates, makers or quoting requirements. It lists every program, in every category: the DLP Rewards page also leaves out the categories a visitor's website restriction blocks, and this endpoint does not, as `GET /incentive_programs` does not.
+>  The public listing of the Designated Liquidity Provider (DLP) program, the one behind the DLP Rewards page: the programs taking bids, with their incentive period, the number of DLPs sought and when bidding closes; and the programs whose DLPs are selected and whose incentive period has not ended, with how many were selected. It carries no rates, makers, or quoting requirements. It lists every program, in every category: the DLP Rewards page also leaves out the categories a visitor's website restriction blocks, and this endpoint does not, as `GET /incentive_programs` does not.
 
 
 
@@ -77,7 +77,7 @@ paths:
       tags:
         - incentive-programs
       summary: Get DLP Programs
-      description: ' The public listing of the Designated Liquidity Provider (DLP) program, the one behind the DLP Rewards page: the programs taking bids, with their incentive period, the number of DLPs sought and when bidding closes; and the programs whose DLPs are selected and whose incentive period has not ended, with how many were selected. It carries no rates, makers or quoting requirements. It lists every program, in every category: the DLP Rewards page also leaves out the categories a visitor''s website restriction blocks, and this endpoint does not, as `GET /incentive_programs` does not.'
+      description: ' The public listing of the Designated Liquidity Provider (DLP) program, the one behind the DLP Rewards page: the programs taking bids, with their incentive period, the number of DLPs sought and when bidding closes; and the programs whose DLPs are selected and whose incentive period has not ended, with how many were selected. It carries no rates, makers, or quoting requirements. It lists every program, in every category: the DLP Rewards page also leaves out the categories a visitor''s website restriction blocks, and this endpoint does not, as `GET /incentive_programs` does not.'
       operationId: GetDlpPrograms
       responses:
         '200':

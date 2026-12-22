@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/portfolio/get-deposits
-lastmod: 2026-12-20T22:04:23.007Z
+lastmod: 2026-12-21T22:39:33.925Z
 ---
 ---
 agent:

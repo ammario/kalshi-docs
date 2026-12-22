@@ -122,7 +122,7 @@ operations:
                   On channels whose data messages carry `seq`, `ok` and `error`
                   responses sent on that `sid` also take a sequence number.
 
-                  `ticker`, `fill` and `user_orders` data messages carry no
+                  `ticker`, `fill`, and `user_orders` data messages carry no
                   `seq`; on every channel the final `unsubscribed` does.
                 required: true
               - name: msg
@@ -252,8 +252,8 @@ operations:
                 On channels whose data messages carry `seq`, `ok` and `error`
                 responses sent on that `sid` also take a sequence number.
 
-                `ticker`, `fill` and `user_orders` data messages carry no `seq`;
-                on every channel the final `unsubscribed` does.
+                `ticker`, `fill`, and `user_orders` data messages carry no
+                `seq`; on every channel the final `unsubscribed` does.
               minimum: 1
               x-parser-schema-id: sequenceNumber
             msg:

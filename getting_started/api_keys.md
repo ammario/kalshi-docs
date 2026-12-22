@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/api_keys
-lastmod: 2026-12-08T18:30:22.719Z
+lastmod: 2026-12-21T22:39:41.027Z
 ---
 ---
 agent:
@@ -33,7 +33,7 @@ Two key types are supported:
 | **Ed25519** (recommended) | Ed25519 (RFC 8032) over the pre-sign text | `-----BEGIN PRIVATE KEY-----` (PKCS#8) | Clients that support Ed25519. Lower signing cost than RSA-PSS; 64-byte signatures |
 | **RSA** (2048-bit) | RSA-PSS with SHA-256 over the pre-sign text | `-----BEGIN RSA PRIVATE KEY-----` (PKCS#1) | Clients limited to RSA-PSS, including SDK versions before 3.31.0 |
 
-Headers, pre-sign text, permissions and errors are identical for both types. Kalshi
+Headers, pre-sign text, permissions, and errors are identical for both types. Kalshi
 selects the verification algorithm from the registered public key; sign with the
 algorithm that matches your key.
 
@@ -89,7 +89,7 @@ The following header values will need to be provided with each request:
 
 `KALSHI-ACCESS-SIGNATURE`- request hash signed with private key
 
-The signature is the base64 encoding of the signed concatenation of the timestamp, the HTTP method and the path. Ed25519 keys sign the string directly; RSA keys use RSA-PSS with SHA-256 (MGF1 with SHA-256, salt length equal to the digest length).
+The signature is the base64 encoding of the signed concatenation of the timestamp, the HTTP method, and the path. Ed25519 keys sign the string directly; RSA keys use RSA-PSS with SHA-256 (MGF1 with SHA-256, salt length equal to the digest length).
 
 > [!WARNING]
 >
@@ -259,7 +259,7 @@ axios.get(baseUrl + path, { headers })
 
 Each key carries a list of scopes, set when the key is created (`scopes` on [Create API Key](https://docs.kalshi.com/api-reference/api-keys/create-api-key.md) and [Generate API Key](https://docs.kalshi.com/api-reference/api-keys/generate-api-key.md)). A key created without `scopes` gets `read` and `write`, which is full access. Accounts with data-only access are the exception: their keys are always read-only, whatever `scopes` the request names. Scopes never widen what the account itself is allowed to do.
 
-A parent scope grants its child scopes: `write` covers `write::trade`, `write::transfer`, `write::fcm_risk` and `write::block_trade_accept`, and `read` covers `read::portfolio_balance` and `read::block_trade_accept`. `write::trade` also covers `write::block_trade_accept`. A child scope never grants its parent, and no `write` scope grants `read`.
+A parent scope grants its child scopes: `write` covers `write::trade`, `write::transfer`, `write::fcm_risk`, and `write::block_trade_accept`, and `read` covers `read::portfolio_balance` and `read::block_trade_accept`. `write::trade` also covers `write::block_trade_accept`. A child scope never grants its parent, and no `write` scope grants `read`.
 
 A `scopes` list that names `write` must also name `read`; the child scopes can be requested on their own. A list that breaks this rule, or names an unknown scope, returns `400` with code `write_scope_requires_read_scope`.
 
@@ -268,22 +268,22 @@ A `scopes` list that names `write` must also name `read`; the child scopes can b
 | Every authenticated `GET`, except the two below | `read` |
 | `GET /portfolio/balance` | `read::portfolio_balance` |
 | `GET /communications/block-trade-proposals` | `read::block_trade_accept` |
-| Order create, amend, decrease and cancel, single and batched (`/portfolio/events/orders...`) | `write::trade` |
-| Order group create, delete, reset, trigger and limit (`/portfolio/order_groups/...`) | `write::trade` |
+| Order create, amend, decrease, and cancel, single and batched (`/portfolio/events/orders...`) | `write::trade` |
+| Order group create, delete, reset, trigger, and limit (`/portfolio/order_groups/...`) | `write::trade` |
 | Position exit trigger set and delete (`/portfolio/positions/{ticker}/exit_trigger`) | `write::trade` |
-| RFQ, quote and RFQ batch writes (`/communications/rfqs...`, `/communications/quotes...`, `/communications/rfq_batches...`) | `write::trade` |
+| RFQ, quote, and RFQ batch writes (`/communications/rfqs...`, `/communications/quotes...`, `/communications/rfq_batches...`) | `write::trade` |
 | Combo market creation (`POST /multivariate_event_collections/{collection_ticker}`), `POST /weather_point_markets` and `POST /concert_cancellation_markets` | `write::trade` |
 | Block trade proposal create and cancel | `write::trade` |
-| Perps order, order group and exit trigger writes (`/margin/orders...`, `/margin/order_groups/...`, `/margin/.../exit_trigger`) | `write::trade` |
+| Perps order, order group, and exit trigger writes (`/margin/orders...`, `/margin/order_groups/...`, `/margin/.../exit_trigger`) | `write::trade` |
 | FCM position transfers (`POST /fcm/positions/transfers`, `POST /margin/fcm/positions/transfers`) | `write::trade` |
-| FCM subtrader creation and risk settings: `POST /fcm/subtraders`, `POST /margin/fcm/subtraders`, and `PUT` or `DELETE` on `/fcm/subtraders/event_contract_daily_cap`, `/fcm/subtraders/blocked_categories` (`PUT` only), `/margin/fcm/subtraders/risk_controls`, `/margin/fcm/notional_risk_limit` and `/margin/fcm/im_cap` | `write::fcm_risk` |
+| FCM subtrader creation and risk settings: `POST /fcm/subtraders`, `POST /margin/fcm/subtraders`, and `PUT` or `DELETE` on `/fcm/subtraders/event_contract_daily_cap`, `/fcm/subtraders/blocked_categories` (`PUT` only), `/margin/fcm/subtraders/risk_controls`, `/margin/fcm/notional_risk_limit`, and `/margin/fcm/im_cap` | `write::fcm_risk` |
 | Block trade proposal accept and reject | `write::block_trade_accept` |
 | `POST /portfolio/intra_exchange_instance_transfer`, `POST /portfolio/subaccounts/transfer`, `POST /portfolio/target_balance_allocation`, `POST /portfolio/margin/subaccounts/transfer` | `write::transfer` |
 | API key create and delete, `POST /portfolio/subaccounts`, `PUT /portfolio/subaccounts/netting`, `POST /account/api_usage_level/upgrade` | `write` |
 
 The table covers the operations listed, not every endpoint. A write that is not listed needs either `write` or one of the child scopes above. A request the key's scopes do not cover returns `403`, and the error `code` names the scope that endpoint needs, for example `insufficient_scope:_write::trade_required`, so you can read the exact requirement from the response.
 
-Because every `GET` needs `read`, a key that holds only `write::trade` can place and cancel orders but cannot list orders, fills or positions. Give a trading key `read` as well, or track state from the write responses.
+Because every `GET` needs `read`, a key that holds only `write::trade` can place and cancel orders but cannot list orders, fills, or positions. Give a trading key `read` as well, or track state from the write responses.
 
 Public endpoints such as market data need no scope.
 

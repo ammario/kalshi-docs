@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-ws/websockets/websocket-connection
-lastmod: 2026-12-08T23:13:02.944Z
+lastmod: 2026-12-21T22:39:41.027Z
 ---
 ---
 agent:
@@ -18,14 +18,14 @@ agent:
 
 > Main WebSocket connection endpoint.
 Authentication is required during the WebSocket handshake: send the `KALSHI-ACCESS-KEY`,
-`KALSHI-ACCESS-SIGNATURE` and `KALSHI-ACCESS-TIMESTAMP` headers, signing the timestamp followed by
+`KALSHI-ACCESS-SIGNATURE`, and `KALSHI-ACCESS-TIMESTAMP` headers, signing the timestamp followed by
 `GET` and the path `/trade-api/ws/v2/margin`. Clients requesting binary data
 should verify the HTTP 101 response echoes `Sec-WebSocket-Protocol: kalshi.margin.sbe.v1`.
 
 **One subscription per channel:** a connection holds at most one subscription to each channel. A `subscribe` naming a channel
 you are already subscribed to does not create a second subscription or return `subscribed`. It is applied to the existing `sid`:
 on channels with a market filter it adds the listed markets and returns `ok`, or returns an `error`. An empty filter means all
-markets, so on a `trade`, `fill`, `user_orders` or `corporate_actions` subscription created without a market filter the listed markets
+markets, so on a `trade`, `fill`, `user_orders`, or `corporate_actions` subscription created without a market filter the listed markets
 become its filter and it stops receiving the others. A `ticker` subscription created without a market filter cannot be narrowed
 this way: the repeated `subscribe`, like `update_subscription`, returns error code 13, so `unsubscribe`, wait for `unsubscribed`, then `subscribe` again
 naming the markets. `orderbook_delta` always has a market filter. To change other parameters, `unsubscribe`, wait for `unsubscribed`, then `subscribe` again.
@@ -53,7 +53,7 @@ description: >
   Authentication is required during the WebSocket handshake: send the
   `KALSHI-ACCESS-KEY`,
 
-  `KALSHI-ACCESS-SIGNATURE` and `KALSHI-ACCESS-TIMESTAMP` headers, signing the
+  `KALSHI-ACCESS-SIGNATURE`, and `KALSHI-ACCESS-TIMESTAMP` headers, signing the
   timestamp followed by
 
   `GET` and the path `/trade-api/ws/v2/margin`. Clients requesting binary data
@@ -71,7 +71,7 @@ description: >
   on channels with a market filter it adds the listed markets and returns `ok`,
   or returns an `error`. An empty filter means all
 
-  markets, so on a `trade`, `fill`, `user_orders` or `corporate_actions`
+  markets, so on a `trade`, `fill`, `user_orders`, or `corporate_actions`
   subscription created without a market filter the listed markets
 
   become its filter and it stops receiving the others. A `ticker` subscription
@@ -202,7 +202,7 @@ operations:
                     type: boolean
                     description: >-
                       If true, `ok` responses on `orderbook_delta`, `ticker`,
-                      `trade`, `fill` and `user_orders` subscriptions omit the
+                      `trade`, `fill`, and `user_orders` subscriptions omit the
                       `market_tickers` list.
                     required: false
                   - name: update_interval_ms
@@ -316,7 +316,7 @@ operations:
                   type: boolean
                   description: >-
                     If true, `ok` responses on `orderbook_delta`, `ticker`,
-                    `trade`, `fill` and `user_orders` subscriptions omit the
+                    `trade`, `fill`, and `user_orders` subscriptions omit the
                     `market_tickers` list.
                   default: false
                   x-parser-schema-id: <anonymous-schema-8>
@@ -956,7 +956,7 @@ operations:
                   On channels whose data messages carry `seq`, `ok` and `error`
                   responses sent on that `sid` also take a sequence number.
 
-                  `ticker`, `fill` and `user_orders` data messages carry no
+                  `ticker`, `fill`, and `user_orders` data messages carry no
                   `seq`; on every channel the final `unsubscribed` does.
                 required: true
               - name: sending_ts_ms
@@ -992,8 +992,8 @@ operations:
                 On channels whose data messages carry `seq`, `ok` and `error`
                 responses sent on that `sid` also take a sequence number.
 
-                `ticker`, `fill` and `user_orders` data messages carry no `seq`;
-                on every channel the final `unsubscribed` does.
+                `ticker`, `fill`, and `user_orders` data messages carry no
+                `seq`; on every channel the final `unsubscribed` does.
               minimum: 1
               x-parser-schema-id: sequenceNumber
             sending_ts_ms: *ref_5
@@ -1062,7 +1062,7 @@ operations:
                   On channels whose data messages carry `seq`, `ok` and `error`
                   responses sent on that `sid` also take a sequence number.
 
-                  `ticker`, `fill` and `user_orders` data messages carry no
+                  `ticker`, `fill`, and `user_orders` data messages carry no
                   `seq`; on every channel the final `unsubscribed` does.
                 required: false
               - name: msg
@@ -1281,7 +1281,7 @@ operations:
                   On channels whose data messages carry `seq`, `ok` and `error`
                   responses sent on that `sid` also take a sequence number.
 
-                  `ticker`, `fill` and `user_orders` data messages carry no
+                  `ticker`, `fill`, and `user_orders` data messages carry no
                   `seq`; on every channel the final `unsubscribed` does.
                 required: false
               - name: msg

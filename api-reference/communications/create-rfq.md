@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/communications/create-rfq
-lastmod: 2026-12-20T22:04:23.275Z
+lastmod: 2026-12-21T22:39:34.176Z
 ---
 ---
 agent:

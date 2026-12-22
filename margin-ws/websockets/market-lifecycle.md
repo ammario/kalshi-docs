@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-ws/websockets/market-lifecycle
-lastmod: 2026-12-15T20:04:41.271Z
+lastmod: 2026-12-21T22:39:41.027Z
 ---
 ---
 agent:
@@ -16,7 +16,7 @@ agent:
 
 # Market Lifecycle
 
-> Market deactivation, pre-open and activation notifications.
+> Market deactivation, pre-open, and activation notifications.
 
 The channel sends nothing when a market is finally settled. Drop a market's
 `is_deactivated` and `is_pre_open` when `corporate_actions` sends its `final_settlement`.
@@ -36,7 +36,7 @@ Requirements:
 id: market_lifecycle_v2
 title: Market Lifecycle
 description: >
-  Market deactivation, pre-open and activation notifications.
+  Market deactivation, pre-open, and activation notifications.
 
 
   The channel sends nothing when a market is finally settled. Drop a market's
@@ -84,7 +84,7 @@ operations:
         contentType: application/json
         payload:
           - name: Market Lifecycle V2
-            description: Market deactivated, entered a pre-open session or activated
+            description: Market deactivated, entered a pre-open session, or activated
             type: object
             properties:
               - name: type
@@ -110,7 +110,7 @@ operations:
                   On channels whose data messages carry `seq`, `ok` and `error`
                   responses sent on that `sid` also take a sequence number.
 
-                  `ticker`, `fill` and `user_orders` data messages carry no
+                  `ticker`, `fill`, and `user_orders` data messages carry no
                   `seq`; on every channel the final `unsubscribed` does.
                 required: true
               - name: msg
@@ -138,9 +138,9 @@ operations:
                     type: boolean
                     description: >-
                       Whether the market is in a pre-open session while it is
-                      halted, outside its trading hours or waiting for its first
-                      open, when non-crossing limit orders that can rest, with
-                      or without an expiration, can be placed, amended and
+                      halted, outside its trading hours, or waiting for its
+                      first open, when non-crossing limit orders that can rest,
+                      with or without an expiration, can be placed, amended, and
                       canceled but nothing executes. `is_deactivated` is true
                       throughout. False once the market's close time has passed.
                     required: true
@@ -202,8 +202,8 @@ operations:
                 On channels whose data messages carry `seq`, `ok` and `error`
                 responses sent on that `sid` also take a sequence number.
 
-                `ticker`, `fill` and `user_orders` data messages carry no `seq`;
-                on every channel the final `unsubscribed` does.
+                `ticker`, `fill`, and `user_orders` data messages carry no
+                `seq`; on every channel the final `unsubscribed` does.
               minimum: 1
               x-parser-schema-id: sequenceNumber
             msg:
@@ -235,9 +235,9 @@ operations:
                   type: boolean
                   description: >-
                     Whether the market is in a pre-open session while it is
-                    halted, outside its trading hours or waiting for its first
+                    halted, outside its trading hours, or waiting for its first
                     open, when non-crossing limit orders that can rest, with or
-                    without an expiration, can be placed, amended and canceled
+                    without an expiration, can be placed, amended, and canceled
                     but nothing executes. `is_deactivated` is true throughout.
                     False once the market's close time has passed.
                   x-parser-schema-id: <anonymous-schema-74>
@@ -275,7 +275,7 @@ operations:
               x-parser-schema-id: sendingTimestampMs
           x-parser-schema-id: marginMarketLifecycleV2Payload
         title: Market Lifecycle V2
-        description: Market deactivated, entered a pre-open session or activated
+        description: Market deactivated, entered a pre-open session, or activated
         example: |-
           {
             "type": "market_lifecycle_v2",

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/markets/get-concert-cancellation-market-availability
-lastmod: 2026-12-20T22:04:24.129Z
+lastmod: 2026-12-21T22:39:35.072Z
 ---
 ---
 agent:
@@ -186,7 +186,7 @@ components:
           of the scheduled start, is not a postponement, even when it falls
           on the next calendar day (11:30 PM moved to 12:30 AM). A
           cancellation alone doesn't count: a show that is canceled and not
-          postponed resolves to No, and one that is canceled, reinstated and
+          postponed resolves to No, and one that is canceled, reinstated, and
           then postponed was postponed.
         - `cancelled`: Yes when the show is canceled, including after a
           postponement.

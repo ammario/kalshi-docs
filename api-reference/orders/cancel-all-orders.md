@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/orders/cancel-all-orders
-lastmod: 2026-12-20T22:04:22.348Z
+lastmod: 2026-12-21T22:39:33.277Z
 ---
 ---
 agent:

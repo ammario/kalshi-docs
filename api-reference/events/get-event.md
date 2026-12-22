@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/events/get-event
-lastmod: 2026-12-20T22:04:22.157Z
+lastmod: 2026-12-21T22:39:33.077Z
 ---
 ---
 agent:
@@ -102,7 +102,7 @@ paths:
           in: query
           description: >-
             Return event metadata without loading child markets. Use GET
-            /markets with event_ticker, limit and cursor for bounded market
+            /markets with event_ticker, limit, and cursor for bounded market
             pages. Cannot be combined with with_nested_markets=true.
           required: false
           schema:

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/order_errors
-lastmod: 2026-12-18T19:28:55.364Z
+lastmod: 2026-12-21T22:39:41.027Z
 ---
 ---
 agent:
@@ -18,7 +18,7 @@ agent:
 
 > HTTP statuses and error codes returned by the Predictions REST order endpoints, and what to do about each
 
-This page covers the Predictions REST order endpoints under `/portfolio/events/orders`: create, amend, decrease, cancel and their batch forms.
+This page covers the Predictions REST order endpoints under `/portfolio/events/orders`: create, amend, decrease, cancel, and their batch forms.
 
 An order the API or the exchange rejects normally has this body. Switch on `code`; `message` and `details` are for people.
 
@@ -34,7 +34,7 @@ An order the API or the exchange rejects normally has this body. Switch on `code
 
 `details` is usually omitted when there is nothing to add. Errors inside a [batch response](#batch-requests) always include it, as an empty string when there is nothing to add.
 
-A request body the API cannot parse, such as malformed JSON or a field of the wrong type, is a `400` whose `code`, `message` and `details` sit at the top level of the body instead of under `error`:
+A request body the API cannot parse, such as malformed JSON or a field of the wrong type, is a `400` whose `code`, `message`, and `details` sit at the top level of the body instead of under `error`:
 
 ```json theme={null}
 {
@@ -48,7 +48,7 @@ Read `error.code` first and fall back to a top-level `code`. A body that parses 
 
 > [!NOTE]
 >
-> Most codes are lowercase with underscores. A few rejections come straight from the matching engine and keep its spelling, in upper case or as a sentence with underscores in place of spaces. They are listed below exactly as returned. Match codes case-sensitively. On a `400`, `403`, `404`, `409`, `410` or `429`, treat an unknown code as a rejection. A `408`, any `5xx` or a dropped connection is different: see [When the outcome is unknown](#when-the-outcome-is-unknown).
+> Most codes are lowercase with underscores. A few rejections come straight from the matching engine and keep its spelling, in upper case or as a sentence with underscores in place of spaces. They are listed below exactly as returned. Match codes case-sensitively. On a `400`, `403`, `404`, `409`, `410`, or `429`, treat an unknown code as a rejection. A `408`, any `5xx`, or a dropped connection is different: see [When the outcome is unknown](#when-the-outcome-is-unknown).
 
 ## A success response does not mean the order is resting
 
@@ -85,7 +85,7 @@ The HTTP statuses below describe request-level errors. For errors reported per e
 | `invalid_amend_quantity_for_order` | An amend's `count` is below the quantity already filled, a decrease's `reduce_to` is above the remaining quantity, or the result would be a fractional count on a whole-contract market. | Recompute from the order's current fill and remaining counts. |
 | `order_ticker_mismatch`, `order_side_mismatch` | The `ticker` or `side` in an amend does not match the order. | Send the order's own ticker and side. |
 | `order_id_and_client_order_id_mismatch` | The `client_order_id` in an amend belongs to a different order than the one in the path. | Send the order's current `client_order_id`, or omit it. |
-| `AMEND_ORDER_NO_OP` | The amend or decrease would change nothing: same price, count, expiration and client order ID, or a decrease to the current remaining quantity. | Treat the order as already in the requested state. |
+| `AMEND_ORDER_NO_OP` | The amend or decrease would change nothing: same price, count, expiration, and client order ID, or a decrease to the current remaining quantity. | Treat the order as already in the requested state. |
 | `EXPIRED_TIMESTAMP` | `expiration_time` is in the past, or the order being amended has already reached its expiration. | Send a future timestamp, in seconds. |
 | `Cannot_specify_both_IoC_and_expiration_timestamp` | `expiration_time` was sent with `time_in_force: immediate_or_cancel`. | Drop `expiration_time`, or use `good_till_canceled`. |
 | `Post_only_but_execution_type_can't_rest` | `post_only` was sent with `immediate_or_cancel` or `fill_or_kill`. | Use `post_only` only with `good_till_canceled`. |
@@ -97,10 +97,10 @@ A request with an `exchange_index` below `-1`, or one that is not `-1` and is no
 
 | `code` | Meaning | What to do |
 | - | - | - |
-| `not_found` | No such open order for this subaccount on the exchange shard the request reached. The order ID may be malformed, or the order may have filled, been canceled or expired, belong to another subaccount, or rest on a different shard. Also returned when the order's `order_group_id` belongs to another subaccount. | Check the `subaccount` and the shard routing. See [Requests sent to the wrong exchange shard](#requests-sent-to-the-wrong-exchange-shard). |
+| `not_found` | No such open order for this subaccount on the exchange shard the request reached. The order ID may be malformed, or the order may have filled, been canceled, or expired, belong to another subaccount, or rest on a different shard. Also returned when the order's `order_group_id` belongs to another subaccount. | Check the `subaccount` and the shard routing. See [Requests sent to the wrong exchange shard](#requests-sent-to-the-wrong-exchange-shard). |
 | `market_not_found` | The ticker does not exist on the exchange shard the request reached. | Check the ticker, and omit `exchange_index` to auto-route. |
 | `order_group_not_found` | The `order_group_id` does not exist on the market's exchange shard. | Create the group on the same `exchange_index` as the market. |
-| `insufficient_shard_balance` | The account has never been funded on the exchange shard the request reached. | For a new order, [fund that shard](https://docs.kalshi.com/getting_started/exchange_sharding.md#balance-management). For a cancel, amend or decrease, the request reached the wrong shard: see below. |
+| `insufficient_shard_balance` | The account has never been funded on the exchange shard the request reached. | For a new order, [fund that shard](https://docs.kalshi.com/getting_started/exchange_sharding.md#balance-management). For a cancel, amend, or decrease, the request reached the wrong shard: see below. |
 
 ### 409 Conflict
 
@@ -129,7 +129,7 @@ A request with an `exchange_index` below `-1`, or one that is not `-1` and is no
 
 ### When the outcome is unknown
 
-A `408` or `5xx` response, a timeout, or a connection that drops before the response arrives does not tell you whether the exchange processed the request. The same is true of an entry inside a successful [batch response](#batch-requests) whose `error.code` is one of those failure codes. The order may have been placed, amended or canceled. Do not assume it was rejected, and do not resubmit blindly:
+A `408` or `5xx` response, a timeout, or a connection that drops before the response arrives does not tell you whether the exchange processed the request. The same is true of an entry inside a successful [batch response](#batch-requests) whose `error.code` is one of those failure codes. The order may have been placed, amended, or canceled. Do not assume it was rejected, and do not resubmit blindly:
 
 1. Find out what happened: wait for the order's update on the [`user_orders`](https://docs.kalshi.com/websockets/user-orders) WebSocket channel, or read it back with [Get Orders](https://docs.kalshi.com/api-reference/orders/get-orders.md), allowing for the [read delay](#reading-an-order-back).
 2. Resubmit only once you know the first attempt did not take effect.
@@ -140,19 +140,19 @@ Send a [client order ID](#client-order-ids) on every new order. An `order_in_pro
 
 `client_order_id` is optional. When you send one:
 
-* It can be up to 64 characters, using letters, digits and `_`, `-`, `:`, `+`, `=`, `/`. A UUID fits. On Create Order, any other value is rejected with `400 invalid_parameters` and no `details` field. In Batch Create Orders, only that entry is rejected: the batch still returns `201`, and the entry carries an `error` with code `invalid_parameters` and an empty `details`.
+* It can be up to 64 characters, using letters, digits, and `_`, `-`, `:`, `+`, `=`, `/`. A UUID fits. On Create Order, any other value is rejected with `400 invalid_parameters` and no `details` field. In Batch Create Orders, only that entry is rejected: the batch still returns `201`, and the entry carries an `error` with code `invalid_parameters` and an empty `details`.
 * On an amend, a malformed `client_order_id` or `updated_client_order_id` is also a `400`, but the `code` is a parser message that starts with `ID_parse_error`. Match it by prefix.
 * It must be unique per subaccount on the market's exchange shard. The same ID can be used by two subaccounts, or on two shards, without conflict.
 * Overlapping identical requests to Create Order or a one-order batch can return `order_in_progress`. The original request continues. The API will not resubmit the declined retry.
 * Both `order_in_progress` and `order_already_exists` return HTTP `409` on Create Order or an entry error inside the `201` on Batch Create Orders. Neither response includes the original order.
-* An ID is reserved while its order is open. Once the order fills, cancels or expires the ID may still be rejected for a while, but that is not guaranteed: it can become usable again immediately. Do not rely on `order_already_exists` to detect a retry of an order that may already have closed, and do not reuse IDs; generate a new one for every order.
+* An ID is reserved while its order is open. Once the order fills, cancels, or expires the ID may still be rejected for a while, but that is not guaranteed: it can become usable again immediately. Do not rely on `order_already_exists` to detect a retry of an order that may already have closed, and do not reuse IDs; generate a new one for every order.
 * An amend can replace it with `updated_client_order_id`, which must not be in use by another open order.
 
 ## Open order limit
 
 In production, the default limit is 200,000 resting orders per account on each exchange shard. The limit counts every subaccount together. Some accounts have a different limit, and so does the demo environment.
 
-The check looks at the orders already resting, not at the new order: once the account is at its limit, every new order on that shard is rejected with `400 too_many_open_orders`, including `immediate_or_cancel`, `fill_or_kill` and `reduce_only` orders that would never rest. Cancel resting orders until the account is below its limit before submitting more.
+The check looks at the orders already resting, not at the new order: once the account is at its limit, every new order on that shard is rejected with `400 too_many_open_orders`, including `immediate_or_cancel`, `fill_or_kill`, and `reduce_only` orders that would never rest. Cancel resting orders until the account is below its limit before submitting more.
 
 ## Requests sent to the wrong exchange shard
 
@@ -161,7 +161,7 @@ Every market trades on one [exchange shard](https://docs.kalshi.com/getting_star
 | Request | What you get |
 | - | - |
 | Cancel or decrease with no `exchange_index` and no `market_ticker` | The request goes to shard `0`. If the order rests on another shard: `404 not_found`, or `404 insufficient_shard_balance` if the account was never funded on shard `0`. |
-| Cancel, amend or decrease with an explicit `exchange_index` that is not the market's | `404 not_found`, or `404 insufficient_shard_balance` if the account was never funded on that shard. |
+| Cancel, amend, or decrease with an explicit `exchange_index` that is not the market's | `404 not_found`, or `404 insufficient_shard_balance` if the account was never funded on that shard. |
 | Create with an explicit `exchange_index` that is not the market's | `404 market_not_found`, or `404 insufficient_shard_balance` if the account was never funded on that shard. |
 
 In each case the order is untouched: a `404` from a cancel does not mean the order is gone. A batch cancel entry sent to the wrong shard gets the same code on that entry. Funding the wrong shard does not fix an `insufficient_shard_balance` returned for one of these requests.
@@ -172,7 +172,7 @@ To avoid this, send `market_ticker` on every cancel and decrease and leave `exch
 
 [Batch Create Orders](https://docs.kalshi.com/api-reference/orders/batch-create-orders-v2.md) and [Batch Cancel Orders](https://docs.kalshi.com/api-reference/orders/batch-cancel-orders-v2.md) process their entries one at a time, in request order. A batch is not atomic.
 
-**Rejected as a whole.** The request is authenticated, parsed and checked before any order is sent. A failure at this stage returns an error status, and no order in the batch is submitted, even if only one entry caused it. Examples:
+**Rejected as a whole.** The request is authenticated, parsed, and checked before any order is sent. A failure at this stage returns an error status, and no order in the batch is submitted, even if only one entry caused it. Examples:
 
 * `400 too_many_orders_in_batch`: the batch exceeds your tier's maximum. Every tier can send at least 20 entries; above that, the maximum is the number of default-cost orders your per-second Write budget covers.
 * `400 invalid_order`: any one order fails request validation, such as `reduce_only` without `immediate_or_cancel`, an `expiration_time` in milliseconds, a count that is not a valid quantity, or an empty `orders` array. An empty batch cancel returns `400 invalid_parameters`.
@@ -183,7 +183,7 @@ To avoid this, send `market_ticker` on every cancel and decrease and leave `exch
 * A location-restriction `403`: the batch create can be refused if any one entry is for a market the account cannot trade from its location. `reduce_only` entries are not subject to this check unless your account's region also bars closing positions. A `503` is returned instead if the check cannot be completed.
 * `429 too_many_requests`: the whole batch does not fit in your Write budget.
 
-**Reported per entry.** Once those checks pass, entries are sent one by one, and a failure to convert, route or place an entry, including any rejection by the exchange, is reported inside a `201` (create) or `200` (cancel) response. Each entry of `orders` is in request order and either succeeded or carries an `error` object with the `code`, `message` and `details` described on this page. A failed create has no `order_id`; a failed cancel has `reduced_by` of `0.00`. Entries have no HTTP status of their own, so check every entry for `error`.
+**Reported per entry.** Once those checks pass, entries are sent one by one, and a failure to convert, route, or place an entry, including any rejection by the exchange, is reported inside a `201` (create) or `200` (cancel) response. Each entry of `orders` is in request order and either succeeded or carries an `error` object with the `code`, `message`, and `details` described on this page. A failed create has no `order_id`; a failed cancel has `reduced_by` of `0.00`. Entries have no HTTP status of their own, so check every entry for `error`.
 
 An entry error is not always a rejection. If its `code` is one of the rejection codes on this page, that order was not placed or that cancel did not happen. If it is `service_unavailable`, `internal_server_error`, or a timeout or cancellation code such as `context_deadline_exceeded`, the exchange may still have processed that entry, even though the batch returned `201` or `200`: a missing `order_id` or a `reduced_by` of `0.00` does not prove nothing happened. Handle those entries as described in [When the outcome is unknown](#when-the-outcome-is-unknown).
 
@@ -212,7 +212,7 @@ An entry error is not always a rejection. If its `code` is one of the rejection 
 
 ## Reading an order back
 
-[Get Order](https://docs.kalshi.com/api-reference/orders/get-order.md), [Get Orders](https://docs.kalshi.com/api-reference/orders/get-orders.md) and the queue position endpoints are updated asynchronously after the matching engine processes a write. An order created, amended or canceled moments ago can briefly return `404 not_found` or its previous state. The response of the write itself is the only immediate result. The [`user_orders`](https://docs.kalshi.com/websockets/user-orders) WebSocket channel is also delivered asynchronously, so its update can arrive after the write returns; use it as the stream to wait on for confirmation and later changes.
+[Get Order](https://docs.kalshi.com/api-reference/orders/get-order.md), [Get Orders](https://docs.kalshi.com/api-reference/orders/get-orders.md), and the queue position endpoints are updated asynchronously after the matching engine processes a write. An order created, amended, or canceled moments ago can briefly return `404 not_found` or its previous state. The response of the write itself is the only immediate result. The [`user_orders`](https://docs.kalshi.com/websockets/user-orders) WebSocket channel is also delivered asynchronously, so its update can arrive after the write returns; use it as the stream to wait on for confirmation and later changes.
 
 
 This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

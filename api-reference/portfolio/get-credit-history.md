@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/portfolio/get-credit-history
-lastmod: 2026-12-20T22:04:22.982Z
+lastmod: 2026-12-21T22:39:33.902Z
 ---
 ---
 agent:

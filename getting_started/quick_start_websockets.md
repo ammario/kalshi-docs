@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/quick_start_websockets
-lastmod: 2026-12-08T23:13:02.944Z
+lastmod: 2026-12-21T22:39:41.027Z
 ---
 ---
 agent:
@@ -54,7 +54,7 @@ Once connected, channels fall into two groups:
 
 In other words, even channels that carry public market data still use the authenticated WebSocket session, but they do not impose additional per-channel authorization checks.
 
-`user_orders` is also a private channel. An API key limited to market data gets error code 9 on the channels that carry only your own activity: `fill`, `market_positions`, `order_group_updates` and `user_orders`. It can still subscribe to `orderbook_delta` and `communications`, which also carry public data.
+`user_orders` is also a private channel. An API key limited to market data gets error code 9 on the channels that carry only your own activity: `fill`, `market_positions`, `order_group_updates`, and `user_orders`. It can still subscribe to `orderbook_delta` and `communications`, which also carry public data.
 
 > [!NOTE]
 >
@@ -321,9 +321,9 @@ The server sends error messages in this format:
 | 25 | Subscription buffer overflow | The subscription's event buffer overflowed during a message burst. Subscribe to a smaller subset of data, or ensure that your connection read throughput is optimized. | Y |
 | 26 | Subscription market limit exceeded | Adding markets would take an `orderbook_delta` subscription over 500,000 markets. No markets from the command are added. | Y |
 | 27 | Too many requests | `subscribe` / `add_markets` commands for an `orderbook_delta` subscription were sent too fast. The command is not applied; wait briefly and send it again. | Y |
-| 29 | update\_interval\_ms must be 0, 100 or 1000 | The `orderbook_delta` `update_interval_ms` value is not supported. | Y |
+| 29 | update\_interval\_ms must be 0, 100, or 1000 | The `orderbook_delta` `update_interval_ms` value is not supported. | Y |
 
-Codes 23, 24 and 28 apply only to the reference-data channels and are listed in the [AsyncAPI specification](https://docs.kalshi.com/asyncapi.yaml). An error that ends a running subscription (codes 10 and 25) carries the subscription's `sid` and no `id`, and is followed by `unsubscribed`. Code 10 in reply to a `subscribe` that could not be opened carries the command's `id` instead; no subscription was created and no `unsubscribed` follows.
+Codes 23, 24, and 28 apply only to the reference-data channels and are listed in the [AsyncAPI specification](https://docs.kalshi.com/asyncapi.yaml). An error that ends a running subscription (codes 10 and 25) carries the subscription's `sid` and no `id`, and is followed by `unsubscribed`. Code 10 in reply to a `subscribe` that could not be opened carries the command's `id` instead; no subscription was created and no `unsubscribed` follows.
 
 ## Best Practices
 

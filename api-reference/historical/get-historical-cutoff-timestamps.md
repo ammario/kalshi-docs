@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/historical/get-historical-cutoff-timestamps
-lastmod: 2026-12-20T22:04:24.644Z
+lastmod: 2026-12-21T22:39:35.625Z
 ---
 ---
 agent:

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/live-data/get-game-stats
-lastmod: 2026-12-20T22:04:23.877Z
+lastmod: 2026-12-21T22:39:34.804Z
 ---
 ---
 agent:

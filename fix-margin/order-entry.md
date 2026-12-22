@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix-margin/order-entry
-lastmod: 2026-12-17T00:23:16.945Z
+lastmod: 2026-12-21T22:39:41.027Z
 ---
 ---
 agent:
@@ -334,7 +334,7 @@ Response to mass cancel request.
 
 ## Corporate actions: SecurityStatus (35=f)
 
-Every **KalshiNR** and **KalshiRT** session, including listener sessions, receives a `SecurityStatus (35=f)` when the exchange applies a stock split, final settlement or ticker change to any margin market. No request is needed, and cash corporate actions are not sent. Each message follows that market's earlier execution reports. KalshiRT retains these messages for retransmission like its other messages; KalshiNR sends nothing missed while disconnected, and KalshiMD sessions do not receive them. An applied corporate action can change positions and balances without a fill. Use `GET /trade-api/v2/margin/corporate_actions` for upcoming and recent notices, including cash actions.
+Every **KalshiNR** and **KalshiRT** session, including listener sessions, receives a `SecurityStatus (35=f)` when the exchange applies a stock split, final settlement, or ticker change to any margin market. No request is needed, and cash corporate actions are not sent. Each message follows that market's earlier execution reports. KalshiRT retains these messages for retransmission like its other messages; KalshiNR sends nothing missed while disconnected, and KalshiMD sessions do not receive them. An applied corporate action can change positions and balances without a fill. Use `GET /trade-api/v2/margin/corporate_actions` for upcoming and recent notices, including cash actions.
 
 Every event carries `CorporateActionNoticeID<20190>`, the `id` of the matching notice in `GET /trade-api/v2/margin/corporate_actions`. `TransactTime<60>` is when the exchange published the action, just after applying it. Money fields are in dollars.
 
@@ -370,7 +370,7 @@ Every **KalshiNR** and **KalshiRT** session, including listener sessions, receiv
 
 No status is sent at Logon. After every Logon, read `GET /trade-api/v2/margin/exchange/status` once. A `35=h` received after Logon supersedes that response, unless its status is `0`=Unknown or it is a resend. KalshiNR sends nothing missed while disconnected. KalshiRT also queues these messages while a session is logged out: each one advances the session's outgoing sequence number and can be resent with a ResendRequest within `MessageRetentionPeriod<20200>`, like its other messages. A resent `35=h` carries `PossDupFlag<43>`=`Y` and can be older or newer than your REST read, so read `GET /trade-api/v2/margin/exchange/status` again once the resend completes.
 
-If your engine validates messages against a copy of the [Kalshi FIX dictionary](https://assets.kalshi.com/fix/kalshi-fix-dictionary.xml), load the current version, which adds message type `h` and fields 336, 340 and 342. An older copy rejects `35=h`.
+If your engine validates messages against a copy of the [Kalshi FIX dictionary](https://assets.kalshi.com/fix/kalshi-fix-dictionary.xml), load the current version, which adds message type `h` and fields 336, 340, and 342. An older copy rejects `35=h`.
 
 | Tag | Name | Type | Presence | Description |
 | - | - | - | - | - |
@@ -382,9 +382,9 @@ If your engine validates messages against a copy of the [Kalshi FIX dictionary](
 
 | TradSesStatus (340) | Meaning | `GET /trade-api/v2/margin/exchange/status` |
 | - | - | - |
-| `2`=Open | Orders, amends and cancels are accepted. | `exchange_active` and `trading_active` are `true` |
+| `2`=Open | Orders, amends, and cancels are accepted. | `exchange_active` and `trading_active` are `true` |
 | `1`=Halted | Trading pause: new orders and amends are rejected; cancels are accepted. | `exchange_active` is `true`, `trading_active` is `false` |
-| `3`=Closed | Exchange pause: no orders, amends or cancels are accepted. | `exchange_active` is `false` |
+| `3`=Closed | Exchange pause: no orders, amends, or cancels are accepted. | `exchange_active` is `false` |
 | `0`=Unknown | The gateway couldn't confirm part of the status, for example right after it restarts. | Read it for the current status |
 
 ```fix Example scheduled maintenance trading pause theme={null}

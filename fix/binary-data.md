@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix/binary-data
-lastmod: 2026-12-17T00:23:16.945Z
+lastmod: 2026-12-21T22:39:41.027Z
 ---
 ---
 agent:
@@ -16,19 +16,19 @@ agent:
 
 # Binary FIX sessions
 
-> Use Simple Binary Encoding for FIX market data, order entry and Predictions market-maker RFQs.
+> Use Simple Binary Encoding for FIX market data, order entry, and Predictions market-maker RFQs.
 
-Binary FIX uses the [Kalshi FIX SBE v1 schema](https://docs.kalshi.com/fix/kalshi-fix-sbe-v1.xml) in **both directions**. Your client opens one TCP/TLS connection to the assigned SBE destination port and sends a binary Logon. The gateway returns the binary Logon acknowledgement on that same connection. Keep the socket open for requests, responses, unsolicited updates and session messages. Replies use the established socket. Your client only needs to open outbound connections.
+Binary FIX supports [SBE v1](https://docs.kalshi.com/fix/kalshi-fix-sbe-v1.xml) and [SBE v2](https://docs.kalshi.com/fix/kalshi-fix-sbe-v2.xml) in both directions. Your client opens one TCP/TLS connection to the assigned SBE destination port and sends a binary Logon. The gateway returns the binary Logon acknowledgement on that same connection. Keep the socket open for requests, responses, unsolicited updates, and session messages. Replies use the established socket. Your client only needs to open outbound connections.
 
 ## Connections and ports
 
-Each enabled product has a dedicated SBE market-data listener and a dedicated SBE order-entry listener. The destination selects the encoding before Logon. For a public production session, use the hostname, port and TargetCompID for your product in the [FIX connectivity guide](https://docs.kalshi.com/fix/connectivity.md#endpoints). Your institutional connectivity representative can confirm your private route assignment.
+Each enabled product has a dedicated SBE market-data listener and a dedicated SBE order-entry listener. The destination selects the encoding before Logon. For a public production session, use the hostname, port, and TargetCompID for your product in the [FIX connectivity guide](https://docs.kalshi.com/fix/connectivity.md#endpoints). Your institutional connectivity representative can confirm your private route assignment.
 
 | Session | Logical target | Client sends | Gateway sends on the same socket |
 | - | - | - | - |
 | Market data (MD) | `KalshiMD` | Book subscriptions and unsubscriptions | Snapshots, incremental book or trade updates, subscription responses |
-| Nonpersistent order entry (NR) | `KalshiNR` | New, replace and cancel requests | Execution reports, fills and rejections |
-| Predictions RFQ maker, where enabled | `KalshiRFQ` | Submit, withdraw and confirm individual or batch quotes | RFQ broadcasts, quote acknowledgements, acceptance and confirmation status |
+| Nonpersistent order entry (NR) | `KalshiNR` | New, replace, and cancel requests | Execution reports, fills, and rejections |
+| Predictions RFQ maker, where enabled | `KalshiRFQ` | Submit, withdraw, and confirm individual or batch quotes | RFQ broadcasts, quote acknowledgements, acceptance, and confirmation status |
 
 To use market data and order entry together, open **two bidirectional connections per product**, each with its own authorized FIX key. Running both sessions on Predictions and Margin simultaneously uses four connections. The operating system normally selects the client source port. Each direction maintains its own FIX sequence on each connection.
 
@@ -45,10 +45,14 @@ Each frame carries one session or application message. Read the six-byte framing
 | 6 | 2 | Little-endian uint16 | Fixed root block length |
 | 8 | 2 | Little-endian uint16 | Template ID |
 | 10 | 2 | Little-endian uint16 | Schema ID, `3` |
-| 12 | 2 | Little-endian uint16 | Version, `1` |
+| 12 | 2 | Little-endian uint16 | Schema version `1` or `2`, selected in the Logon header. |
 | 14 | 4 | Little-endian uint32 | Sending session's sequence number |
 | 18 | 8 | Little-endian int64 | UTC sending time in microseconds since the Unix epoch |
-| 26 | variable | Schema-defined | Root fields, repeating groups and variable-length data |
+| 26 | variable | Schema-defined | Root fields, repeating groups, and variable-length data |
+
+Choose a version in Logon and use it on every message in both directions, including heartbeats and orders. The gateway echoes that version in LogonAck and rejects a version change on the same connection. Reconnect to switch versions.
+
+Generate codecs from the matching XML. C++ `wrapAndApplyHeader()` writes the schema version automatically. If you use the [v2 examples](#client-examples) for a v1 session, set `header.version(1)` after each call.
 
 Session sequences start at 1 in each direction. Reserve 2147483647 for orderly logout. Reconnect and reconcile outstanding requests before sequence exhaustion. Strings have a little-endian uint32 byte length and UTF-8 bytes. Follow the fixed block and repeating-group declarations in the published schema.
 
@@ -81,12 +85,12 @@ Select the profile assigned to the endpoint. The client principal is its canonic
 
 For MD and NR, encode the eight-byte fixed Logon block first. The Predictions maker profile uses the ten-byte block described under [RFQ market makers](#rfq-market-makers). The reset flag must be 1. The heartbeat interval must be at least three seconds. The two option masks distinguish an omitted boolean from an explicitly supplied false. Enable only options declared for the profile in the XML. NR prices use fixed dollar units. On NR, set both the presence and enabled masks for option bit 0 to request cancel-on-disconnect. Omit it or explicitly set false to let resting orders retain their normal lifetime.
 
-Clients generate encoders and decoders from the public XML and negotiate this exact version. Keep a decoder for each supported version. Incompatible layouts receive a new version or profile and a member notice before their serving endpoints change.
+Pass each frame's `version` and `blockLength` to the decoder. Use the received block length to locate the first group or variable-length field, even when you only read the original fixed fields. Incompatible layouts receive a new version or profile and a member notice before their serving endpoints change.
 
 Use sequence 1 and a sending time aligned to a whole millisecond. Join the following strings with one SOH byte (`0x01`) between fields and no trailing delimiter:
 
 1. Profile string
-2. Schema ID and version as **two** decimal strings
+2. Schema ID `3` and the version from the Logon header (`1` or `2`) as **two** decimal strings
 3. UTC sending time in `YYYYMMDD-HH:MM:SS.mmm` form
 4. `A`
 5. Decimal session sequence (`1`)
@@ -100,7 +104,7 @@ The downloadable Logon vectors include the exact signed bytes, public verificati
 
 ## Client examples
 
-The Go and C++ initiators connect to the assigned MD TLS hostname, sign Logon with a local PEM file, verify the echoed profile, request a snapshot, and print its level count and best bid and offer. The output shows price in 1/10,000 USD and quantity in 1/100 contract. Both handle TestRequest and chunked snapshots. The examples accept Ed25519 or RSA-PSS credentials. [Go source](https://docs.kalshi.com/fix/examples/market-data.go.txt) · [C++ source](https://docs.kalshi.com/fix/examples/market-data.cpp)
+The Go and C++ initiators connect to the assigned MD TLS hostname, sign Logon with a local PEM file, verify the echoed profile, and request a snapshot. They print its level count, best bid and offer, and capture time in Unix microseconds. Price is in 1/10,000 USD and quantity in 1/100 contract. Both examples default to v2. Set `KALSHI_FIX_SBE_VERSION=1` to request v1 with the same executable. The examples accept Ed25519 or RSA-PSS credentials. [Go source](https://docs.kalshi.com/fix/examples/market-data.go.txt) · [C++ source](https://docs.kalshi.com/fix/examples/market-data.cpp.txt)
 
 Generate client codecs from the downloaded XML with Real Logic SBE 1.42.1 and Java 25. The build commands assume the downloaded examples and schema are in the current directory. The C++ example requires OpenSSL 3 or newer.
 
@@ -108,7 +112,7 @@ Generate client codecs from the downloaded XML with Real Logic SBE 1.42.1 and Ja
 for language in Golang Cpp; do
   java --add-opens java.base/jdk.internal.misc=ALL-UNNAMED \
     -Dsbe.target.language="$language" -Dsbe.output.dir="generated/$language" \
-    -jar sbe-all-1.42.1.jar kalshi-fix-sbe-v1.xml
+    -jar sbe-all-1.42.1.jar kalshi-fix-sbe-v2.xml
 done
 
 mkdir -p go-client
@@ -116,7 +120,7 @@ cp -R generated/Golang/kalshi_fix_sbe go-client/
 cp market-data.go.txt go-client/main.go
 (cd go-client && go mod init example.com/fixmd && go build -o ../fixmd-go .)
 
-c++ -std=c++17 -Igenerated/Cpp $(pkg-config --cflags openssl) market-data.cpp \
+c++ -std=c++17 -Igenerated/Cpp $(pkg-config --cflags openssl) -x c++ market-data.cpp.txt \
   $(pkg-config --libs openssl) -o fixmd-cpp
 ```
 
@@ -132,9 +136,13 @@ Run either binary with the TCP destination, port, canonical key ID, private-key 
 
 ## Market data
 
-Use template 100 to request a snapshot, subscribe to updates, or unsubscribe. The optional feed selects bids, offers and trades. Books use absolute resulting sizes. A deletion means the price level has been removed. Apply all entries in template 102 in order, including any prints. Private order identity and subaccount fields are included only in the recipient's authorized view. A trades-only subscription starts without a snapshot.
+Snapshots (101), incremental refreshes (102), and snapshot chunks (106) use the same 64-bit field for the snapshot capture or source event time. Version 1 sends `entryTimeMs` in Unix milliseconds. Version 2 sends `entryTimeMicros` in Unix microseconds in its place. The fixed blocks remain 9, 8, and 33 bytes, respectively.
 
-Use template 101 as a replacement snapshot for the subscribed sides. For a larger ladder, buffer template 106 chunks belonging to the same snapshot, symbol and connection. Validate chunk index, declared total chunks, total levels and cursor. Apply the assembled ladder only after the final expected chunk arrives; discard incomplete snapshots on disconnect. Predictions' optional MDExecID identifies an exchange position and can skip values. Margin omits it. Predictions supports security-status subscriptions through templates 104 and 105. [Market data semantics](https://docs.kalshi.com/fix/market-data.md)
+An empty snapshot has `hasEntryTime = 0` and no capture time. The header’s `sendingTime` uses Unix microseconds in both versions.
+
+Use template 100 to request a snapshot, subscribe to updates, or unsubscribe. The optional feed selects bids, offers, and trades. Books use absolute resulting sizes. A deletion means the price level has been removed. Apply all entries in template 102 in order, including any prints. Private order identity and subaccount fields are included only in the recipient's authorized view. A trades-only subscription starts without a snapshot.
+
+Use template 101 as a replacement snapshot for the subscribed sides. For a larger ladder, buffer template 106 chunks belonging to the same snapshot, symbol, and connection. Validate chunk index, declared total chunks, total levels, and cursor. Apply the assembled ladder only after the final expected chunk arrives; discard incomplete snapshots on disconnect. Predictions' optional MDExecID identifies an exchange position and can skip values. Margin omits it. Predictions supports security-status subscriptions through templates 104 and 105. [Market data semantics](https://docs.kalshi.com/fix/market-data.md)
 
 ## Order entry
 
@@ -143,8 +151,10 @@ Use template 101 as a replacement snapshot for the subscribed sides. For a large
 | New, cancel, replace | 200, 201, 202 | Execution report 210, cancel reject 211, session or business reject |
 | Mass cancel | 203 | Mass-cancel report 212 and the affected orders' lifecycle reports |
 | Order-group action | 204 | Order-group response 213 or reject |
-| Authorized historical event replay | 205 | Reconstructed execution reports 210, completion 214 or refusal 215 |
+| Authorized historical event replay | 205 | Reconstructed execution reports 210, completion 214, or refusal 215 |
 | Margin unsolicited updates | — | Trading-session status 216 and corporate-action status 217 |
+
+On v2, execution reports preserve microsecond precision in `transactTimeMicros` and `expireTimeMicros`. Margin trading-session status updates also preserve it in `estimatedResumeMicros`. These fields use Unix microseconds in both versions. On v1, values are truncated to whole milliseconds.
 
 This binary profile covers ordinary order-book trading. For the optional settlement-report subscription (35=UMS) or accepting an RFQ quote by QuoteID, use the existing classic FIX sessions.
 
@@ -152,9 +162,9 @@ Predictions NR supports native Predictions shards and FCC orders on shard 4.
 Use destination 4 or let the gateway route by ticker. Execution reports for
 these orders carry `lastMarket = 4`. Margin NR uses the native Margin matcher.
 
-Ordinary new orders are limit orders. New, cancel, replace and market-scoped mass-cancel requests may select a customer account or a subaccount. Supplying both selectors on those requests is rejected. A session-scoped mass cancel uses the authenticated session and ignores both selectors. Preserve an explicitly supplied subaccount zero for market-scoped cancellation. Prices are in ten-thousandths of a US dollar. Order and fill quantities use hundredths of a contract. The order-group contractsLimit field uses whole contracts. Mass-cancel scope and response are ASCII FIX codes: market scope is byte 0x31 and session scope is byte 0x36. The market determines allowed tick and quantity increments. Average price carries a whole-dollar part and a signed fractional part at scale 10. Fees and collateral values use their schema-specific units. A pending report acknowledges processing. Use the exchange-confirmed new, replaced, canceled, rejected or fill report to decide the actual outcome. [Order entry](https://docs.kalshi.com/fix/order-entry.md) · [Order groups](https://docs.kalshi.com/fix/order-groups.md)
+Ordinary new orders are limit orders. New, cancel, replace, and market-scoped mass-cancel requests may select a customer account or a subaccount. Supplying both selectors on those requests is rejected. A session-scoped mass cancel uses the authenticated session and ignores both selectors. Preserve an explicitly supplied subaccount zero for market-scoped cancellation. Prices are in ten-thousandths of a US dollar. Order and fill quantities use hundredths of a contract. The order-group contractsLimit field uses whole contracts. Mass-cancel scope and response are ASCII FIX codes: market scope is byte 0x31 and session scope is byte 0x36. The market determines allowed tick and quantity increments. Average price carries a whole-dollar part and a signed fractional part at scale 10. Fees and collateral values use their schema-specific units. A pending report acknowledges processing. Use the exchange-confirmed new, replaced, canceled, rejected, or fill report to decide the actual outcome. [Order entry](https://docs.kalshi.com/fix/order-entry.md) · [Order groups](https://docs.kalshi.com/fix/order-groups.md)
 
-New, replace, cancel and mass-cancel requests require a nonempty `clOrdId` for response correlation. A single cancel or replace also requires `origClOrdId` for the order being changed, including a replacement that supplies an exchange `orderId`. On Predictions, a supplied `maxExecutionCost` must be positive. Leave `execInst` empty or send the exact single instruction `6` for post-only or `E` for reduce-only, subject to the product and time-in-force rules. For a standard limit new order, the matching engine rejects a GTD deadline at or before its processing time, before matching against resting liquidity. Send `timeInForce='3'` for immediate-or-cancel execution. A GTD replacement requires a future deadline. Each replacement requires both quantity and price. Repeat the current value of each field you want to keep. A supplied price, including zero, is subject to the market’s price rules.
+New, replace, cancel, and mass-cancel requests require a nonempty `clOrdId` for response correlation. A single cancel or replace also requires `origClOrdId` for the order being changed, including a replacement that supplies an exchange `orderId`. On Predictions, a supplied `maxExecutionCost` must be positive. Leave `execInst` empty or send the exact single instruction `6` for post-only or `E` for reduce-only, subject to the product and time-in-force rules. For a standard limit new order, the matching engine rejects a GTD deadline at or before its processing time, before matching against resting liquidity. Send `timeInForce='3'` for immediate-or-cancel execution. A GTD replacement requires a future deadline. Each replacement requires both quantity and price. Repeat the current value of each field you want to keep. A supplied price, including zero, is subject to the market’s price rules.
 
 Session-wide mass cancel uses the same shard fanout as classic FIX. A cancel can complete on some shards while another is unavailable, and a previously submitted order can still be in flight. If an orderly binary listener drain interrupts the request, the gateway stops sending it to further shards. After a disconnect without a confirmed mass-cancel report, reconcile surviving orders before retrying or resuming trading.
 
@@ -172,9 +182,9 @@ Both MD and NR reset their FIX sequence numbers to 1 on reconnect. Recover a boo
 
 ## RFQ market makers
 
-On an enabled Predictions maker route, connect to the assigned binary destination for `KalshiRFQ`. Send `MakerRFQLogon` (template 10) with profile 5, reset flag 1 and a heartbeat of at least three seconds. The option masks use bit 9 for whole RFQ batches and bit 10 to receive account execution reports while continuing to quote. Bits 0–6 carry the ordinary disconnect and execution-report options listed in the schema. A maker that enables bit 10 must enable bit 1 to skip pending reports and leave cancel-on-disconnect (bit 0) disabled. Set both the presence and value bits for each enabled option.
+On an enabled Predictions maker route, connect to the assigned binary destination for `KalshiRFQ`. Send `MakerRFQLogon` (template 10) with profile 5, reset flag 1, and a heartbeat of at least three seconds. The option masks use bit 9 for whole RFQ batches and bit 10 to receive account execution reports while continuing to quote. Bits 0–6 carry the ordinary disconnect and execution-report options listed in the schema. A maker that enables bit 10 must enable bit 1 to skip pending reports and leave cancel-on-disconnect (bit 0) disabled. Set both the presence and value bits for each enabled option.
 
-Append two unsigned bytes to those eight option bytes, first the shard factor (1–100), then the shard key (0 through factor minus one). Use `1, 0` for an unsharded session. Sign the usual Logon fields with the profile token `kalshi.fix.sbe.predictions.rfq` and the SHA-256 digest of **all ten fixed bytes**. For example, an unsharded maker with a 30-second heartbeat and whole-batch delivery signs the fixed bytes `05 01 1e 00 00 02 00 02 01 00`. Check the options, shard and identities echoed by `MakerRFQLogonAck` (template 11) before quoting.
+Append two unsigned bytes to those eight option bytes, first the shard factor (1–100), then the shard key (0 through factor minus one). Use `1, 0` for an unsharded session. Sign the usual Logon fields with the profile token `kalshi.fix.sbe.predictions.rfq` and the SHA-256 digest of **all ten fixed bytes**. For example, an unsharded maker with a 30-second heartbeat and whole-batch delivery signs the fixed bytes `05 01 1e 00 00 02 00 02 01 00`. Check the options, shard, and identities echoed by `MakerRFQLogonAck` (template 11) before quoting.
 
 | Maker action or delivery | Client template | Gateway template |
 | - | - | - |
@@ -186,9 +196,11 @@ Append two unsigned bytes to those eight option bytes, first the shard factor (1
 | Confirm the winning batch quote | 305 | 318 |
 | Receive authorized account execution reports with listener option bit 10 | | 210 |
 
-Prices and target costs use ten-thousandths of one US dollar. Quantities use hundredths of a contract. Optional numeric nulls distinguish omitted fields from zero, including `allowedLegMisses`. The schema specifies the order of repeating groups and length-prefixed UTF-8 fields. Supply the server RFQ ID when withdrawing or confirming an individual quote to use the RFQ-ID-aware path. On a quote-timeout rejection, template 312 or 317 may include `retryAfterSeconds`, the number of seconds to wait before quoting again. The existing maker permissions, subaccount restrictions, creator visibility and shard selection apply to binary sessions.
+On v2, RFQ requests, batch requests, and initial quote acknowledgments preserve microsecond precision in `transactTimeMicros`. The field uses Unix microseconds in both versions.
 
-Requester creation, cancellation and acceptance of an individual RFQ use REST or classic `KalshiRT`. Batch requesters create and accept over REST. Maker sessions are nonpersistent and start a fresh sequence on reconnect. See [RFQ messages and business semantics](https://docs.kalshi.com/fix/rfq-messages.md).
+Prices and target costs use ten-thousandths of one US dollar. Quantities use hundredths of a contract. Optional numeric nulls distinguish omitted fields from zero, including `allowedLegMisses`. The schema specifies the order of repeating groups and length-prefixed UTF-8 fields. Supply the server RFQ ID when withdrawing or confirming an individual quote to use the RFQ-ID-aware path. On a quote-timeout rejection, template 312 or 317 may include `retryAfterSeconds`, the number of seconds to wait before quoting again. The existing maker permissions, subaccount restrictions, creator visibility, and shard selection apply to binary sessions.
+
+Requester creation, cancellation, and acceptance of an individual RFQ use REST or classic `KalshiRT`. Batch requesters create and accept over REST. Maker sessions are nonpersistent and start a fresh sequence on reconnect. See [RFQ messages and business semantics](https://docs.kalshi.com/fix/rfq-messages.md).
 
 
 This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

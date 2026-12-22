@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/portfolio/get-balance
-lastmod: 2026-12-20T22:04:22.694Z
+lastmod: 2026-12-21T22:39:33.618Z
 ---
 ---
 agent:

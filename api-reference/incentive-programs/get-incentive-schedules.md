@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/incentive-programs/get-incentive-schedules
-lastmod: 2026-12-20T22:04:24.292Z
+lastmod: 2026-12-21T22:39:35.243Z
 ---
 ---
 agent:
@@ -142,7 +142,7 @@ components:
         source:
           type: string
           description: >-
-            The job that publishes the schedule. With the series, event and
+            The job that publishes the schedule. With the series, event, and
             type, it identifies the schedule.
         reward:
           type: integer

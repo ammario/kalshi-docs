@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix/authentication
-lastmod: 2026-12-08T23:31:50.648Z
+lastmod: 2026-12-21T22:39:41.027Z
 ---
 ---
 agent:
@@ -137,7 +137,7 @@ Use one active FIX connection per API key. If Logon is rejected, inspect Text (`
 | Text (58) | Meaning |
 | - | - |
 | `API key does not have read scope` | Every FIX session needs an API key with the read scope. |
-| `API key does not have write scope` | Order entry, RFQ, drop copy and post-trade sessions also need a key that can trade. KalshiNR/RT listener sessions and `KalshiMD` need only the read scope. |
+| `API key does not have write scope` | Order entry, RFQ, drop copy, and post-trade sessions also need a key that can trade. KalshiNR/RT listener sessions and `KalshiMD` need only the read scope. |
 | `API usage level is not allowed for FIX` | The account is below the Premier tier on this exchange. Event-contract and Perps FIX each check their own tier. |
 | `FIX retransmission mode not allowed.` | The account is not enabled for `KalshiRT` or `KalshiPT`. Contact [institutional@kalshi.com](mailto:institutional@kalshi.com). |
 | `User is not allowed to use FIX` | The account cannot use FIX. Contact support. |

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin/price-banding
-lastmod: 2026-12-15T23:03:24.476Z
+lastmod: 2026-12-21T22:39:41.027Z
 ---
 ---
 agent:
@@ -41,7 +41,7 @@ Applies in a [pre-open session](https://docs.kalshi.com/margin.md#trading-sessio
 **Notes**
 
 * Unless the opposite side is empty, the book band limits only orders that cross the market. The fair-value band limits how high a bid and how low an ask may be; it never rejects a bid below it or an ask above it.
-* Resting orders are not canceled when the book, fair-value or pre-open bands move. The overnight settlement band cancels resting orders outside it when it takes effect or moves.
+* Resting orders are not canceled when the book, fair-value, or pre-open bands move. The overnight settlement band cancels resting orders outside it when it takes effect or moves.
 * A price that is zero or not on the market's tick also returns `invalid_price` (message `invalid price`), so check the price against `tick_size` before assuming a band rejected it.
 * An amend that only raises the quantity is checked too, at the order's current price.
 * Liquidations and fired exit triggers are placed by the exchange and must be able to cross a thin book, so they are not subject to the book band. Outside a pre-open session they remain subject to the fair-value and overnight settlement bands.

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/markets/create-concert-cancellation-market
-lastmod: 2026-12-20T22:04:24.106Z
+lastmod: 2026-12-21T22:39:35.050Z
 ---
 ---
 agent:
@@ -19,7 +19,7 @@ agent:
 > Returns the cover market on whether a concert is called off,
 creating it if it doesn't exist yet. A market is defined by the show
 (`jambase_event_id`), the date it is scheduled for and the `cover`:
-`postponed`, `cancelled` or `either`. The same request always returns
+`postponed`, `cancelled`, or `either`. The same request always returns
 the same market, so call this before sending an RFQ for a market you
 haven't seen. `created` tells you whether the market is new.
 
@@ -128,7 +128,7 @@ paths:
 
         (`jambase_event_id`), the date it is scheduled for and the `cover`:
 
-        `postponed`, `cancelled` or `either`. The same request always returns
+        `postponed`, `cancelled`, or `either`. The same request always returns
 
         the same market, so call this before sending an RFQ for a market you
 
@@ -314,7 +314,7 @@ components:
           of the scheduled start, is not a postponement, even when it falls
           on the next calendar day (11:30 PM moved to 12:30 AM). A
           cancellation alone doesn't count: a show that is canceled and not
-          postponed resolves to No, and one that is canceled, reinstated and
+          postponed resolves to No, and one that is canceled, reinstated, and
           then postponed was postponed.
         - `cancelled`: Yes when the show is canceled, including after a
           postponement.

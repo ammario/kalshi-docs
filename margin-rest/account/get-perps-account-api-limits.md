@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/account/get-perps-account-api-limits
-lastmod: 2026-12-20T22:04:25.376Z
+lastmod: 2026-12-21T22:39:36.105Z
 ---
 ---
 agent:

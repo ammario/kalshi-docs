@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/live-data/get-weather-index
-lastmod: 2026-12-20T22:04:23.923Z
+lastmod: 2026-12-21T22:39:34.849Z
 ---
 ---
 agent:

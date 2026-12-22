@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/websockets/orderbook-updates
-lastmod: 2026-12-08T20:32:04.607Z
+lastmod: 2026-12-21T22:39:41.027Z
 ---
 ---
 agent:
@@ -24,7 +24,7 @@ agent:
   - Use `market_ticker` (string) for a single market
   - Use `market_tickers` (array of strings) for multiple markets
   - A first `subscribe` without a market returns error code 2. On an existing subscription, a repeated `subscribe` checks `update_interval_ms` before the market: an invalid value returns error code 29 and a valid value that differs from the existing interval returns error code 11, whether or not a market is named. A repeated `subscribe` with the existing interval, or an `update_subscription`, without a market returns error code 14. These channel rules apply to commands that pass command validation; a command that fails validation returns that validation error instead (see the error code table)
-  - `market_id`/`market_ids` are not supported for this channel and never select a market. A first `subscribe` that gives only `market_id`/`market_ids` is acknowledged with `subscribed` but receives no snapshots or deltas. On an existing subscription, a `subscribe`, `add_markets` or `delete_markets` that gives only IDs returns `ok` and changes nothing, so the markets already subscribed keep streaming; `get_snapshot` with only IDs returns error code 14
+  - `market_id`/`market_ids` are not supported for this channel and never select a market. A first `subscribe` that gives only `market_id`/`market_ids` is acknowledged with `subscribed` but receives no snapshots or deltas. On an existing subscription, a `subscribe`, `add_markets`, or `delete_markets` that gives only IDs returns `ok` and changes nothing, so the markets already subscribed keep streaming; `get_snapshot` with only IDs returns error code 14
 - Sends `orderbook_snapshot` first, then incremental `orderbook_delta` updates
 - Supports `update_subscription` with `add_markets` / `delete_markets` / `get_snapshot` actions
 - `get_snapshot` returns an `orderbook_snapshot` for the requested `market_tickers` without changing the subscribed markets. Apply every returned snapshot as a replacement for that market's local book
@@ -45,7 +45,7 @@ These guarantees apply to subscriptions created in real-time mode (the initial `
 **Conflated updates (opt-in):**
 - Set `update_interval_ms` to `100` or `1000` on the initial `subscribe` to receive conflated updates instead of one `orderbook_delta` per change. Omit it or set it to `0` for real-time updates, the default
 - Each window produces one `orderbook_delta` per changed price level, carrying the net held change at that level. Levels whose held changes cancel out are skipped. Apply every delta in sequence to account for those changes exactly
-- Each window's flush is scheduled one interval after that window's first held change; processing and transport latency are additional. `clock`, `ts` and `ts_ms` are those of the latest change included in each delta
+- Each window's flush is scheduled one interval after that window's first held change; processing and transport latency are additional. `clock`, `ts`, and `ts_ms` are those of the latest change included in each delta
 - A conflated delta's `clock` describes that price level's latest included change, not the completeness of the whole book. Clocks can decrease between messages, including when an immediate own-order update overtakes a held public update. Do not discard a delta because its clock is lower than a previously received clock
 - Updates to your own orders bypass the interval, with the usual `client_order_id` and `subaccount` annotations when available. For a subaccount-restricted key, this applies only to orders within that restriction. Changes to other participants' orders, including liquidity your trades consume, are held like other public changes
 - Snapshots bypass the interval and replace any unsent held changes for their market. Always replace your local book with a received snapshot before applying subsequent deltas for that market
@@ -77,7 +77,7 @@ description: >
     - Use `market_ticker` (string) for a single market
     - Use `market_tickers` (array of strings) for multiple markets
     - A first `subscribe` without a market returns error code 2. On an existing subscription, a repeated `subscribe` checks `update_interval_ms` before the market: an invalid value returns error code 29 and a valid value that differs from the existing interval returns error code 11, whether or not a market is named. A repeated `subscribe` with the existing interval, or an `update_subscription`, without a market returns error code 14. These channel rules apply to commands that pass command validation; a command that fails validation returns that validation error instead (see the error code table)
-    - `market_id`/`market_ids` are not supported for this channel and never select a market. A first `subscribe` that gives only `market_id`/`market_ids` is acknowledged with `subscribed` but receives no snapshots or deltas. On an existing subscription, a `subscribe`, `add_markets` or `delete_markets` that gives only IDs returns `ok` and changes nothing, so the markets already subscribed keep streaming; `get_snapshot` with only IDs returns error code 14
+    - `market_id`/`market_ids` are not supported for this channel and never select a market. A first `subscribe` that gives only `market_id`/`market_ids` is acknowledged with `subscribed` but receives no snapshots or deltas. On an existing subscription, a `subscribe`, `add_markets`, or `delete_markets` that gives only IDs returns `ok` and changes nothing, so the markets already subscribed keep streaming; `get_snapshot` with only IDs returns error code 14
   - Sends `orderbook_snapshot` first, then incremental `orderbook_delta` updates
 
   - Supports `update_subscription` with `add_markets` / `delete_markets` /
@@ -143,7 +143,7 @@ description: >
   skipped. Apply every delta in sequence to account for those changes exactly
 
   - Each window's flush is scheduled one interval after that window's first held
-  change; processing and transport latency are additional. `clock`, `ts` and
+  change; processing and transport latency are additional. `clock`, `ts`, and
   `ts_ms` are those of the latest change included in each delta
 
   - A conflated delta's `clock` describes that price level's latest included

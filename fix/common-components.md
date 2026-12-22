@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix/common-components
-lastmod: 2026-12-08T23:31:50.648Z
+lastmod: 2026-12-21T22:15:52.760Z
 ---
 ---
 agent:
@@ -45,7 +45,7 @@ Every FIX message begins with the following fields:
 | 52 | SendingTime | UTCTimestamp | Y | Time the message was sent, in UTC. Format: `YYYYMMDD-HH:MM:SS.mmm`. Must be within 120 seconds of server time. On an established session a message outside that window is rejected (`SessionRejectReason=10`) and the server then logs the session out; a Logon outside it fails as described in [Authentication](https://docs.kalshi.com/fix/authentication.md#signature-generation). The check is not applied to messages received while the server is waiting for a retransmission it requested from you. |
 | 43 | PossDupFlag | Boolean | N | `Y` if the message is a possible duplicate of a previously sent message (used during retransmission). |
 | 97 | PossResend | Boolean | N | `Y` if the message may contain information that has already been sent under a different sequence number. |
-| 122 | OrigSendingTime | UTCTimestamp | N | Original SendingTime of a message being resent. Required when `PossDupFlag=Y`. |
+| 122 | OrigSendingTime | UTCTimestamp | N | Required when `PossDupFlag=Y`. On resend, Kalshi copies the original `SendingTime` (52) verbatim. Accept fractional seconds and whole seconds, including messages stored while `KalshiRT` or `KalshiPT` was disconnected. |
 
 ## Standard Trailer
 

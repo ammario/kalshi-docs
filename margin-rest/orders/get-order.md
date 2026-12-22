@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/orders/get-order
-lastmod: 2026-12-20T22:04:25.503Z
+lastmod: 2026-12-21T22:39:36.244Z
 ---
 ---
 agent:
@@ -126,11 +126,11 @@ components:
           minimum: 0
           maximum: 63
           description: >-
-            Present when cancel, amend and decrease can target the order by
+            Present when cancel, amend, and decrease can target the order by
             subaccount number, 0 for the primary subaccount or 1-63 for a
             numbered subaccount. Pass it as the `subaccount` query parameter on
             those calls. Omitted otherwise, for example for managed isolated,
-            ISV and swaps orders.
+            ISV, and swaps orders.
         client_order_id:
           type: string
         ticker:

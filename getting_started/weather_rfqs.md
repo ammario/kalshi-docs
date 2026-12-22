@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/weather_rfqs
-lastmod: 2026-12-08T18:56:50.844Z
+lastmod: 2026-12-21T22:39:41.027Z
 ---
 ---
 agent:
@@ -27,7 +27,7 @@ Weather cover markets let you trade the weather at a point you choose: a latitud
 ## Flow
 
 1. Check what can be created with [Get Weather Point Market Availability](https://docs.kalshi.com/api-reference/markets/get-weather-point-market-availability.md).
-2. Call [Create Weather Point Market](https://docs.kalshi.com/api-reference/markets/create-weather-point-market.md) with the location, window and threshold. It returns the `market_ticker`, creating the market if it doesn't exist yet.
+2. Call [Create Weather Point Market](https://docs.kalshi.com/api-reference/markets/create-weather-point-market.md) with the location, window, and threshold. It returns the `market_ticker`, creating the market if it doesn't exist yet.
 3. Send an RFQ for that ticker with `POST /communications/rfqs`.
 4. Makers quote, you accept one side, and the maker confirms. This part is the same as for any other RFQ.
 5. The market closes when its window ends. Settlement is expected about two hours later.
@@ -58,7 +58,7 @@ A window can span a clock change, and its length is the time that actually passe
 
 One market can be described by more than one request. The window is the same span of time whatever zone it is requested in, so 11pm to 3am in `America/New_York` (two dates) and 8pm to midnight in `America/Los_Angeles` (one date) return the same market.
 
-A market is described in the time zone of its location, not of the request. Kalshi finds the IANA zone of the market's point and writes the title, `rules_primary` and the market's local dates and hours in it, so that market for a point in Portland, Oregon reads 8pm to midnight Pacific whichever of the two requests created it: `Rain hours near Portland, OR (45.523°N, 122.676°W) on Thu, Nov 19, 2026, 8pm–12am PST`. Titles and rules give the weekday and, after each time, the zone abbreviation in force then (`from 10pm PST Thu, Nov 19 to 2am PST Fri, Nov 20, 2026`), and `rules_primary` also gives the IANA zone: `from 8pm to 12am PST (America/Los_Angeles) starting Thu, Nov 19, 2026`. On a night clocks change the two times carry different abbreviations (`11pm EDT` to `3am EST`), which is also what tells apart the two 1ams of the night clocks fall back. Don't read a window out of this text: the ticker gives it exactly.
+A market is described in the time zone of its location, not of the request. Kalshi finds the IANA zone of the market's point and writes the title, `rules_primary`, and the market's local dates and hours in it, so that market for a point in Portland, Oregon reads 8pm to midnight Pacific whichever of the two requests created it: `Rain hours near Portland, OR (45.523°N, 122.676°W) on Thu, Nov 19, 2026, 8pm–12am PST`. Titles and rules give the weekday and, after each time, the zone abbreviation in force then (`from 10pm PST Thu, Nov 19 to 2am PST Fri, Nov 20, 2026`), and `rules_primary` also gives the IANA zone: `from 8pm to 12am PST (America/Los_Angeles) starting Thu, Nov 19, 2026`. On a night clocks change the two times carry different abbreviations (`11pm EDT` to `3am EST`), which is also what tells apart the two 1ams of the night clocks fall back. Don't read a window out of this text: the ticker gives it exactly.
 
 The limits on a window's dates go by the location's zone too:
 
@@ -159,9 +159,9 @@ A ticker fully defines its market, so a maker can tell what an RFQ is for from t
 | Window length | `24H` | Hours in the window, as they pass: 1 to 25 |
 | Threshold | `G2` | `G` greater than, `L` less than, `B` between with the two values joined by `_` (`B1_4`). A leading `M` marks a negative value (`LM5` is below -5) |
 
-The window segments are the same for a window on one local day and one that crosses local midnight: the ticker gives the start in UTC and the length, never a local date. The first four segments are the event ticker. One event holds every threshold requested for the same variable, point and window, up to a limit on markets per event (currently 40, which may change).
+The window segments are the same for a window on one local day and one that crosses local midnight: the ticker gives the start in UTC and the length, never a local date. The first four segments are the event ticker. One event holds every threshold requested for the same variable, point, and window, up to a limit on markets per event (currently 40, which may change).
 
-Threshold values in the ticker are in the variable's threshold unit, so `KXRFQRAIN-…-G25` is more than 0.25 inch. The market's `floor_strike` and `cap_strike` give the same thresholds in display units (0.25 for that market), and `rules_primary` states the location, the local window and the comparison in words.
+Threshold values in the ticker are in the variable's threshold unit, so `KXRFQRAIN-…-G25` is more than 0.25 inch. The market's `floor_strike` and `cap_strike` give the same thresholds in display units (0.25 for that market), and `rules_primary` states the location, the local window, and the comparison in words.
 
 ## Finding these markets
 
@@ -246,7 +246,7 @@ An abbreviated example (a real response has one point per threshold):
 
 * `yes_probability` (0 to 1) is the chance this exact market settles Yes, computed with the market's own settlement rules: an hour counts as rainy at 0.01 inch or more, totals are rounded to hundredths of an inch, `greater` is strictly above, `less` is strictly below and `between` is inclusive.
 * `exceedances` carry selected fields of the provider responses behind that number. Each point is the probability that the value is at least `threshold`. For `calculation: "hourly"`, `threshold` is a number of hours and `parameter_max` is the amount, in `unit`, that makes an hour count. For `calculation: "aggregation"`, `threshold` is a total in `unit`.
-* `source_model`, `ensemble_init_time` and `ensemble_members` say what the probability is based on. For a forecast they identify the run, so you can tell when it has updated. For windows priced from climatology, `source_model` is `climatology` and the other two can be empty strings.
+* `source_model`, `ensemble_init_time`, and `ensemble_members` say what the probability is based on. For a forecast they identify the run, so you can tell when it has updated. For windows priced from climatology, `source_model` is `climatology` and the other two can be empty strings.
 
 **Which markets.** Rain markets only (`KXRFQRAINHOURS` and `KXRFQRAIN`). The market must exist and its window must not have ended.
 
@@ -276,7 +276,7 @@ The create endpoint is charged against your write [rate limit](https://docs.kals
 | 400 | `missing_parameters` | A required field is missing or empty |
 | 400 | `invalid_parameters` | The request can't define a market: an hour or threshold out of range, an `end_date` other than `date` or the day after it, a window across midnight, in your `timezone` or the location's, longer than 24 hours, a location outside coverage, an unknown time zone, a window that has ended, or one that starts more than 365 days out |
 | 409 | `weather_point_market_unavailable` | Valid, but not offered: the variable isn't offered at that location, the point is over open water or outside US land, the window starts in less than 6 hours (15 minutes on demo), the market's window crosses midnight in the location's time zone where availability returns `max_window_days: 1` (see [the market's own time zone](#the-markets-own-time-zone)), the location's time zone can't be determined, or weather markets are switched off |
-| 429 | `weather_point_market_limit_exceeded` | A creation limit was reached: the limit on new weather markets your account may create in a rolling 24 hours, or the limit on markets for one variable, point and window (currently 40, which may change; when it is reached, `details` names the event and how many markets it has). A request that returns an existing market (`created: false`) never counts toward your account's limit and is answered even when you are at it. Retrying at once doesn't help |
+| 429 | `weather_point_market_limit_exceeded` | A creation limit was reached: the limit on new weather markets your account may create in a rolling 24 hours, or the limit on markets for one variable, point, and window (currently 40, which may change; when it is reached, `details` names the event and how many markets it has). A request that returns an existing market (`created: false`) never counts toward your account's limit and is answered even when you are at it. Retrying at once doesn't help |
 | 429 | `too_many_requests` | Your API rate limit |
 
 The specific reason is in the error's `details` when there is one; a rate-limit error can come without it.

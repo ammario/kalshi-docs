@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix/rfq-messages
-lastmod: 2026-12-08T23:31:50.648Z
+lastmod: 2026-12-21T22:39:41.027Z
 ---
 ---
 agent:
@@ -40,7 +40,7 @@ RFQ functionality involves two types of participants connecting via different FI
 >
 > RFQ Creators use the KalshiRT endpoint (same as order entry), which provides message persistence and retransmission support. Market Makers use the KalshiRFQ endpoint to receive RFQ broadcasts and submit quotes.
 
-Predictions makers can also use the [binary FIX maker profile](https://docs.kalshi.com/fix/binary-data.md#rfq-market-makers) on an enabled route. It carries individual and batch RFQ broadcasts, quotes, withdrawals, confirmations and their status reports.
+Predictions makers can also use the [binary FIX maker profile](https://docs.kalshi.com/fix/binary-data.md#rfq-market-makers) on an enabled route. It carries individual and batch RFQ broadcasts, quotes, withdrawals, confirmations, and their status reports.
 
 ## Message Flow
 
@@ -132,7 +132,7 @@ This message is used bidirectionally:
 ### Exchange → Market Maker (RFQ Notification)
 
 The exchange builds this message with the same structure market makers must parse:
-`55`, `38`, `152`, `60` and the nested `453=NoPartyIDs` group are members of the
+`55`, `38`, `152`, `60`, and the nested `453=NoPartyIDs` group are members of the
 `146=NoRelatedSym` group, and the MVE tags sit in the message body.
 
 **Message body**
@@ -274,7 +274,7 @@ A session that logs on with `BestQuoteOnly<21036>=Y` receives only the best quot
 * **Ranking:** each side is ranked on its own price. The highest price is best, then the earliest quote at that price: the quote an AcceptQuote on that side fills.
 * **What a Quote carries:** only the sides its quote is best on: `BidPx<132>` and `BidSize<134>` for Yes, `OfferPx<133>` and `OfferSize<135>` for No. A quote that is best on both sides carries both. A side it does not carry is left out, not sent as 0, even when the quote has a price there.
 * **When a Quote is sent:** each time a different quote becomes best on a side: a better quote arrives, the best is cancelled or stops quoting that side (the next best is sent, even at a worse price), or the best maker replaces its quote (a new `QuoteId<117>`, even at the same price). Changes below the best send nothing.
-* **Keeping track:** for each `QuoteReqId<131>`, keep one best per side: its `QuoteId<117>`, price and size. A Quote replaces the best on each side it carries and leaves the other side alone. Apply Quotes in MsgSeqNum order: `TransactTime<60>` is the quote's creation time and can go backwards.
+* **Keeping track:** for each `QuoteReqId<131>`, keep one best per side: its `QuoteId<117>`, price, and size. A Quote replaces the best on each side it carries and leaves the other side alone. Apply Quotes in MsgSeqNum order: `TransactTime<60>` is the quote's creation time and can go backwards.
 * **Which quote to accept:** the Yes best with `Side<54>=2`, the No best with `Side<54>=1`. They can be different quotes.
 * **Nothing left:** once no open quote has a price on a side, its last best is sent again with size 0: nothing is left to accept there. A quote that was the last best on both sides is sent once, with both sizes 0.
 * **Accept and close:** nothing extra is sent; AcceptQuoteStatus (35=UC) and the usual close messages end the RFQ. A Quote can arrive just after the close; ignore it.

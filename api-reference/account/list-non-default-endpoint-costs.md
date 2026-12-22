@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/account/list-non-default-endpoint-costs
-lastmod: 2026-12-20T22:04:23.741Z
+lastmod: 2026-12-21T22:39:34.666Z
 ---
 ---
 agent:

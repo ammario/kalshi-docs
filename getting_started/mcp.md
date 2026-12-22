@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/mcp
-lastmod: 2026-12-03T01:55:43.654Z
+lastmod: 2026-12-21T22:39:41.027Z
 ---
 ---
 agent:
@@ -18,7 +18,7 @@ agent:
 
 > Connect your AI assistant to Kalshi to explore prediction markets and perps, read your portfolio, and manage price alerts.
 
-Kalshi's hosted connector lets your AI assistant find prediction markets and perps, read prices, market rules and orderbooks, and open markets on Kalshi. Connect your account to read your portfolio and manage price alerts.
+Kalshi's hosted connector lets your AI assistant find prediction markets and perps, read prices, market rules, and orderbooks, and open markets on Kalshi. Connect your account to read your portfolio and manage price alerts.
 
 ## Connect your assistant
 

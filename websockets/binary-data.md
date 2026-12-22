@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/websockets/binary-data
-lastmod: 2026-12-01T05:02:26.798Z
+lastmod: 2026-12-21T22:39:41.027Z
 ---
 ---
 agent:
@@ -18,13 +18,13 @@ agent:
 
 > Receive Predictions market data and trading updates in Simple Binary Encoding (SBE) format.
 
-The Predictions Trade API WebSocket supports Simple Binary Encoding (SBE) for market data, private trading updates, RFQs, and reference prices. JSON is the default. You can generate native codecs from the [SBE XML schema](https://docs.kalshi.com/websockets/kalshi-predictions-sbe-v1.xml).
+The Predictions Trade API WebSocket supports Simple Binary Encoding (SBE) for market data, private trading updates, RFQs, and reference prices. JSON is the default. Generate codecs from the XML for the version you request.
 
 For perpetual futures, use the [Margin WebSocket schema and subprotocol](https://docs.kalshi.com/margin-ws/websockets/binary-data.md).
 
 ## Connect
 
-Offer `kalshi.predictions.sbe.v1` in the `Sec-WebSocket-Protocol` header when opening the connection. Sign the request with your API key using the path for the endpoint.
+Sign the request with your API key using the path for the endpoint. Offer `kalshi.predictions.sbe.v1` for [v1](https://docs.kalshi.com/websockets/kalshi-predictions-sbe-v1.xml) or `kalshi.predictions.sbe.v2` for [v2](https://docs.kalshi.com/websockets/kalshi-predictions-sbe-v2.xml) in the `Sec-WebSocket-Protocol` header. If you offer both, Kalshi selects the first supported version in your list.
 
 | Predictions endpoint | Signing path | Available binary channels |
 | - | - | - |
@@ -32,7 +32,7 @@ Offer `kalshi.predictions.sbe.v1` in the `Sec-WebSocket-Protocol` header when op
 | Fill and order updates | `GET /trade-api/ws/v2` | `fill` and `user_orders` |
 | External feeds | `GET /trade-api/v2/external-feeds` | `cfbenchmarks_value`, `cfbenchmarks_value_5hz`, and `pyth_value` |
 
-Before subscribing, verify that the HTTP 101 response returns `Sec-WebSocket-Protocol: kalshi.predictions.sbe.v1`. For a JSON connection, omit the subprotocol. See [API environments and endpoints](https://docs.kalshi.com/getting_started/api_environments.md) and the [WebSocket authentication example](https://docs.kalshi.com/getting_started/quick_start_websockets.md).
+Before subscribing, verify the selected subprotocol in the HTTP 101 response. Omit the subprotocol for JSON. See [API environments and endpoints](https://docs.kalshi.com/getting_started/api_environments.md) and the [WebSocket authentication example](https://docs.kalshi.com/getting_started/quick_start_websockets.md).
 
 ## Supported channels
 
@@ -42,11 +42,11 @@ Before subscribing, verify that the HTTP 101 response returns `Sec-WebSocket-Pro
 | `trade` | 4 | Public trade |
 | `ticker` | 5 | Market statistics, including requested initial ticker snapshots |
 | `fill` | 6 | Your executions, including fee and post-fill position |
-| `user_orders` | 7 | Your order status, quantities, costs and timestamps |
+| `user_orders` | 7 | Your order status, quantities, costs, and timestamps |
 | `market_positions` | 8 | Your current market positions and costs |
 | `order_group_updates` | 9 | Your order-group state and contract limits |
 | `communications` | 16–27 | Individual and batch RFQ and quote events, including best quotes |
-| `cfbenchmarks_value` | 32 | CF Benchmarks index value, averages and upstream frame |
+| `cfbenchmarks_value` | 32 | CF Benchmarks index value, averages, and upstream frame |
 | `cfbenchmarks_value_5hz` | 33 | CF Benchmarks 5 Hz tick and upstream frame |
 | `pyth_value` | 34 | Pyth price or yield with source and receipt times |
 
@@ -65,9 +65,9 @@ Compression is negotiated independently using `permessage-deflate`. When enabled
 
 ## Decode a message
 
-Each message starts with an eight-byte, little-endian header containing `blockLength`, `templateId`, `schemaId`, and `version`, in that order. Each field is an unsigned 16-bit integer. Schema ID and version are both `1`. Select the decoder by template ID and pass it the received block length and version. Repeating groups and variable-length fields follow the fixed block in schema order.
+Each message starts with an eight-byte, little-endian header containing `blockLength`, `templateId`, `schemaId`, and `version`, in that order. Each field is an unsigned 16-bit integer. Predictions uses schema ID `1`. Every binary message uses the version selected at connection time. Pass the received version and block length to the matching decoder.
 
-The delivery fields occupy the first 32 bytes after the header in every v1 template.
+The delivery fields occupy the first 32 bytes after the header in every template.
 
 | Field | Type | Meaning |
 | - | - | - |
@@ -76,7 +76,19 @@ The delivery fields occupy the first 32 bytes after the header in every v1 templ
 | `sendingTsMs` | int64 | Server send time in Unix milliseconds |
 | `requestId` | uint64 | Command ID for a response such as a requested book snapshot. Zero can mean an absent ID or an explicit zero. Use a nonzero ID for correlation. |
 
-Published v1 layouts are stable. Additional channels can introduce new template IDs. An incompatible layout requires a new schema and subprotocol.
+### Timestamp precision
+
+Both versions use the same field IDs, offsets, and block lengths. Decode these fields using the version selected for the current connection, including after a reconnect.
+
+| Message (template) | v1 · Unix milliseconds | v2 · Unix microseconds |
+| - | - | - |
+| Public and owner order book deltas (2, 3) | `updatedTsMs` | `updatedTsMicros` |
+| Ticker (5) | `eventTsMs` | `eventTsMicros` |
+| User order (7) | `createdTsMs` | `createdTsMicros` |
+| User order (7) | `lastUpdatedTsMs` | `lastUpdatedTsMicros` |
+| User order (7) | `expirationTsMs` | `expirationTsMicros` |
+
+Public and owner order book deltas (templates 2 and 3) have fixed blocks of 75 and 83 bytes, respectively, in both versions. `sendingTsMs` and trade `eventTsMs` stay in milliseconds.
 
 ### Field conventions
 
@@ -102,7 +114,7 @@ from decimal import Decimal
 
 import websockets
 
-PROTOCOL = "kalshi.predictions.sbe.v1"
+PROTOCOL = "kalshi.predictions.sbe.v2"
 URL = "wss://external-api-ws.kalshi.com/trade-api/ws/v2"
 
 
@@ -111,7 +123,7 @@ async def watch_trades(auth_headers, ticker):
         URL, additional_headers=auth_headers, subprotocols=[PROTOCOL]
     ) as ws:
         if ws.subprotocol != PROTOCOL:
-            raise RuntimeError("Kalshi did not negotiate Predictions SBE v1")
+            raise RuntimeError("Kalshi did not negotiate Predictions SBE v2")
         await ws.send(json.dumps({
             "id": 1, "cmd": "subscribe",
             "params": {"channels": ["trade"], "market_ticker": ticker},
@@ -127,7 +139,7 @@ async def watch_trades(auth_headers, ticker):
             if len(message) < 8:
                 raise ValueError("Incomplete SBE header")
             block_length, template_id, schema_id, version = struct.unpack_from("<4H", message)
-            if schema_id != 1 or version != 1:
+            if schema_id != 1 or version != 2:
                 raise ValueError("Unexpected SBE schema")
             if template_id != 4:
                 continue

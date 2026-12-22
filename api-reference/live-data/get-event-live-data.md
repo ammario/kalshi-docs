@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/live-data/get-event-live-data
-lastmod: 2026-12-20T22:04:23.899Z
+lastmod: 2026-12-21T22:39:34.826Z
 ---
 ---
 agent:

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/quick_start_create_order
-lastmod: 2026-12-18T19:28:55.364Z
+lastmod: 2026-12-21T22:39:41.027Z
 ---
 ---
 agent:
@@ -157,9 +157,9 @@ else:
 The `client_order_id` field is optional, but strongly recommended for order deduplication:
 
 * Generate a unique ID (like UUID4) for each order before submission when you want idempotent retries
-* If network issues occur, check whether the order was placed before resubmitting. Resubmitting with the same `client_order_id` is rejected while the first order is still open, but not reliably after it has filled, canceled or expired
+* If network issues occur, check whether the order was placed before resubmitting. Resubmitting with the same `client_order_id` is rejected while the first order is still open, but not reliably after it has filled, canceled, or expired
 * An overlapping retry can return `409 order_in_progress`. Wait for the original result before trying again. See [Client order IDs](https://docs.kalshi.com/getting_started/order_errors.md#client-order-ids).
-* Use up to 64 characters from letters, digits and `_ - : + = /`. Anything else is rejected with `400 invalid_parameters`
+* Use up to 64 characters from letters, digits, and `_ - : + = /`. Anything else is rejected with `400 invalid_parameters`
 * IDs are unique per subaccount on the market's exchange shard. Generate a new one for every order rather than reusing an old one
 * Store this ID locally to track orders before receiving the server's `order_id`
 

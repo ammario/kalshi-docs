@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/portfolio/get-fills
-lastmod: 2026-12-20T22:04:25.711Z
+lastmod: 2026-12-21T22:39:36.483Z
 ---
 ---
 agent:
@@ -210,9 +210,9 @@ components:
           $ref: '#/components/schemas/OrderSource'
           description: >-
             Whether the order behind this fill was placed by the user or by the
-            system. `system` covers liquidation, TP/SL and auto-rebalance orders
-            alike; to tell them apart, fetch the order by `order_id` and read
-            its `order_reason`.
+            system. `system` covers liquidation, TP/SL, and auto-rebalance
+            orders alike; to tell them apart, fetch the order by `order_id` and
+            read its `order_reason`.
     ErrorResponse:
       type: object
       properties:
@@ -296,12 +296,12 @@ components:
         User OAuth access token. A token a user grants to a connected app is
         accepted with read::portfolio on margin balance, positions, orders (the
         list and a single order), fills, funding history, corporate action
-        payment history and risk, and with write::trade on creating, amending,
-        decreasing and canceling a single margin order. A token with
+        payment history, and risk, and with write::trade on creating, amending,
+        decreasing, and canceling a single margin order. A token with
         read::compliance_partner, issued to an explicitly authorized partner, is
         accepted only on margin fills and margin positions in this lane. A
         resource-bound MCP token with read::mcp_portfolio is accepted on margin
-        balance, positions, orders, fills and risk. Generic read and partner
+        balance, positions, orders, fills, and risk. Generic read and partner
         client-credentials tokens do not grant access.
 
 ````

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/concert_rfqs
-lastmod: 2026-12-08T18:30:22.719Z
+lastmod: 2026-12-21T22:39:41.027Z
 ---
 ---
 agent:
@@ -24,7 +24,7 @@ Concert cover markets let you trade whether a concert is called off: one show, o
 
 1. Check what can be created with [Get Concert Cancellation Market Availability](https://docs.kalshi.com/api-reference/markets/get-concert-cancellation-market-availability.md).
 2. Find the show with [Get Concerts](https://docs.kalshi.com/api-reference/markets/get-concerts.md) or [Search Concerts](https://docs.kalshi.com/api-reference/markets/search-concerts.md).
-3. Call [Create Concert Cancellation Market](https://docs.kalshi.com/api-reference/markets/create-concert-cancellation-market.md) with the show, its scheduled date and a cover. It returns the `market_ticker`, creating the market if it doesn't exist yet.
+3. Call [Create Concert Cancellation Market](https://docs.kalshi.com/api-reference/markets/create-concert-cancellation-market.md) with the show, its scheduled date, and a cover. It returns the `market_ticker`, creating the market if it doesn't exist yet.
 4. Send an RFQ for that ticker with `POST /communications/rfqs`.
 5. Makers quote, you accept one side, and the maker confirms. This part is the same as for any other RFQ.
 6. The market closes one minute before the show is scheduled to start, and pays on what the show's listing first shows before the scheduled start. Settlement is expected about 12 hours after the scheduled date ends at the venue.
@@ -43,7 +43,7 @@ A market is defined by three things: the show, the date it is scheduled for, and
 
 A show can have one market per cover. Not every cover is offered everywhere, and the set can differ between production and demo. The availability endpoint is the source of truth: a cover missing from its `covers` list can't be created, and `enabled: false` means creation is off entirely. `enabled: true` doesn't promise the reverse: where concerts are listed before markets are offered, every create request returns 409. It needs no authentication.
 
-**Show.** A concert listed by JamBase, named by its `jambase_event_id` (`jambase:<id>`). The show must still be listed as scheduled: one that has already been canceled or postponed is refused. Only shows at larger venues are offered. Some shows are never offered, and a create request for one returns 409: festivals, shows held only online, shows the listing gives no start time for yet, school, youth and student performances, and acts with performers under 18. The listing and search are a way to find shows, not a requirement: a qualifying show can be created by its `jambase_event_id` even when neither returns it (a metro that isn't listed, or past their result limits).
+**Show.** A concert listed by JamBase, named by its `jambase_event_id` (`jambase:<id>`). The show must still be listed as scheduled: one that has already been canceled or postponed is refused. Only shows at larger venues are offered. Some shows are never offered, and a create request for one returns 409: festivals, shows held only online, shows the listing gives no start time for yet, school, youth, and student performances, and acts with performers under 18. The listing and search are a way to find shows, not a requirement: a qualifying show can be created by its `jambase_event_id` even when neither returns it (a metro that isn't listed, or past their result limits).
 
 **Date.** `scheduled_date` is the date the show is scheduled for, local to the venue, as YYYY-MM-DD. It must match the show's listing at the moment the market is created. If the show has moved since you read the listing, the request returns 409 with the new date in `details`.
 
@@ -156,7 +156,7 @@ Then request quotes on it with `POST /communications/rfqs`:
 }
 ```
 
-Sizing, quoting, acceptance and timing follow [Request for Quote (RFQ)](https://docs.kalshi.com/getting_started/rfqs.md). These markets use the shorter High Volatility Market windows: a maker has 3 seconds to confirm an accepted quote, and execution can start 1 second after that. Execution can still fail (for example, a post-only maker order that would cross), so take the outcome from the execution event or your fills, not from the timing.
+Sizing, quoting, acceptance, and timing follow [Request for Quote (RFQ)](https://docs.kalshi.com/getting_started/rfqs.md). These markets use the shorter High Volatility Market windows: a maker has 3 seconds to confirm an accepted quote, and execution can start 1 second after that. Execution can still fail (for example, a post-only maker order that would cross), so take the outcome from the execution event or your fills, not from the timing.
 
 ## Tickers
 
@@ -173,7 +173,7 @@ A ticker fully defines its market, so a maker can tell what an RFQ is for from t
 
 The first three segments are the event ticker. Each event holds one market, so a show with all three covers has three events, one in each series.
 
-The market's `title` names the act, venue, date and venue-local start time, and `rules_primary` states the show and what resolves it to Yes in words.
+The market's `title` names the act, venue, date, and venue-local start time, and `rules_primary` states the show and what resolves it to Yes in words.
 
 ## Finding these markets
 
@@ -184,7 +184,7 @@ Series starting with `KXRFQ` are left out of unscoped listings, so that markets 
 * `GET /events` leaves them out, including when the request sets `series_ticker` to one of their series. `GET /series` leaves their series out.
 * The WebSocket `trade` and `ticker` channels deliver them only to subscriptions that list the market. `market_lifecycle_v2` leaves them out; `cover_market_lifecycle` carries their lifecycle.
 
-Fetching one by ticker works as for any market: `GET /markets/{ticker}`, `GET /events/{event_ticker}` and `GET /series/{series_ticker}`.
+Fetching one by ticker works as for any market: `GET /markets/{ticker}`, `GET /events/{event_ticker}`, and `GET /series/{series_ticker}`.
 
 ## Settlement
 
@@ -203,7 +203,7 @@ Fetching one by ticker works as for any market: `GET /markets/{ticker}`, `GET /e
 * The removal of the listing is not by itself a cancellation or postponement: what it showed before governs.
 * Kalshi reads the listing every few minutes. A change that the listing shows and withdraws between two readings is not seen, so that interval is the precision of "first shown within the period".
 * The market is determined on or after `expected_expiration_time`: 12 hours after the scheduled date has ended in the venue's time zone. Nothing the listing first shows after the period changes the outcome.
-* A market is determined No without review only when the listing stayed exactly as it was when the market was created, at every reading through the end of its period. Any change to the listing's status, date, time, venue or bill within the period is reviewed by the exchange before the market is determined, as is a listing that is removed or merged, or a change that can't be placed before or after the end of the period. No market is determined Yes without that review. Where a show is canceled or postponed, the exchange reviews the cause before any of its markets is determined, including those the change doesn't pay: a cancellation or postponement caused by an excluded disruption is resolved as the contract's Excluded Disruptions terms provide, which can mean a last fair price rather than Yes or No. `latest_expiration_time` is 10:00 AM ET one week after the final day of the market's period: the day, at the venue (the time zone the market's rules state its period in), of the last moment before the show's scheduled start. A market on a show starting at 7:30 PM ET on November 25 has a `latest_expiration_time` of 10:00 AM ET on December 2. That day is the day of `close_time` except for a show listed to start within the first minute after midnight, whose period ends on the day it starts. `expected_expiration_time` is never later.
+* A market is determined No without review only when the listing stayed exactly as it was when the market was created, at every reading through the end of its period. Any change to the listing's status, date, time, venue, or bill within the period is reviewed by the exchange before the market is determined, as is a listing that is removed or merged, or a change that can't be placed before or after the end of the period. No market is determined Yes without that review. Where a show is canceled or postponed, the exchange reviews the cause before any of its markets is determined, including those the change doesn't pay: a cancellation or postponement caused by an excluded disruption is resolved as the contract's Excluded Disruptions terms provide, which can mean a last fair price rather than Yes or No. `latest_expiration_time` is 10:00 AM ET one week after the final day of the market's period: the day, at the venue (the time zone the market's rules state its period in), of the last moment before the show's scheduled start. A market on a show starting at 7:30 PM ET on November 25 has a `latest_expiration_time` of 10:00 AM ET on December 2. That day is the day of `close_time` except for a show listed to start within the first minute after midnight, whose period ends on the day it starts. `expected_expiration_time` is never later.
 
 Each market's `rules_primary` and `rules_secondary` carry the full terms.
 
@@ -223,7 +223,7 @@ The create endpoint is charged against your write [rate limit](https://docs.kals
 | 429 | `too_many_requests` | Your API rate limit |
 | 503 | `service_unavailable` | The concert listing couldn't be read just now. Retry later |
 
-The specific reason is in the error's `details` when there is one; a rate-limit error can come without it. A query parameter on the listing, search or availability endpoints that is missing or of the wrong form (a date that isn't YYYY-MM-DD, a `page` outside 1 to 20, a `q` shorter than 2 or longer than 80 characters) returns 400 before the request is looked at further. Such a 400 comes before authentication, with a body of the form `{"msg": "<reason>"}` and no `error` object. A listing or search request that passes that check but still can't be served, such as an unknown `metro_id`, a `date_to` before `date_from`, or a `q` too short once surrounding spaces are removed, is refused after authentication with `invalid_parameters` in the usual `error` object. The `bad_request` 400 for a body that can't be read carries `code`, `message` and `details` at the top level, not under `error`.
+The specific reason is in the error's `details` when there is one; a rate-limit error can come without it. A query parameter on the listing, search, or availability endpoints that is missing or of the wrong form (a date that isn't YYYY-MM-DD, a `page` outside 1 to 20, a `q` shorter than 2 or longer than 80 characters) returns 400 before the request is looked at further. Such a 400 comes before authentication, with a body of the form `{"msg": "<reason>"}` and no `error` object. A listing or search request that passes that check but still can't be served, such as an unknown `metro_id`, a `date_to` before `date_from`, or a `q` too short once surrounding spaces are removed, is refused after authentication with `invalid_parameters` in the usual `error` object. The `bad_request` 400 for a body that can't be read carries `code`, `message`, and `details` at the top level, not under `error`.
 
 
 This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

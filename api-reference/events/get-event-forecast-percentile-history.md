@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/events/get-event-forecast-percentile-history
-lastmod: 2026-12-20T22:04:22.203Z
+lastmod: 2026-12-21T22:39:33.122Z
 ---
 ---
 agent:

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/order-groups/update-order-group-multiplier
-lastmod: 2026-12-20T22:04:22.669Z
+lastmod: 2026-12-21T22:39:33.595Z
 ---
 ---
 agent:

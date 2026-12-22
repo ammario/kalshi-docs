@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin/corporate-actions
-lastmod: 2026-12-18T14:58:51.457Z
+lastmod: 2026-12-21T22:39:41.027Z
 ---
 ---
 agent:
@@ -18,7 +18,7 @@ agent:
 
 > How corporate actions on the underlying stock adjust Kalshi single-stock perpetual futures
 
-When the stock behind a single-stock perp pays a dividend, splits, merges or delists, the exchange may adjust the number of contracts, the Daily Settlement Price, or the underlying security. The goal is to keep open positions economically equivalent before and after the event, as far as practicable.
+When the stock behind a single-stock perp pays a dividend, splits, merges, or delists, the exchange may adjust the number of contracts, the Daily Settlement Price, or the underlying security. The goal is to keep open positions economically equivalent before and after the event, as far as practicable.
 
 Corporate actions are covered in Part VII of [Chapter 14 of the rulebook](https://kalshi-public-docs.s3.amazonaws.com/regulatory/notices/KalshiEX_SFP_Rule_Submission_-_Chapter_14.pdf).
 

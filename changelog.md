@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/changelog
-lastmod: 2026-12-20T05:57:22.972Z
+lastmod: 2026-12-21T22:15:52.760Z
 ---
 ---
 agent:
@@ -27,6 +27,26 @@ Predictions and Margin exchanges. Use the entry tags to filter by API
 surface (`REST`, `WebSocket`, `FIX`) or exchange (`Predictions`, `Margin`).
 FIX API changes, previously tracked on a separate page, now live here under
 the `FIX` tag.
+
+**January 7, 2027**
+
+After the January 7 release, `balance_available_fp` on
+[Get Settlement Balance](https://docs.kalshi.com/api-reference/get-settlement-balance.md) and
+`settlement_balance_fp` in settlement estimates will include the cash backing
+maintenance margin, so from then on stop adding maintenance margin back to
+them. Withdrawals must still leave enough for maintenance margin and any
+estimated settlement payment. Obligation `amount_fp` and estimate
+`total_amount_fp` will exclude maintenance margin changes, which are still
+reported separately. The matching `_centicents` fields change the same way.
+
+**December 24, 2026**
+
+Microsecond timestamps on WebSocket and FIX
+
+* **WebSocket SBE v2** for [Predictions](https://docs.kalshi.com/websockets/binary-data.md#connect) and [Margin](https://docs.kalshi.com/margin-ws/websockets/binary-data.md#connect) — `updatedTsMicros` on order book deltas, `eventTsMicros` on tickers, and `createdTsMicros`, `lastUpdatedTsMicros` and `expirationTsMicros` on user orders.
+* **[FIX SBE v2](https://docs.kalshi.com/fix/binary-data.md#market-data)** — `entryTimeMicros` on market data, plus higher precision for `transactTimeMicros`, `expireTimeMicros` and `estimatedResumeMicros`.
+
+Opt in through the WebSocket subprotocol or FIX Logon. WebSocket JSON, text FIX and SBE v1 are unchanged.
 
 **December 24, 2026**
 

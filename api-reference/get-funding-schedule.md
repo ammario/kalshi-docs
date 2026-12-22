@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/get-funding-schedule
-lastmod: 2026-12-20T22:04:21.326Z
+lastmod: 2026-12-21T22:39:32.205Z
 ---
 ---
 agent:
@@ -112,7 +112,7 @@ components:
           type: string
           description: >-
             Cron expression evaluated in US Eastern Time (e.g. "0 */8 * * *" =
-            midnight, 8AM and 4PM ET).
+            midnight, 8AM, and 4PM ET).
     Error:
       type: object
       required:

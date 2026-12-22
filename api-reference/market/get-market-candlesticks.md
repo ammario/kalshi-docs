@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/market/get-market-candlesticks
-lastmod: 2026-12-20T22:04:21.858Z
+lastmod: 2026-12-21T22:39:32.760Z
 ---
 ---
 agent:
@@ -16,7 +16,7 @@ agent:
 
 # Get Market Candlesticks
 
-> Endpoint for getting candlestick (open, high, low, close) data for a market. `period_interval` sets the length of each candlestick in minutes: 1 (1 minute), 60 (1 hour) or 1440 (1 day).
+> Endpoint for getting candlestick (open, high, low, close) data for a market. `period_interval` sets the length of each candlestick in minutes: 1 (1 minute), 60 (1 hour), or 1440 (1 day).
 Candlesticks for markets that settled before the historical cutoff are only available via `GET /historical/markets/{ticker}/candlesticks`. See [Historical Data](https://docs.kalshi.com/getting_started/historical_data) for details.
 
 One request can span at most 5,000 periods. If the minutes between `start_ts` and `end_ts` divided by `period_interval` exceed 5,000, the request is rejected with 400 `bad_request` and the `details` field gives the requested and maximum counts. For example, 1-minute candlesticks are limited to about 3.5 days per request; split a longer range into several requests. `start_ts` and `end_ts` must be in seconds; millisecond values are rejected with 400 `bad_request`.
@@ -86,7 +86,7 @@ paths:
       description: >
         Endpoint for getting candlestick (open, high, low, close) data for a
         market. `period_interval` sets the length of each candlestick in
-        minutes: 1 (1 minute), 60 (1 hour) or 1440 (1 day).
+        minutes: 1 (1 minute), 60 (1 hour), or 1440 (1 day).
 
         Candlesticks for markets that settled before the historical cutoff are
         only available via `GET /historical/markets/{ticker}/candlesticks`. See
@@ -229,7 +229,7 @@ components:
         price:
           $ref: '#/components/schemas/PriceDistribution'
           description: >-
-            Open, high, low, close (OHLC) and more data for trade YES contract
+            Open, high, low, close (OHLC), and more data for trade YES contract
             prices on the market during the candlestick period.
         volume_fp:
           $ref: '#/components/schemas/FixedPointCount'

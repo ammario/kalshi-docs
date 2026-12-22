@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/historical/get-historical-trades
-lastmod: 2026-12-20T22:04:24.758Z
+lastmod: 2026-12-21T22:39:35.743Z
 ---
 ---
 agent:

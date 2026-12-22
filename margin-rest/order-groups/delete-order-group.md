@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/order-groups/delete-order-group
-lastmod: 2026-12-20T22:04:26.128Z
+lastmod: 2026-12-21T22:39:37.098Z
 ---
 ---
 agent:

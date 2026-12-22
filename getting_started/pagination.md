@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/pagination
-lastmod: 2026-12-08T18:19:39.725Z
+lastmod: 2026-12-21T22:39:41.027Z
 ---
 ---
 agent:
@@ -37,7 +37,7 @@ To paginate through results:
 3. If the cursor is not empty, make another request with `?cursor={cursor_value}`, keeping the same filters
 4. Continue until the cursor is an empty string (no more pages)
 
-Pass the cursor exactly as it was returned. On `/markets`, `/historical/markets` and `/markets/trades`, a cursor that cannot be decoded (for example a truncated one) is ignored and the first page is returned with no error, so a loop that sends a damaged cursor never ends. `/events` rejects an invalid cursor with `400`.
+Pass the cursor exactly as it was returned. On `/markets`, `/historical/markets`, and `/markets/trades`, a cursor that cannot be decoded (for example a truncated one) is ignored and the first page is returned with no error, so a loop that sends a damaged cursor never ends. `/events` rejects an invalid cursor with `400`.
 
 ## Example: Paginating Through Markets
 
@@ -142,7 +142,7 @@ The following endpoints support cursor-based pagination:
 ## Things to Know
 
 * **`/markets` filtered only by `event_ticker` or `tickers` is not paged.** When one of these is the only filter, every matching market is returned in one response in no guaranteed order, `limit` is not applied, and the returned cursor is empty.
-* **Sort order depends on the filters.** `/markets` returns the most recently created markets first by default. With `min_updated_ts` or `max_updated_ts` it sorts by last update time (oldest first). When neither `event_ticker` nor `tickers` is supplied, `status=closed`, `min_close_ts` or `max_close_ts` sorts by close time (latest first), and `min_settled_ts` or `max_settled_ts` sorts by settlement time (latest first). A request that supplies `event_ticker` or `tickers` together with another filter is sorted by creation time, even with those status or timestamp filters. The unpaged case above, where `event_ticker` or `tickers` is the only filter, has no guaranteed order.
+* **Sort order depends on the filters.** `/markets` returns the most recently created markets first by default. With `min_updated_ts` or `max_updated_ts` it sorts by last update time (oldest first). When neither `event_ticker` nor `tickers` is supplied, `status=closed`, `min_close_ts`, or `max_close_ts` sorts by close time (latest first), and `min_settled_ts` or `max_settled_ts` sorts by settlement time (latest first). A request that supplies `event_ticker` or `tickers` together with another filter is sorted by creation time, even with those status or timestamp filters. The unpaged case above, where `event_ticker` or `tickers` is the only filter, has no guaranteed order.
 * **Pages are not a snapshot.** Items can be created or change between requests. A market whose close time changes while you page through a listing sorted by close time can be skipped or returned twice, so deduplicate by ticker.
 * **List responses can be slightly stale.** Market data responses are cached for a short time and can lag the exchange by several seconds, longer for filtered listings than for a single market. Use [WebSockets](https://docs.kalshi.com/getting_started/quick_start_websockets.md) when you need current prices or status.
 

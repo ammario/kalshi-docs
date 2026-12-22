@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/orders/amend-order-v2
-lastmod: 2026-12-20T22:04:22.440Z
+lastmod: 2026-12-21T22:39:33.369Z
 ---
 ---
 agent:

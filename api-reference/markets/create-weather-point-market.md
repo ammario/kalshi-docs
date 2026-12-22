@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/markets/create-weather-point-market
-lastmod: 2026-12-20T22:04:24.058Z
+lastmod: 2026-12-21T22:39:34.997Z
 ---
 ---
 agent:
@@ -71,9 +71,9 @@ Errors carry the specific reason in `details`:
 | --- | --- | --- |
 | 400 | `bad_request` | The body isn't valid JSON, or a field has the wrong type. |
 | 400 | `missing_parameters` | A required field is missing or empty. |
-| 400 | `invalid_parameters` | A field is present but unusable, or the request can't define a market: a latitude or hour out of range, an `end_hour` not after `start_hour` on one day, an `end_date` other than `date` or the day after it, a window across midnight, in `timezone` or at the location, longer than 24 hours, an unknown variable or strike type, thresholds that don't fit the strike type or the variable's range, a location outside NOAA MRMS coverage, an unknown time zone, a window that doesn't start and end on whole UTC hours, has already ended or starts more than 365 days out, or an hour that a clock change skips or repeats in `timezone`. |
+| 400 | `invalid_parameters` | A field is present but unusable, or the request can't define a market: a latitude or hour out of range, an `end_hour` not after `start_hour` on one day, an `end_date` other than `date` or the day after it, a window across midnight, in `timezone` or at the location, longer than 24 hours, an unknown variable or strike type, thresholds that don't fit the strike type or the variable's range, a location outside NOAA MRMS coverage, an unknown time zone, a window that doesn't start and end on whole UTC hours, has already ended, or starts more than 365 days out, or an hour that a clock change skips or repeats in `timezone`. |
 | 409 | `weather_point_market_unavailable` | The request is valid but the market isn't offered: the variable isn't offered at that location, the market's grid cell is entirely over open water or outside US land, the window starts in less than 6 hours (15 minutes on demo), the market's window crosses midnight in the location's time zone where `max_window_days` is 1, or the location's time zone can't be determined. |
-| 429 | `weather_point_market_limit_exceeded` | A creation limit was reached: the daily limit on new weather markets for your account, or the limit on markets for one variable, location and window. Returning an existing market never counts toward your account's limit. Retrying at once doesn't help. |
+| 429 | `weather_point_market_limit_exceeded` | A creation limit was reached: the daily limit on new weather markets for your account, or the limit on markets for one variable, location, and window. Returning an existing market never counts toward your account's limit. Retrying at once doesn't help. |
 | 429 | `too_many_requests` | Your API rate limit. This endpoint is charged against your write budget. |
 
 
@@ -248,7 +248,7 @@ paths:
         at the location, longer than 24 hours, an unknown variable or strike
         type, thresholds that don't fit the strike type or the variable's range,
         a location outside NOAA MRMS coverage, an unknown time zone, a window
-        that doesn't start and end on whole UTC hours, has already ended or
+        that doesn't start and end on whole UTC hours, has already ended, or
         starts more than 365 days out, or an hour that a clock change skips or
         repeats in `timezone`. |
 
@@ -262,7 +262,7 @@ paths:
 
         | 429 | `weather_point_market_limit_exceeded` | A creation limit was
         reached: the daily limit on new weather markets for your account, or the
-        limit on markets for one variable, location and window. Returning an
+        limit on markets for one variable, location, and window. Returning an
         existing market never counts toward your account's limit. Retrying at
         once doesn't help. |
 
@@ -415,8 +415,8 @@ components:
         timezone:
           type: string
           description: >-
-            IANA time zone that `date`, `end_date` and the hours are read in. It
-            only says which span of time they mean, and needn't be the
+            IANA time zone that `date`, `end_date`, and the hours are read in.
+            It only says which span of time they mean, and needn't be the
             location's; the market's title and rules are written in the
             location's own time zone, whatever is sent here. The window must
             start and end on whole UTC hours, so zones offset by a fraction of

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/rate_limits
-lastmod: 2026-12-15T17:35:07.486Z
+lastmod: 2026-12-21T22:39:41.027Z
 ---
 ---
 agent:
@@ -33,11 +33,11 @@ You have two independent token budgets:
 | Bucket | Covers |
 | - | - |
 | **Read** | Any operation without an explicit bucket assignment. This covers most `GET` endpoints. |
-| **Write** | Order placement, amends, decreases and cancels, order groups, position exit triggers, the RFQ and quote flow, block trade proposal accepts, weather point and concert cancellation market creation, [Set Target Balance Allocation](https://docs.kalshi.com/api-reference/portfolio/set-target-balance-allocation.md), and [Upgrade Account API Usage Level](https://docs.kalshi.com/api-reference/account/upgrade-account-api-usage-level.md). |
+| **Write** | Order placement, amends, decreases, and cancels, order groups, position exit triggers, the RFQ and quote flow, block trade proposal accepts, weather point and concert cancellation market creation, [Set Target Balance Allocation](https://docs.kalshi.com/api-reference/portfolio/set-target-balance-allocation.md), and [Upgrade Account API Usage Level](https://docs.kalshi.com/api-reference/account/upgrade-account-api-usage-level.md). |
 
 The split is by operation type, not by protocol. REST and FIX requests drain the same buckets.
 
-Each operation is assigned to a bucket individually, and the HTTP method does not decide it. Operations without an explicit bucket assignment use Read. Some operations are assigned to a dedicated bucket instead of Read or Write, including [intra-account transfers](#intra-account-transfer-bucket), [balance](#balance-endpoint-bucket) and FCM position transfers (`POST /fcm/positions/transfers`), and [perps operations](#perps-limits-use-separate-buckets) use the perps buckets. This list is not exhaustive. These `POST`, `PUT` and `DELETE` operations draw on the Read bucket: creating and deleting API keys, creating subaccounts, transfers between subaccounts, subaccount netting settings, and proposing or rejecting a block trade. For any other operation, the `X-RateLimit-*` [response headers](#rate-limit-headers) always describe the bucket a request was charged to.
+Each operation is assigned to a bucket individually, and the HTTP method does not decide it. Operations without an explicit bucket assignment use Read. Some operations are assigned to a dedicated bucket instead of Read or Write, including [intra-account transfers](#intra-account-transfer-bucket), [balance](#balance-endpoint-bucket), and FCM position transfers (`POST /fcm/positions/transfers`), and [perps operations](#perps-limits-use-separate-buckets) use the perps buckets. This list is not exhaustive. These `POST`, `PUT`, and `DELETE` operations draw on the Read bucket: creating and deleting API keys, creating subaccounts, transfers between subaccounts, subaccount netting settings, and proposing or rejecting a block trade. For any other operation, the `X-RateLimit-*` [response headers](#rate-limit-headers) always describe the bucket a request was charged to.
 
 ## Intra-account transfer bucket
 
@@ -102,7 +102,7 @@ API responses describe the bucket the request was charged to:
 | `X-RateLimit-Reset` | Seconds, to the millisecond, until the bucket is full again. |
 | `X-RateLimit-Cost` | Tokens this request cost. |
 
-* Reads, writes, perps, balance and each shard's Write budget are separate buckets, as described above, so responses from different endpoints can describe different buckets.
+* Reads, writes, perps, balance, and each shard's Write budget are separate buckets, as described above, so responses from different endpoints can describe different buckets.
 * REST and FIX draw on the same buckets, so `X-RateLimit-Remaining` includes your FIX usage, which can show up to about a quarter of a second late.
 * Most `GET` requests are counted in batches, so only some `GET` responses include `X-RateLimit-Remaining` and `X-RateLimit-Reset`. When they do, the count can miss a few reads that other servers have not counted yet.
 * Public endpoints charge your IP address's budget first, even on signed requests, and the headers describe that budget. A signed request that the IP budget rejects falls through to your account's Read bucket, and the headers describe that bucket instead.

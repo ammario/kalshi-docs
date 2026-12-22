@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/orders/get-orders
-lastmod: 2026-12-20T22:04:22.226Z
+lastmod: 2026-12-21T22:39:33.146Z
 ---
 ---
 agent:

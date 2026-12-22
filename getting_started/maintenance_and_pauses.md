@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/maintenance_and_pauses
-lastmod: 2026-11-17T01:43:47.652Z
+lastmod: 2026-12-21T22:39:41.027Z
 ---
 ---
 agent:
@@ -44,7 +44,7 @@ If an exchange pause occurs outside the scheduled Thursday window, it indicates 
 
 [Get Exchange Status](https://docs.kalshi.com/api-reference/exchange/get-exchange-status.md) reports `exchange_active` and `trading_active` for the default exchange index, and for each index in `exchange_index_statuses`.
 
-* Read the flags only from a `200` response. When the status of the default index cannot be read, the response is a `500`, `503` or `504`; its body can carry both flags set to `false` or an error object, and in neither case does it mean the exchange is paused.
+* Read the flags only from a `200` response. When the status of the default index cannot be read, the response is a `500`, `503`, or `504`; its body can carry both flags set to `false` or an error object, and in neither case does it mean the exchange is paused.
 * On a `200`, an index other than 0 whose status request failed or timed out is listed with all of its flags `false`. Read the status again before treating a single `false` reading for one index as a pause.
 
 ## CancelOrderOnPause

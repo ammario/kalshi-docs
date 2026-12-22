@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/fees/get-fee-tier-rates
-lastmod: 2026-12-20T22:04:25.889Z
+lastmod: 2026-12-21T22:39:36.672Z
 ---
 ---
 agent:

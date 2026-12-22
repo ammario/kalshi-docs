@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/communications/get-block-trade-proposals
-lastmod: 2026-12-20T22:04:23.134Z
+lastmod: 2026-12-21T22:39:34.041Z
 ---
 ---
 agent:
@@ -96,8 +96,8 @@ paths:
         - name: status
           in: query
           description: >-
-            Filter block trade proposals by status: pending, executed, cancelled
-            or rejected
+            Filter block trade proposals by status: pending, executed,
+            cancelled, or rejected
           schema:
             type: string
       responses:
