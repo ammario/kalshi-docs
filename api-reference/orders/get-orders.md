@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/orders/get-orders
-lastmod: 2026-12-21T22:39:33.146Z
+lastmod: 2026-12-23T02:40:26.344Z
 ---
 ---
 agent:
@@ -28,7 +28,7 @@ Orders that have been canceled or fully executed before the historical cutoff ar
 openapi: 3.0.0
 info:
   title: Kalshi Trade API Manual Endpoints
-  version: 3.41.0
+  version: 3.42.0
   description: >-
     Manually defined OpenAPI spec for endpoints being migrated to spec-first
     approach

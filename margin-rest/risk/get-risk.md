@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/risk/get-risk
-lastmod: 2026-12-21T22:39:36.622Z
+lastmod: 2026-12-23T02:40:29.256Z
 ---
 ---
 agent:

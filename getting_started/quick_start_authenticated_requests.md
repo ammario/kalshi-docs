@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/quick_start_authenticated_requests
-lastmod: 2026-11-13T01:31:27.786Z
+lastmod: 2026-12-23T00:27:04.936Z
 ---
 ---
 agent:
@@ -49,7 +49,7 @@ The signature proves you own the private key. Here's how it works:
 
 1. **Create a message string**: Concatenate `timestamp + HTTP_METHOD + path`
    * Example: `1703123456789GET/trade-api/v2/portfolio/balance`
-   * **Important**: Sign the full URL path from the API root, without query parameters. For `https://external-api.demo.kalshi.co/trade-api/v2/portfolio/orders?limit=5`, sign `/trade-api/v2/portfolio/orders`.
+   * **Important**: Sign the full URL path from the API root, without query parameters. For `https://external-api-read.demo.kalshi.co/trade-api/v2/portfolio/orders?limit=5`, sign `/trade-api/v2/portfolio/orders`.
 
 2. **Sign with your private key**: RSA keys use RSA-PSS with SHA-256; Ed25519 keys sign the message directly.
 
@@ -111,7 +111,7 @@ headers = {
     'KALSHI-ACCESS-TIMESTAMP': timestamp
 }
 
-response = requests.get('https://external-api.demo.kalshi.co' + path, headers=headers)
+response = requests.get('https://external-api-read.demo.kalshi.co' + path, headers=headers)
 balance = response.json()
 
 print(f"Your balance: ${balance['balance'] / 100:.2f}")
@@ -134,7 +134,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 # Configuration
 API_KEY_ID = 'your-api-key-id-here'
 PRIVATE_KEY_PATH = 'path/to/your/kalshi-key.key'
-BASE_URL = 'https://external-api.demo.kalshi.co/trade-api/v2'  # or 'https://external-api.kalshi.com/trade-api/v2' for production
+READ_URL = 'https://external-api-read.demo.kalshi.co/trade-api/v2'  # or 'https://external-api-read.kalshi.com/trade-api/v2' for production
 
 def load_private_key(key_path):
     with open(key_path, "rb") as f:
@@ -155,7 +155,7 @@ def create_signature(private_key, timestamp, method, path):
         )
     return base64.b64encode(signature).decode('utf-8')
 
-def get(private_key, api_key_id, path, base_url=BASE_URL):
+def get(private_key, api_key_id, path, base_url=READ_URL):
     """Make an authenticated GET request to the Kalshi API."""
     timestamp = str(int(datetime.datetime.now().timestamp() * 1000))
     # Signing requires the full URL path from root (e.g. /trade-api/v2/portfolio/balance)
@@ -187,12 +187,12 @@ print(f"Your balance: ${response.json()['balance'] / 100:.2f}")
 | 401 `header_timestamp_expired` | The timestamp must be within 30 seconds of Kalshi's clock. Create it just before sending and sync your system clock |
 | 401 `authentication_error` | Read the `details` field for the reason. See [Authentication errors](https://docs.kalshi.com/getting_started/api_keys.md#authentication-errors) |
 | 403 `insufficient_scope:...` | The key lacks the scope this endpoint needs. See [Scopes](https://docs.kalshi.com/getting_started/api_keys.md#scopes) |
-| Path not found | If your `BASE_URL` already ends with `/trade-api/v2`, pass only the endpoint path to the helper (e.g. `/portfolio/balance`, not `/trade-api/v2/portfolio/balance`) so the request URL is not double-prefixed |
+| Path not found | If your `READ_URL` already ends with `/trade-api/v2`, pass only the endpoint path to the helper (e.g. `/portfolio/balance`, not `/trade-api/v2/portfolio/balance`) so the request URL is not double-prefixed |
 | Signature error with query params | Sign the request path without query parameters. The examples do this with `path.split('?')[0]` after building the full URL path |
 
 ## Next Steps
 
-Now you can make authenticated requests! Try these endpoints (relative to `BASE_URL`):
+Now you can make authenticated requests! Try these endpoints (relative to `READ_URL`):
 
 * `/portfolio/positions` - Get your positions
 * `/portfolio/orders` - View your orders

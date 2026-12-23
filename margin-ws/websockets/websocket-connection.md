@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-ws/websockets/websocket-connection
-lastmod: 2026-12-21T22:39:41.027Z
+lastmod: 2026-12-22T17:38:44.261Z
 ---
 ---
 agent:
@@ -25,7 +25,7 @@ should verify the HTTP 101 response echoes `Sec-WebSocket-Protocol: kalshi.margi
 **One subscription per channel:** a connection holds at most one subscription to each channel. A `subscribe` naming a channel
 you are already subscribed to does not create a second subscription or return `subscribed`. It is applied to the existing `sid`:
 on channels with a market filter it adds the listed markets and returns `ok`, or returns an `error`. An empty filter means all
-markets, so on a `trade`, `fill`, `user_orders`, or `corporate_actions` subscription created without a market filter the listed markets
+markets, so on a `trade`, `auction`, `fill`, `user_orders`, or `corporate_actions` subscription created without a market filter the listed markets
 become its filter and it stops receiving the others. A `ticker` subscription created without a market filter cannot be narrowed
 this way: the repeated `subscribe`, like `update_subscription`, returns error code 13, so `unsubscribe`, wait for `unsubscribed`, then `subscribe` again
 naming the markets. `orderbook_delta` always has a market filter. To change other parameters, `unsubscribe`, wait for `unsubscribed`, then `subscribe` again.
@@ -71,8 +71,9 @@ description: >
   on channels with a market filter it adds the listed markets and returns `ok`,
   or returns an `error`. An empty filter means all
 
-  markets, so on a `trade`, `fill`, `user_orders`, or `corporate_actions`
-  subscription created without a market filter the listed markets
+  markets, so on a `trade`, `auction`, `fill`, `user_orders`, or
+  `corporate_actions` subscription created without a market filter the listed
+  markets
 
   become its filter and it stops receiving the others. A `ticker` subscription
   created without a market filter cannot be narrowed
@@ -172,6 +173,7 @@ operations:
                           - orderbook_delta
                           - ticker
                           - trade
+                          - auction
                           - fill
                           - user_orders
                           - order_group_updates
@@ -284,6 +286,7 @@ operations:
                       - orderbook_delta
                       - ticker
                       - trade
+                      - auction
                       - fill
                       - user_orders
                       - order_group_updates

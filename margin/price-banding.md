@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin/price-banding
-lastmod: 2026-12-21T22:39:41.027Z
+lastmod: 2026-12-23T03:21:30.762Z
 ---
 ---
 agent:
@@ -18,7 +18,7 @@ agent:
 
 > How price banding works for Kalshi margin markets
 
-For perpetual markets, prices move in ticks of the market's `tick_size`, `0.0001` dollars unless the market says otherwise. Price banding limits how far from the market an order may be priced. An order or amend must satisfy every band in force, or it is rejected with `400` `invalid_price`.
+For perpetual markets, prices move in ticks of the market's `tick_size`, `0.0001` dollars unless the market says otherwise. Price banding limits how far from the market an order may be priced. A band violation normally returns `400` `invalid_price`. The fair-value band can instead limit how far a new crossing order trades.
 
 Band widths are set per market and per asset class. The widths on this page are the defaults; the exchange can widen or narrow them for a market without notice.
 
@@ -28,7 +28,15 @@ Anchored on the opposite side's best price. A bid must be at most the higher of 
 
 **Fair-value band**
 
-Applies to US equities. Anchored on an external reference price for the underlying, such as the national best bid and offer (NBBO) and Pyth, where the band is 5% wide. Once the market has had a bid and an offer near the reference price for ten minutes, the anchor is the middle of three prices: the market's book price, the reference price, and the reference price shifted by the book's recent average gap from it. When no recent reference price is available, the band anchors on a 30-second moving average of the market's book price instead, where it is 8% wide, or 25% for the first ten minutes after the book first shows a price.
+Applies to US equities. Anchored on an external reference price for the underlying, such as the national best bid and offer (NBBO) and Pyth, where the band is 5% wide. Once the market has had a bid and an offer near the reference price for ten minutes, the anchor is the middle of three prices: the market's book price, the reference price, and the reference price shifted by the book's recent average gap from it. When no recent reference price is available, the band anchors on a 30-second moving average of the market's book price instead, where it is 8% wide, or 20% for the first ten minutes after the book first shows a price.
+
+When a new order crosses the book, fills stop at your limit or the crossing band, whichever comes first. If your limit falls outside the crossing or resting band, the exchange cancels any remainder that would otherwise rest. Your submitted price stays on the order and must still pass the book and overnight settlement checks.
+
+Noncrossing orders, post-only orders and amendments must still pass all applicable bands.
+
+If a fair-value check fails and nothing can trade in band, the API returns `400` `invalid_price`. This includes cases where self-trade prevention blocks the only eligible quote. If only part can trade, an immediate-or-cancel (IOC) order fills that part and cancels the rest. A fill-or-kill (FOK) order fills nothing and returns `409` `fill_or_kill_insufficient_resting_volume`.
+
+For `good_till_canceled` orders with or without `expiration_time`, compare `fill_count` with the submitted `count` to see whether the entire order filled. If two of three contracts fill and the band cancels the third, the REST API returns `201` with `"fill_count": "2.00"` and `"remaining_count": "0.00"`.
 
 **Overnight settlement band**
 

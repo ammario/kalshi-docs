@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/api_keys
-lastmod: 2026-12-21T22:39:41.027Z
+lastmod: 2026-12-23T00:27:04.936Z
 ---
 ---
 agent:
@@ -159,7 +159,7 @@ timestampt_str = str(current_time_milliseconds)
 private_key = load_private_key_from_file('kalshi-key-2.key')
 
 method = "GET"
-base_url = 'https://external-api.demo.kalshi.co'
+base_url = 'https://external-api-read.demo.kalshi.co'
 path='/trade-api/v2/portfolio/balance'
 
 # Strip query parameters from path before signing
@@ -232,7 +232,7 @@ const timestampStr = currentTimeMilliseconds.toString();
 const privateKeyPem = loadPrivateKeyFromFile('path/to/your/private-key.pem');
 
 const method = "GET";
-const baseUrl = 'https://external-api.demo.kalshi.co';
+const baseUrl = 'https://external-api-read.demo.kalshi.co';
 const path = '/trade-api/v2/portfolio/balance';
 
 // Strip query parameters from path before signing

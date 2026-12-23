@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/weather_rfqs
-lastmod: 2026-12-21T22:39:41.027Z
+lastmod: 2026-12-23T00:27:04.936Z
 ---
 ---
 agent:
@@ -212,7 +212,7 @@ What to know about the fallback:
 `GET /weather_point_markets/{market_ticker}/pricing` returns the weather data provider's probability that a rain market settles Yes. Makers can use it as a reference when quoting an RFQ.
 
 ```bash theme={null}
-curl https://external-api.demo.kalshi.co/trade-api/v2/weather_point_markets/KXRFQRAINHOURS-40785N73965W-26NOV2005Z-24H-G2/pricing \
+curl https://external-api-read.demo.kalshi.co/trade-api/v2/weather_point_markets/KXRFQRAINHOURS-40785N73965W-26NOV2005Z-24H-G2/pricing \
   -H "KALSHI-ACCESS-KEY: $KEY_ID" \
   -H "KALSHI-ACCESS-SIGNATURE: $SIGNATURE" \
   -H "KALSHI-ACCESS-TIMESTAMP: $TIMESTAMP"

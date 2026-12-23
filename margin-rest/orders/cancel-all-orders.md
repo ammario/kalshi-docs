@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/orders/cancel-all-orders
-lastmod: 2026-12-21T22:39:36.220Z
+lastmod: 2026-12-23T02:40:28.930Z
 ---
 ---
 agent:

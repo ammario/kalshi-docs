@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/demo_env
-lastmod: 2026-11-12T04:15:11.869Z
+lastmod: 2026-12-23T00:27:04.936Z
 ---
 ---
 agent:
@@ -26,11 +26,12 @@ For testing purposes, Kalshi offers a *demo* environment with mock funds. You ca
 
 To set up a Kalshi Demo account, [follow this step-by-step tutorial](https://help.kalshi.com/en/articles/13823775-creating-and-using-a-demo-account).
 
-Demo's recommended Trade API root is `https://external-api.demo.kalshi.co/trade-api/v2`.
+Use the Demo read host for every GET, including authenticated account reads. Send orders, cancellations, and other changes to the trading host.
 
 | Surface | Recommended demo endpoint | Also supported |
 | - | - | - |
-| REST Trade API | `https://external-api.demo.kalshi.co/trade-api/v2` | `https://demo-api.kalshi.co/trade-api/v2` |
+| REST reads (`GET`) | `https://external-api-read.demo.kalshi.co/trade-api/v2` | `https://demo-api.kalshi.co/trade-api/v2` |
+| REST writes (`POST`, `PUT`, `DELETE`) | `https://external-api.demo.kalshi.co/trade-api/v2` | `https://demo-api.kalshi.co/trade-api/v2` |
 | WebSocket API | `wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2` | `wss://demo-api.kalshi.co/trade-api/ws/v2` |
 
 For the full production and demo endpoint list, see [API Environments and Endpoints](https://docs.kalshi.com/getting_started/api_environments.md).

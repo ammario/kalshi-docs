@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/cfbenchmarks/rest-passthrough
-lastmod: 2026-12-10T15:06:40.325Z
+lastmod: 2026-12-23T00:27:04.936Z
 ---
 ---
 agent:
@@ -50,10 +50,10 @@ Each passthrough request costs **50 tokens** from your Read bucket; the default 
 
 ## Base URL and Path Mapping
 
-Use the production Trade API base URL (see [API Environments](https://docs.kalshi.com/getting_started/api_environments.md) for all hosts and the demo environment):
+Use the production read base URL below. For Demo, see [API Environments](https://docs.kalshi.com/getting_started/api_environments.md#rest-api).
 
 ```text theme={null}
-https://external-api.kalshi.com/trade-api/v2
+https://external-api-read.kalshi.com/trade-api/v2
 ```
 
 Everything after `/cfbenchmarks/`, including query parameters other than `includeVerification`, is forwarded to the CF Benchmarks REST API at `https://www.cfbenchmarks.com/api/v1/`.
@@ -75,7 +75,7 @@ As with all Trade API endpoints, sign the request path from the API root **witho
 ## Example
 
 ```bash theme={null}
-curl "https://external-api.kalshi.com/trade-api/v2/cfbenchmarks/values?id=BRTI" \
+curl "https://external-api-read.kalshi.com/trade-api/v2/cfbenchmarks/values?id=BRTI" \
   -H "KALSHI-ACCESS-KEY: <your-access-key>" \
   -H "KALSHI-ACCESS-SIGNATURE: <request-signature>" \
   -H "KALSHI-ACCESS-TIMESTAMP: <timestamp-ms>"
@@ -97,7 +97,7 @@ The raw CF Benchmarks payload is returned under the `data` field:
 Historical index values are available through the same passthrough via the CF Benchmarks history endpoint. For example, to retrieve one hour of `BRTI` values:
 
 ```bash theme={null}
-curl "https://external-api.kalshi.com/trade-api/v2/cfbenchmarks/history/values?id=BRTI&timespan=HOUR&timestamp=2026-08-21T14:00:00.000Z" \
+curl "https://external-api-read.kalshi.com/trade-api/v2/cfbenchmarks/history/values?id=BRTI&timespan=HOUR&timestamp=2026-08-21T14:00:00.000Z" \
   -H "KALSHI-ACCESS-KEY: <your-access-key>" \
   -H "KALSHI-ACCESS-SIGNATURE: <request-signature>" \
   -H "KALSHI-ACCESS-TIMESTAMP: <timestamp-ms>"

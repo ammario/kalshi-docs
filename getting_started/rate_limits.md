@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/rate_limits
-lastmod: 2026-12-21T22:39:41.027Z
+lastmod: 2026-12-23T00:27:04.936Z
 ---
 ---
 agent:
@@ -89,7 +89,9 @@ A rate-limited request returns `429 Too Many Requests` with the body:
 {"error": {"code": "too_many_requests", "message": "too many requests"}}
 ```
 
-429 responses carry the [rate limit headers](#rate-limit-headers) below, but not `Retry-After`. There is no penalty or cooldown. The bucket keeps refilling, and your next request succeeds once the balance covers its cost. At a 1,200 tokens-per-second refill, an empty bucket replenishes the 10 tokens for an order in about 8.3 ms. Apply exponential backoff on 429.
+When a token bucket rejects a request, the `429` response carries the [rate limit headers](#rate-limit-headers) below and omits `Retry-After`. There is no penalty or cooldown. The bucket keeps refilling, and your next request succeeds once the balance covers its cost. At a 1,200 tokens-per-second refill, an empty bucket replenishes the 10 tokens for an order in about 8.3 ms.
+
+The API can also return `429` before charging a bucket, for example when the read endpoint is at capacity. These responses may omit the rate limit headers. If you receive `Retry-After`, wait at least that long before retrying. Otherwise, use exponential backoff.
 
 ## Rate limit headers
 
@@ -110,7 +112,7 @@ API responses describe the bucket the request was charged to:
 * An auto-routed order write, charged to every shard's Write bucket, reports the shard with the fewest tokens left, or the one that rejected it.
 * `X-RateLimit-Remaining` and `X-RateLimit-Reset` are omitted when the server has no current reading for the bucket.
 * A malformed order write is still charged, and its 400 carries these headers.
-* If `X-RateLimit-Cost` is greater than `X-RateLimit-Limit`, the request can never fit in the bucket. Split it into smaller requests, such as a smaller batch.
+* If `X-RateLimit-Cost` is greater than `X-RateLimit-Limit`, the request can never fit in the bucket. Split it into smaller requests, such as a smaller batch. The exception is an RFQ create that costs more because of [unaccepted RFQs](https://docs.kalshi.com/getting_started/rfqs.md#unaccepted-rfqs): it returns `403` `rfq_cost_exceeds_limit`, and a smaller one costs the same.
 * A 429 can also come from a limit other than these buckets, such as the open RFQ limit. Its headers then describe the bucket that admitted the request.
 
 ## Batch endpoints don't save tokens

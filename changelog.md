@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/changelog
-lastmod: 2026-12-21T22:15:52.760Z
+lastmod: 2026-12-23T00:27:04.936Z
 ---
 ---
 agent:
@@ -41,12 +41,74 @@ reported separately. The matching `_centicents` fields change the same way.
 
 **December 24, 2026**
 
-Microsecond timestamps on WebSocket and FIX
+Dedicated read endpoints are now available in production and Demo. Send
+**all REST GET requests** to the read host for your environment. This includes
+market data and private reads such as balances, orders, fills, and positions.
+
+* **Production** `https://external-api-read.kalshi.com/trade-api/v2`
+* **Demo** `https://external-api-read.demo.kalshi.co/trade-api/v2`
+
+Keep `POST`, `PUT`, and `DELETE` requests on your trading host. For example,
+look up an order on the read host and cancel it on the trading host.
+Request paths, query parameters, and API key signing stay the same.
+
+The trading hosts `external-api.kalshi.com` and `external-api.demo.kalshi.co`
+still accept GET requests during the transition. We'll deprecate GET requests
+on these hosts in the coming weeks.
+
+In the Python and TypeScript SDKs through version 3.41.0, use separate
+clients for reads and writes. Switch to one client only after upgrading
+to a release that supports automatic GET routing.
+See [REST endpoints and migration examples](https://docs.kalshi.com/getting_started/api_environments.md#rest-api).
+
+**December 31, 2026**
+
+GET endpoints omit new post-only orders that crossed on entry and were cancelled immediately.
+
+| Exchange | Affected endpoint | Result |
+| - | - | - |
+| Predictions | `GET /portfolio/orders/{order_id}` | `404` |
+| Margin | `GET /margin/orders/{order_id}` | `404` |
+| Predictions | `GET /portfolio/orders/{order_id}/queue_position` | `404` |
+| Predictions | `GET /portfolio/orders` | Order omitted |
+| Margin | `GET /margin/orders` | Order omitted |
+
+Cancellation notifications remain available.
+
+* **WS** reports `last_update_reason: PostOnlyCrossCancel` on `user_orders`.
+* **FIX** execution reports include `POST_ONLY_CROSS` in Text (58).
+* **Create Order** returns `400 invalid_order` with `details` set to `post only cross`.
+
+**December 24, 2026**
+
+Use Cancel All as an emergency ripcord. For routine cancellations, cancel orders by ID.
+
+The Cancel All endpoint enforces an internal limit of **50,000 cancels per second
+per account**, separately for Predictions and Margin. Concurrent calls do not
+increase throughput.
+
+**December 24, 2026**
+
+SBE v2 adds microsecond timestamps on WebSocket and FIX.
 
 * **WebSocket SBE v2** for [Predictions](https://docs.kalshi.com/websockets/binary-data.md#connect) and [Margin](https://docs.kalshi.com/margin-ws/websockets/binary-data.md#connect) — `updatedTsMicros` on order book deltas, `eventTsMicros` on tickers, and `createdTsMicros`, `lastUpdatedTsMicros` and `expirationTsMicros` on user orders.
 * **[FIX SBE v2](https://docs.kalshi.com/fix/binary-data.md#market-data)** — `entryTimeMicros` on market data, plus higher precision for `transactTimeMicros`, `expireTimeMicros` and `estimatedResumeMicros`.
 
+**[Predictions FIX RFQ makers](https://docs.kalshi.com/fix/binary-data.md#maker-rfq-fields-in-v2)** can read `yesSettlementValue` on each leg of an individual or batch RFQ and `eventTicker` on the RFQ market. Zero is a known payout. Null means the value was unavailable at RFQ creation. Close reports add deletion times. Quote status reports include target costs when available. The displayed requester ID appears on individual quote acknowledgments and on individual and batch acceptances. Pending batch acknowledgments list the stored child quotes.
+
+Set bit 11 in both v2 maker Logon option masks to [subscribe to private maker outcomes](https://docs.kalshi.com/fix/binary-data.md#private-maker-outcomes). `MakerQuoteExecuted` (319) links quotes to maker orders. `MakerBatchQuoteExecuted` (320) lists the children your batch quote won and which executed or failed, including when all failed. Each subscribed session receives the outcomes for its account or locked subaccount.
+
+Templates 310–312 and 315–317 have changed. If you use an earlier v2 schema for maker RFQs, **regenerate your codec from the [updated v2 XML](https://docs.kalshi.com/fix/kalshi-fix-sbe-v2.xml)** before connecting to the updated gateway.
+
 Opt in through the WebSocket subprotocol or FIX Logon. WebSocket JSON, text FIX and SBE v1 are unchanged.
+
+**December 24, 2026**
+
+A `409 DECREASE_POSITION_ONLY` response on Predictions and Margin order
+requests will carry a message that says which orders a closing-only account
+can place. Until now the message repeated the code. The `code` is unchanged;
+see [Order Errors](https://docs.kalshi.com/getting_started/order_errors.md) for Predictions and
+[Margin order rejections](https://docs.kalshi.com/margin.md#order-rejections) for Margin.
 
 **December 24, 2026**
 
@@ -64,6 +126,14 @@ on these detail requests.
 
 **December 24, 2026**
 
+Creating an RFQ can cost more tokens when
+[few of your RFQs end with an accepted quote](https://docs.kalshi.com/getting_started/rfqs.md#unaccepted-rfqs). If that raises the
+cost above what your Write bucket holds, the create now returns `403` with code `rfq_cost_exceeds_limit`.
+It returned `429` `too_many_requests` before, although no retry could succeed. Retrying does not help until
+the cost falls. Creates that fit your Write bucket are not affected.
+
+**December 24, 2026**
+
 Send both `count` and `price` on REST amendments. On FIX Cancel/Replace
 (`35=G`), send both `OrderQty` (`38`) and `Price` (`44`). This requirement
 also applies to binary FIX template 202.
@@ -77,6 +147,12 @@ the expiry, repeat both values.
 The lookback for settled markets, candlesticks, trades, fills and settled
 positions will gradually shorten from 60 to 35 days. The order lookback is
 unchanged. Check `GET /historical/cutoff` for current timestamps.
+
+**December 24, 2026**
+
+`GET /portfolio/deposits` can return `points` as a deposit's `type`, for
+deposits funded with a partner's loyalty points. Clients that validate
+`Deposit.type` against the previous values should accept the new one.
 
 **December 17, 2026**
 
@@ -479,19 +555,44 @@ null until they are.
 
 **TBD**
 
+`GET /margin/trades` adds `is_auction_trade`, true for a trade from a market's opening auction. On
+`GET /margin/fills` every fill from an auction has `is_taker` true.
+
+**TBD**
+
+The margin WebSocket adds the `auction` channel. While a market is in a
+pre-open session that accepts crossing orders, the channel sends an
+`indicative_opening_price` message each time the price or quantity at which
+the resting orders would trade changes. The message carries
+`indicative_opening_price` and `count`. When the orders do not cross it
+carries `count` "0.00" and no price. When an opening auction trades, the
+channel sends one `auction` message with the `price` every filled order
+traded at and the total `count`.
+Auction trades are not sent on `trade`. There is no snapshot on subscribe.
+On `fill`, an order filled in the auction gets one message for each order it
+traded against, with `is_taker` true on both sides.
+
+**TBD**
+
 Messages on the margin `market_lifecycle_v2` channel add `is_pre_open` and
 `pre_open`, which carries the session's `start_ts_ms` and `end_ts_ms` while
 `is_pre_open` is true. When a market outside its trading hours enters a
 pre-open session the channel sends `deactivated` with `is_pre_open` true,
-and `activated` at the open. When a session starts at the close, the close
+and `activated` at the open or at the session's end, whichever is later,
+if the market can trade then.
+When a session starts at the close, the close
 and the session can arrive as one `deactivated` message with `is_pre_open`
 true. A halted market can also be in a pre-open session: the channel sends
 `deactivated` with `is_pre_open` true. A resume or a reopening inside a
-session is refused, so the session runs to its end. When a session ends
+session is refused. A halt inside a session ends it. A session keeps the
+market deactivated until the session ends, also when its trading hours
+open before then. When a session ends
 while the market stays deactivated, the channel sends `deactivated` with
 `is_pre_open` false. A market waiting for its first open is deactivated:
 the channel sends nothing when it is created and `activated` at its first
-open. In a pre-open session before then the channel sends `deactivated`
+open or at the end of a session it is in then, whichever is later, if the
+market can trade then. In a
+pre-open session before then the channel sends `deactivated`
 with `is_pre_open` true. After its close time a market is deactivated and
 `is_pre_open` is false. At the close, the channel sends a message if
 either flag changes. Moving the close later sends `activated` only if the

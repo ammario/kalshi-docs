@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix/rfq-messages
-lastmod: 2026-12-21T22:39:41.027Z
+lastmod: 2026-12-22T18:18:02.722Z
 ---
 ---
 agent:
@@ -183,8 +183,10 @@ session on with the same `ShardFactor<21037>`, from 1 to 100, and its own
 only the RFQs on its shard, split by market ticker exactly as the WebSocket
 `communications` channel splits them with `shard_factor` and `shard_key`, so one
 split can span FIX and WebSocket connections. The QuoteRequestReject (35=AG)
-sent when an RFQ closes follows the RFQ. Messages about your own quotes still go
-to the session that sent the quote.
+sent when an RFQ closes follows the RFQ. Quote acknowledgments and acceptances
+still go to the submitting FIX session. The optional [binary v2 maker outcome
+subscription](https://docs.kalshi.com/fix/binary-data.md#private-maker-outcomes) delivers account or
+subaccount outcomes to each subscribed session, independent of sharding.
 
 ## QuoteRequestAck (35=b)
 
@@ -509,7 +511,9 @@ Sent unsolicited when a batch closes. When a batch executes, the requester and e
 won get no RFQBatchCancelStatus. Winning makers learn their fills from the execution reports of the children
 they won. These reports reach a KalshiRFQ connection only in
 [listener mode](https://docs.kalshi.com/fix/listener-sessions.md#required-logon-fields); otherwise, receive them on a KalshiNR or KalshiRT
-listener session for the account or subaccount.
+listener session for the account or subaccount. Binary FIX v2 makers can also
+[subscribe to template 320](https://docs.kalshi.com/fix/binary-data.md#private-maker-outcomes) for the
+executed and failed children of their own batch quote, even when none filled.
 
 | Tag | Name | Type | Required | Description |
 | - | - | - | - | - |

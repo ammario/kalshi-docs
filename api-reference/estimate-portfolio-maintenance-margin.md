@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/estimate-portfolio-maintenance-margin
-lastmod: 2026-12-21T22:39:32.104Z
+lastmod: 2026-12-23T02:40:25.454Z
 ---
 ---
 agent:

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/exchange_sharding
-lastmod: 2026-12-21T22:39:41.027Z
+lastmod: 2026-12-23T00:27:04.936Z
 ---
 ---
 agent:
@@ -96,10 +96,10 @@ The following assignments determine the shard where new events are created. Shar
 | Shard index | Category | Tags | Series list |
 | - | - | - | - |
 | 0 | *All other categories* | *All other tags* | — |
-| 1 | Exotics (Combos) | — | [`GET /series?category=Exotics`](https://api.elections.kalshi.com/trade-api/v2/series?category=Exotics) |
-| 2 | Crypto | — | [`GET /series?category=Crypto`](https://api.elections.kalshi.com/trade-api/v2/series?category=Crypto) |
-| 2 | Commodities | — | [`GET /series?category=Commodities`](https://api.elections.kalshi.com/trade-api/v2/series?category=Commodities) |
-| 3 | Sports | Tennis, Baseball, Basketball | [`GET /series?category=Sports&tags=Tennis,Baseball,Basketball`](https://api.elections.kalshi.com/trade-api/v2/series?category=Sports\&tags=Tennis%2CBaseball%2CBasketball) |
+| 1 | Exotics (Combos) | — | [`GET /series?category=Exotics`](https://external-api-read.kalshi.com/trade-api/v2/series?category=Exotics) |
+| 2 | Crypto | — | [`GET /series?category=Crypto`](https://external-api-read.kalshi.com/trade-api/v2/series?category=Crypto) |
+| 2 | Commodities | — | [`GET /series?category=Commodities`](https://external-api-read.kalshi.com/trade-api/v2/series?category=Commodities) |
+| 3 | Sports | Tennis, Baseball, Basketball | [`GET /series?category=Sports&tags=Tennis,Baseball,Basketball`](https://external-api-read.kalshi.com/trade-api/v2/series?category=Sports\&tags=Tennis%2CBaseball%2CBasketball) |
 
 ## FAQ
 
@@ -112,7 +112,7 @@ The following assignments determine the shard where new events are created. Shar
 * Subaccount balances are local to a specific exchange shard.
 * Order groups do not function across exchange shards. An order that names a group created on a different `exchange_index` than its market is rejected with code `order_group_not_found`.
 * `client_order_id` uniqueness and the open order limit apply per exchange shard. See [Order Errors](https://docs.kalshi.com/getting_started/order_errors.md).
-* [`KXMVECROSSCATEGORY-SHARD1-R`](https://demo-api.kalshi.co/trade-api/v2/multivariate_event_collections/KXMVECROSSCATEGORY-SHARD1-R) is live in demo for testing.
+* [`KXMVECROSSCATEGORY-SHARD1-R`](https://external-api-read.demo.kalshi.co/trade-api/v2/multivariate_event_collections/KXMVECROSSCATEGORY-SHARD1-R) is live in demo for testing.
 
 
 This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

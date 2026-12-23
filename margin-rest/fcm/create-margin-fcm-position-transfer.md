@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/fcm/create-margin-fcm-position-transfer
-lastmod: 2026-12-21T22:39:35.970Z
+lastmod: 2026-12-23T02:40:28.723Z
 ---
 ---
 agent:

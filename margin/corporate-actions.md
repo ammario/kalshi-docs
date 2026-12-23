@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin/corporate-actions
-lastmod: 2026-12-21T22:39:41.027Z
+lastmod: 2026-12-22T14:03:52.900Z
 ---
 ---
 agent:
@@ -46,8 +46,6 @@ Cash adjustments without a halt leave trading open. Terminated contracts do not 
 ## Adjustments by Corporate Action
 
 The Simple Description column describes each action in general terms, as it applies to holders of the underlying stock. What the exchange does to the perp is in the other columns.
-
-The ordinary dividend row below describes the [Chapter 14 amendment](https://kalshi-public-docs.s3.amazonaws.com/regulatory/notices/KalshiEX_40.6_Ordinary_Dividends_Amendment_2026-12-08.pdf) scheduled to take effect on December 22, 2026. Under the prior rules, ordinary dividends were reflected indirectly through funding.
 
 | Corporate Action | Simple Description | Perp Price / Daily Settlement Price (DSP) Change | Number of Perp Contracts After the Corp Action | Cash / Funding Treatment | Timing of Corp Adjustment | Effect on Market Version |
 | - | - | - | - | - | - | - |

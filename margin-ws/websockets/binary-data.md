@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-ws/websockets/binary-data
-lastmod: 2026-12-21T22:39:41.027Z
+lastmod: 2026-12-22T17:38:44.261Z
 ---
 ---
 agent:
@@ -42,7 +42,7 @@ See [Margin API environments](https://docs.kalshi.com/margin.md) for demo endpoi
 | `user_orders` | 7 | Your order, remaining and filled quantities, update reason, and timestamps |
 | `order_group_updates` | 9 | Your order-group lifecycle and contract limits |
 
-Market filters, account permissions, and subaccount restrictions apply to both encodings. Use a JSON connection for corporate actions, market lifecycle, or exchange status. Requesting an unsupported channel on a binary connection returns error code 8 for the subscription command.
+Market filters, account permissions, and subaccount restrictions apply to both encodings. Use a JSON connection for corporate actions, market lifecycle, exchange status, or the `auction` channel. Requesting an unsupported channel on a binary connection returns error code 8 for the subscription command.
 
 ## Decode a message
 

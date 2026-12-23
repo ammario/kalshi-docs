@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/exit-triggers/get-cross-exit-triggers
-lastmod: 2026-12-21T22:39:37.382Z
+lastmod: 2026-12-23T02:40:29.610Z
 ---
 ---
 agent:

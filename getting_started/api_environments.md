@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/api_environments
-lastmod: 2026-11-24T22:14:32.934Z
+lastmod: 2026-12-23T00:27:04.936Z
 ---
 ---
 agent:
@@ -22,18 +22,92 @@ Kalshi provides separate production and demo environments. Credentials are not s
 
 ## REST API
 
-Use these base URLs for the Trade API:
+In production and Demo, send every `GET` request to the read host, including
+authenticated account reads. Send `POST`, `PUT`, and `DELETE` requests to the
+trading host. This applies to both Predictions and Margin.
 
-| Environment | Recommended base URL | Also supported |
+| Environment | Reads (`GET`) | Trading (`POST`, `PUT`, `DELETE`) |
 | - | - | - |
-| Production | `https://external-api.kalshi.com/trade-api/v2` | `https://api.elections.kalshi.com/trade-api/v2` |
-| Demo | `https://external-api.demo.kalshi.co/trade-api/v2` | `https://demo-api.kalshi.co/trade-api/v2` |
+| Production | `https://external-api-read.kalshi.com/trade-api/v2` | `https://external-api.kalshi.com/trade-api/v2` |
+| Demo | `https://external-api-read.demo.kalshi.co/trade-api/v2` | `https://external-api.demo.kalshi.co/trade-api/v2` |
 
-The `external-api` hosts are dedicated to the external Trade API and are the recommended hosts for API traders. The existing shared hosts remain supported for compatibility with existing clients.
+The trading hosts still accept GET requests during the transition.
+We'll deprecate those reads in the coming weeks. The shared hosts
+`api.elections.kalshi.com` and `demo-api.kalshi.co` remain available for
+compatibility. WebSocket URLs are unchanged.
 
-> [!NOTE]
->
-> Despite the `elections` subdomain, the production Trade API provides access to all Kalshi markets, not only election-related markets.
+### Examples
+
+| Request | Host |
+| - | - |
+| `GET /markets`, `GET /events`, `GET /markets/{ticker}/orderbook` | Read |
+| `GET /portfolio/orders/{order_id}`, `GET /portfolio/fills`, `GET /portfolio/balance` | Read |
+| `GET /margin/positions`, `GET /margin/risk`, `GET /account/limits` | Read |
+| `POST /portfolio/events/orders` | Trading |
+| `DELETE /portfolio/events/orders/{order_id}` | Trading |
+
+Change only the hostname. Keep the path, including `/trade-api/v2` and any
+`/margin` prefix, and the query parameters. Private reads still require
+authentication and the same permissions. See [request signing](#request-signing).
+
+If you generate your own client from the OpenAPI spec, configure both hosts
+explicitly.
+
+### Python and TypeScript SDKs
+
+Allow outbound HTTPS to both hosts. If you use private connectivity, verify
+the route to the read host separately. Private DNS for the trading host
+alone does not cover the read host.
+
+If a read returns `429`, use [exponential backoff](https://docs.kalshi.com/getting_started/rate_limits.md#when-you-hit-the-limit)
+on the read host. Do not retry on the trading host.
+
+#### Separate clients (SDK 3.41.0 and earlier)
+
+Keep your trading client for writes. Create a separate client for all GET
+requests, including private reads. These examples check the Demo exchange
+status without authentication.
+
+```python Python theme={null}
+from kalshi_python_sync import Configuration, KalshiClient
+
+read_config = Configuration(host="https://external-api-read.demo.kalshi.co/trade-api/v2")
+with KalshiClient(read_config) as reader:
+    status = reader.get_exchange_status()
+```
+
+```typescript TypeScript theme={null}
+import { Configuration, ExchangeApi } from "kalshi-typescript";
+
+const readConfig = new Configuration({
+  basePath: "https://external-api-read.demo.kalshi.co/trade-api/v2",
+});
+const status = await new ExchangeApi(readConfig).getExchangeStatus();
+```
+
+#### One client (future SDK release)
+
+These examples require an [SDK release](https://docs.kalshi.com/sdks/overview.md#packages) with automatic
+GET routing. Configure only the trading URL for your environment. The SDK will
+send all GET requests to the matching read host, even if you use a shared
+Kalshi host. Custom base URLs keep their configured destination.
+
+```python Python theme={null}
+from kalshi_python_sync import Configuration, KalshiClient
+
+config = Configuration(host="https://external-api.demo.kalshi.co/trade-api/v2")
+with KalshiClient(config) as client:
+    status = client.get_exchange_status()
+```
+
+```typescript TypeScript theme={null}
+import { Configuration, ExchangeApi } from "kalshi-typescript";
+
+const config = new Configuration({
+  basePath: "https://external-api.demo.kalshi.co/trade-api/v2",
+});
+const status = await new ExchangeApi(config).getExchangeStatus();
+```
 
 ## WebSocket API
 
@@ -98,27 +172,10 @@ Members on the Prime tier or above can also contact [institutional@kalshi.com](m
 
 ## Request Signing
 
-The host does not change the signature payload. Sign the full request path from the API root, without query parameters.
-
-For example, all of these hosts use the same signed path for an order request:
-
-```text theme={null}
-/trade-api/v2/portfolio/orders
-```
-
-If the request URL is:
-
-```text theme={null}
-https://external-api.kalshi.com/trade-api/v2/portfolio/orders?limit=5
-```
-
-sign:
-
-```text theme={null}
-/trade-api/v2/portfolio/orders
-```
-
-not the hostname and not the query string.
+For API key authentication, sign the timestamp, HTTP method, and full path.
+Exclude the hostname and query string. For example, a GET request to
+`https://external-api-read.kalshi.com/trade-api/v2/portfolio/orders?limit=5`
+uses the path `/trade-api/v2/portfolio/orders`.
 
 
 This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix/binary-data
-lastmod: 2026-12-21T22:39:41.027Z
+lastmod: 2026-12-22T18:18:02.722Z
 ---
 ---
 agent:
@@ -182,7 +182,7 @@ Both MD and NR reset their FIX sequence numbers to 1 on reconnect. Recover a boo
 
 ## RFQ market makers
 
-On an enabled Predictions maker route, connect to the assigned binary destination for `KalshiRFQ`. Send `MakerRFQLogon` (template 10) with profile 5, reset flag 1, and a heartbeat of at least three seconds. The option masks use bit 9 for whole RFQ batches and bit 10 to receive account execution reports while continuing to quote. Bits 0–6 carry the ordinary disconnect and execution-report options listed in the schema. A maker that enables bit 10 must enable bit 1 to skip pending reports and leave cancel-on-disconnect (bit 0) disabled. Set both the presence and value bits for each enabled option.
+On an enabled Predictions maker route, connect to the assigned binary destination for `KalshiRFQ`. Send `MakerRFQLogon` (template 10) with profile 5, reset flag 1, and a heartbeat of at least three seconds. The option masks use bit 9 for whole RFQ batches, bit 10 for account execution reports while quoting, and bit 11 for [private maker outcomes](#private-maker-outcomes) on v2. Bits 0–6 carry the ordinary disconnect and execution-report options listed in the schema. A maker that enables bit 10 must enable bit 1 to skip pending reports and leave cancel-on-disconnect (bit 0) disabled. Set both the presence and value bits for each enabled option.
 
 Append two unsigned bytes to those eight option bytes, first the shard factor (1–100), then the shard key (0 through factor minus one). Use `1, 0` for an unsharded session. Sign the usual Logon fields with the profile token `kalshi.fix.sbe.predictions.rfq` and the SHA-256 digest of **all ten fixed bytes**. For example, an unsharded maker with a 30-second heartbeat and whole-batch delivery signs the fixed bytes `05 01 1e 00 00 02 00 02 01 00`. Check the options, shard, and identities echoed by `MakerRFQLogonAck` (template 11) before quoting.
 
@@ -195,12 +195,48 @@ Append two unsigned bytes to those eight option bytes, first the shard factor (1
 | Quote all children, withdraw a batch quote, or receive its winning children | 303, 304 | 317 |
 | Confirm the winning batch quote | 305 | 318 |
 | Receive authorized account execution reports with listener option bit 10 | | 210 |
+| Match executed quotes to maker orders with v2 option bit 11 | | 319 |
+| Receive the outcome of children won by a batch quote with v2 option bit 11 | | 320 |
 
-On v2, RFQ requests, batch requests, and initial quote acknowledgments preserve microsecond precision in `transactTimeMicros`. The field uses Unix microseconds in both versions.
+### Maker RFQ fields in v2
+
+Use version `2` in the signed Logon and every frame. Generate your maker codec from the [updated v2 XML](https://docs.kalshi.com/fix/kalshi-fix-sbe-v2.xml) before connecting to the updated gateway, even if you already use v2. The leg blocks, child groups and report layouts in templates 310–312 and 315–317 have changed. V1 retains its original wire format.
+
+On `MakerQuoteRequest` (310) and each child of `MakerRFQBatchRequest` (315), `eventTicker` identifies the RFQ market's event. Each leg keeps its own event ticker. The leg's optional `yesSettlementValue` is the YES settlement known at RFQ creation, even for a NO selection. For example, `4753` corresponds to `yes_settlement_value_dollars` of `"0.4753"` on WebSocket. Zero is a known value. The SBE null (`-9223372036854775808`) means the value was unavailable.
+
+| Template | Additional v2 fields |
+| - | - |
+| 311, individual RFQ closed | `symbol`, `eventTicker`, `orderQty` or `cashOrderQty`, displayed creator `partyId` and deletion time |
+| 312, quote status | Pending and accepted quotes include the requester’s displayed `partyId` and the RFQ target cost in `cashOrderQty` when available. Accepted quotes also include `eventTicker`. |
+| 316, batch closed | Closed child RFQ IDs, displayed creator `partyId` and deletion time |
+| 317, batch quote status | Pending reports echo the stored child quotes with both bids. Accepted reports identify the requester by `partyId` and list only won children with the accepted bid and `eventTicker`. Both include the RFQ target cost when available. |
+
+The requester’s `partyId` follows the [creator privacy rules](https://docs.kalshi.com/getting_started/rfqs.md#creator-identity-and-privacy). A single quote on a batch child always receives the shared placeholder in template 312. Pending batch reports leave `partyId` empty.
+
+`transactTimeMicros` preserves microsecond precision in v2. It carries creation time on requests and pending acknowledgments, deletion time on closures and acceptance time on accepted batch quotes. An unavailable ticker is empty.
 
 Prices and target costs use ten-thousandths of one US dollar. Quantities use hundredths of a contract. Optional numeric nulls distinguish omitted fields from zero, including `allowedLegMisses`. The schema specifies the order of repeating groups and length-prefixed UTF-8 fields. Supply the server RFQ ID when withdrawing or confirming an individual quote to use the RFQ-ID-aware path. On a quote-timeout rejection, template 312 or 317 may include `retryAfterSeconds`, the number of seconds to wait before quoting again. The existing maker permissions, subaccount restrictions, creator visibility, and shard selection apply to binary sessions.
 
 Requester creation, cancellation, and acceptance of an individual RFQ use REST or classic `KalshiRT`. Batch requesters create and accept over REST. Maker sessions are nonpersistent and start a fresh sequence on reconnect. See [RFQ messages and business semantics](https://docs.kalshi.com/fix/rfq-messages.md).
+
+### Private maker outcomes
+
+To subscribe, set bit 11 (`0x0800`) in both `presentOptions` and `enabledOptions` on a signed v2 `MakerRFQLogon`. Check that the acknowledgment echoes both bits. For example, an unsharded maker with a 30-second heartbeat and only bit 11 enabled signs `05 01 1e 00 00 08 00 08 01 00`. Bits 9 and 10 are independent. Leave bit 11 unset on v1.
+
+Every subscribed connection receives the maker account’s outcomes, including quotes submitted on other connections or over REST. A key locked to a subaccount receives only that subaccount’s activity. Public RFQ sharding does not split this stream. Enable it on just one connection per account or subaccount if you want one copy.
+
+* **`MakerQuoteExecuted` (319)** links `quoteId` and `rfqId` to your `orderId` and `clOrdId`, with `symbol` and `executedTsMicros`. `rfqBatchId` is empty outside a batch.
+* **`MakerBatchQuoteExecuted` (320)** reports the outcome for your `batchQuoteId` and `rfqBatchId` at `executedTsMicros`. Each entry in `executedRfqs` or `failedRfqs` contains an `rfqId`. Only children you won appear. A child filled without your order counts as failed for you. `closeReason` is `executed`, `partially executed` or `execution failed`.
+
+Both messages use `allocAccount` for a numbered maker subaccount. A batch can report every child as failed without a 319. An individual quote on a batch child can receive 319 without a 320. Outcomes are live notifications with no replay. Reconcile orders and fills after a disconnect.
+
+If any winning maker misses the confirmation deadline, the batch closes before execution and no 320 is sent. Watch the public close on the matching shard, either 316 with bit 9 enabled or 311 for individually announced children without bit 9.
+
+### Matching maker fills to quotes
+
+For maker fills, `clOrdId` on the execution report (210) has the form `quote:<hash>:<quote_id>`. Parse the suffix and the `quoteId` from template 312 or the child in template 317 as UUIDs before comparing them. The same UUID can differ in case or hyphenation. If a cancel or replace changes the client order ID, match the exchange `orderId` from 319 instead. Use execution reports or fill records to confirm traded quantity. Template 319 links a quote to an order, which can rest without an immediate fill for an individual RFQ. On a maker connection, enable listener option bit 10 to receive execution reports.
+
+When a batch finishes execution, winning batch makers do not receive the public batch close (316), even if all their children failed. For the lists of executed and failed child RFQs, use template 320 or `batch_quote_executed` on the WebSocket [communications channel](https://docs.kalshi.com/websockets/communications.md).
 
 
 This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

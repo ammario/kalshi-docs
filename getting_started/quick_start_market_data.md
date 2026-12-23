@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/quick_start_market_data
-lastmod: 2026-12-21T22:39:41.027Z
+lastmod: 2026-12-23T00:27:04.936Z
 ---
 ---
 agent:
@@ -22,15 +22,8 @@ This guide will walk you through accessing Kalshi's public market data endpoints
 
 ## Making Unauthenticated Requests
 
-Kalshi provides several public endpoints that don't require API keys. These endpoints allow you to access market data directly from our production servers at `https://external-api.kalshi.com/trade-api/v2`.
-
-> [!NOTE]
->
-> **Note about the API URL**: The production Trade API is also served at `https://api.elections.kalshi.com/trade-api/v2`. Despite the "elections" subdomain, both hosts provide access to ALL Kalshi markets - not just election-related ones. This includes markets on economics, climate, technology, entertainment, and more.
-
-> [!NOTE]
->
-> No authentication headers are required for the endpoints in this guide. You can start making requests immediately!
+These examples use the [production read host](https://docs.kalshi.com/getting_started/api_environments.md#rest-api).
+The requests in this guide do not require authentication.
 
 ## Step 1: Get Series Information
 
@@ -40,7 +33,7 @@ Let's start by fetching information about the KXHIGHNY series ([Highest temperat
 import requests
 
 # Get series information for KXHIGHNY
-url = "https://external-api.kalshi.com/trade-api/v2/series/KXHIGHNY"
+url = "https://external-api-read.kalshi.com/trade-api/v2/series/KXHIGHNY"
 response = requests.get(url)
 series_data = response.json()
 
@@ -51,7 +44,7 @@ print(f"Category: {series_data['series']['category']}")
 
 ```javascript JavaScript theme={null}
 // Get series information for KXHIGHNY
-fetch('https://external-api.kalshi.com/trade-api/v2/series/KXHIGHNY')
+fetch('https://external-api-read.kalshi.com/trade-api/v2/series/KXHIGHNY')
   .then(response => response.json())
   .then(data => {
     console.log(`Series Title: ${data.series.title}`);
@@ -61,7 +54,7 @@ fetch('https://external-api.kalshi.com/trade-api/v2/series/KXHIGHNY')
 ```
 
 ```curl cURL theme={null}
-curl -X GET "https://external-api.kalshi.com/trade-api/v2/series/KXHIGHNY"
+curl -X GET "https://external-api-read.kalshi.com/trade-api/v2/series/KXHIGHNY"
 ```
 
 ## Step 2: Get Today's Events and Markets
@@ -70,7 +63,7 @@ Now that we have the series information, let's get the markets for this series. 
 
 ```python Python theme={null}
 # Get all open markets for the KXHIGHNY series
-markets_url = f"https://external-api.kalshi.com/trade-api/v2/markets?series_ticker=KXHIGHNY&status=open"
+markets_url = f"https://external-api-read.kalshi.com/trade-api/v2/markets?series_ticker=KXHIGHNY&status=open"
 markets_response = requests.get(markets_url)
 markets_data = markets_response.json()
 
@@ -85,7 +78,7 @@ for market in markets_data['markets']:
 if markets_data['markets']:
     # Let's get details for the first market's event
     event_ticker = markets_data['markets'][0]['event_ticker']
-    event_url = f"https://external-api.kalshi.com/trade-api/v2/events/{event_ticker}"
+    event_url = f"https://external-api-read.kalshi.com/trade-api/v2/events/{event_ticker}"
     event_response = requests.get(event_url)
     event_data = event_response.json()
 
@@ -98,7 +91,7 @@ if markets_data['markets']:
 // Get markets for the KXHIGHNY series
 async function getSeriesMarkets() {
   // Get all open markets for this series
-  const marketsResponse = await fetch('https://external-api.kalshi.com/trade-api/v2/markets?series_ticker=KXHIGHNY&status=open');
+  const marketsResponse = await fetch('https://external-api-read.kalshi.com/trade-api/v2/markets?series_ticker=KXHIGHNY&status=open');
   const marketsData = await marketsResponse.json();
 
   console.log('\nActive markets in KXHIGHNY series:');
@@ -112,7 +105,7 @@ async function getSeriesMarkets() {
   // Get details for a specific event if markets exist
   if (marketsData.markets.length > 0) {
     const eventTicker = marketsData.markets[0].event_ticker;
-    const eventResponse = await fetch(`https://external-api.kalshi.com/trade-api/v2/events/${eventTicker}`);
+    const eventResponse = await fetch(`https://external-api-read.kalshi.com/trade-api/v2/events/${eventTicker}`);
     const eventData = await eventResponse.json();
 
     console.log('Event Details:');
@@ -139,7 +132,7 @@ if not markets_data['markets']:
     raise ValueError("No open markets found. Try removing status=open or choose another series.")
 
 market_ticker = markets_data['markets'][0]['ticker']
-orderbook_url = f"https://external-api.kalshi.com/trade-api/v2/markets/{market_ticker}/orderbook"
+orderbook_url = f"https://external-api-read.kalshi.com/trade-api/v2/markets/{market_ticker}/orderbook"
 
 orderbook_response = requests.get(orderbook_url)
 orderbook_data = orderbook_response.json()
@@ -157,7 +150,7 @@ for price_dollars, count_fp in orderbook_data['orderbook_fp']['no_dollars'][-5:]
 ```javascript JavaScript theme={null}
 // Get orderbook data
 async function getOrderbook(marketTicker) {
-  const response = await fetch(`https://external-api.kalshi.com/trade-api/v2/markets/${marketTicker}/orderbook`);
+  const response = await fetch(`https://external-api-read.kalshi.com/trade-api/v2/markets/${marketTicker}/orderbook`);
   const data = await response.json();
 
   console.log(`\nOrderbook for ${marketTicker}:`);

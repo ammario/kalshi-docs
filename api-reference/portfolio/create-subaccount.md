@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/portfolio/create-subaccount
-lastmod: 2026-12-21T22:39:33.709Z
+lastmod: 2026-12-23T02:40:26.820Z
 ---
 ---
 agent:
@@ -26,7 +26,7 @@ agent:
 openapi: 3.0.0
 info:
   title: Kalshi Trade API Manual Endpoints
-  version: 3.41.0
+  version: 3.42.0
   description: >-
     Manually defined OpenAPI spec for endpoints being migrated to spec-first
     approach

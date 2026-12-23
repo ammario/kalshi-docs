@@ -132,17 +132,18 @@ operations:
                     description: >-
                       Whether trading on the market is paused, because it is
                       halted, outside its trading hours, waiting for its first
-                      open or past its close time.
+                      open, in a pre-open session, or past its close time.
                     required: true
                   - name: is_pre_open
                     type: boolean
                     description: >-
-                      Whether the market is in a pre-open session while it is
-                      halted, outside its trading hours, or waiting for its
-                      first open, when non-crossing limit orders that can rest,
-                      with or without an expiration, can be placed, amended, and
-                      canceled but nothing executes. `is_deactivated` is true
-                      throughout. False once the market's close time has passed.
+                      Whether the market is in a pre-open session. During the
+                      session, non-crossing limit orders that can rest, with or
+                      without an expiration, can be placed, amended, and
+                      canceled but nothing executes. The session continues if
+                      trading hours open before it ends. `is_deactivated` is
+                      true throughout. False once the market's close time has
+                      passed.
                     required: true
                   - name: pre_open
                     type: object
@@ -229,16 +230,16 @@ operations:
                   description: >-
                     Whether trading on the market is paused, because it is
                     halted, outside its trading hours, waiting for its first
-                    open or past its close time.
+                    open, in a pre-open session, or past its close time.
                   x-parser-schema-id: <anonymous-schema-73>
                 is_pre_open:
                   type: boolean
                   description: >-
-                    Whether the market is in a pre-open session while it is
-                    halted, outside its trading hours, or waiting for its first
-                    open, when non-crossing limit orders that can rest, with or
+                    Whether the market is in a pre-open session. During the
+                    session, non-crossing limit orders that can rest, with or
                     without an expiration, can be placed, amended, and canceled
-                    but nothing executes. `is_deactivated` is true throughout.
+                    but nothing executes. The session continues if trading hours
+                    open before it ends. `is_deactivated` is true throughout.
                     False once the market's close time has passed.
                   x-parser-schema-id: <anonymous-schema-74>
                 pre_open:

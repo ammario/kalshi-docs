@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/orderbook_responses
-lastmod: 2026-12-08T18:56:50.844Z
+lastmod: 2026-12-23T00:27:04.936Z
 ---
 ---
 agent:
@@ -37,7 +37,7 @@ import requests
 
 # Get orderbook for a specific market
 market_ticker = "KXHIGHNY-24JAN01-T60"
-url = f"https://external-api.kalshi.com/trade-api/v2/markets/{market_ticker}/orderbook"
+url = f"https://external-api-read.kalshi.com/trade-api/v2/markets/{market_ticker}/orderbook"
 
 response = requests.get(url)
 orderbook_data = response.json()
@@ -46,7 +46,7 @@ orderbook_data = response.json()
 ```javascript JavaScript theme={null}
 // Get orderbook for a specific market
 const marketTicker = "KXHIGHNY-24JAN01-T60";
-const url = `https://external-api.kalshi.com/trade-api/v2/markets/${marketTicker}/orderbook`;
+const url = `https://external-api-read.kalshi.com/trade-api/v2/markets/${marketTicker}/orderbook`;
 
 fetch(url)
   .then(response => response.json())
@@ -54,7 +54,7 @@ fetch(url)
 ```
 
 ```curl cURL theme={null}
-curl -X GET "https://external-api.kalshi.com/trade-api/v2/markets/KXHIGHNY-24JAN01-T60/orderbook"
+curl -X GET "https://external-api-read.kalshi.com/trade-api/v2/markets/KXHIGHNY-24JAN01-T60/orderbook"
 ```
 
 ## Response Structure

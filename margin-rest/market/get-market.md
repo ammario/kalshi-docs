@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/market/get-market
-lastmod: 2026-12-21T22:39:36.414Z
+lastmod: 2026-12-23T02:40:29.083Z
 ---
 ---
 agent:
@@ -461,23 +461,21 @@ components:
           format: int64
           nullable: true
           description: >-
-            Unix timestamp in seconds for the next scheduled open. For a halted
-            market in a pre-open session, the session's end or the market's
-            first open, whichever is later, or the end of a scheduled closure
-            that overlaps that time or follows it without a gap. For a market
-            waiting for its first open in a pre-open session, that open or the
-            end of such a closure. Null while open.
+            Unix timestamp in seconds for the next scheduled open. For a market
+            in a pre-open session, the session's end or the market's first open,
+            whichever is later, or the end of a scheduled closure that overlaps
+            that time or follows it without a gap. Null while open.
         is_pre_open:
           type: boolean
           description: >-
             Whether pre-open order rules apply to the market now. Under them
             non-crossing limit orders that can rest, with or without an
-            expiration, can be placed, amended and canceled but nothing
-            executes. True while the market is in a pre-open session and is
-            halted, waiting for its first open, or kept closed by its trading
-            hours. False while the market is open, also when `pre_open` still
-            describes a session the market entered that has not ended, and false
-            when the pre-open data could not be read.
+            expiration, can be placed, amended, and canceled but nothing
+            executes. True while the market is in a pre-open session, even if
+            its trading hours have opened. False once the market's close time
+            has passed. False while the market is open, also when `pre_open`
+            describes a scheduled session that has started and the market has
+            not entered, and false when the pre-open data could not be read.
         next_pre_open_ts:
           type: integer
           format: int64
@@ -498,13 +496,11 @@ components:
         while the market trades. Sessions scheduled for the market itself
         replace its asset class's sessions that have the same origin. A market
         enters a session only while it is not trading, which can be after
-        `start_ts`. A session the market has entered runs to its end through a
-        halt or the opening of its trading hours; a reopening of the market
-        inside it, or a resume that would open it, is refused, and a resume at
-        or after its end that lifts the market's last halt clears the halt.
-        Trading still depends on the market's first open and its trading hours.
-        `is_pre_open` says whether its order rules apply now. Null when none is
-        scheduled or the pre-open data could not be read.
+        `start_ts`. A halt ends the current session early. The session continues
+        if trading hours open before it ends. Trading still depends on the
+        market's first open and its trading hours. `is_pre_open` says whether
+        its order rules apply now. Null when none is scheduled or the pre-open
+        data could not be read.
       required:
         - start_ts
         - end_ts

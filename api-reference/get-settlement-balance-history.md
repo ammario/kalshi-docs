@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/get-settlement-balance-history
-lastmod: 2026-12-21T22:39:32.310Z
+lastmod: 2026-12-23T02:40:25.620Z
 ---
 ---
 agent:

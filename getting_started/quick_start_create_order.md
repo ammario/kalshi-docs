@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/quick_start_create_order
-lastmod: 2026-12-21T22:39:41.027Z
+lastmod: 2026-12-23T00:27:04.936Z
 ---
 ---
 agent:
@@ -30,7 +30,7 @@ Before you begin, you'll need:
 
 > [!NOTE]
 >
-> This guide assumes you have the authentication code from our authentication guide, including the `get()` function for making authenticated requests.
+> Use the `get()` helper from the authentication guide for reads. The examples below use Demo credentials and a separate trading URL for creating orders.
 
 ## Step 1: Find an Open Market
 
@@ -38,7 +38,7 @@ First, let's find an open market to trade on.
 
 ```python theme={null}
 # Get the first open market (no auth required for public market data)
-response = requests.get('https://external-api.demo.kalshi.co/trade-api/v2/markets?limit=1&status=open')
+response = requests.get('https://external-api-read.demo.kalshi.co/trade-api/v2/markets?limit=1&status=open')
 market = response.json()['markets'][0]
 
 print(f"Selected market: {market['ticker']}")
@@ -53,7 +53,9 @@ Now let's place an order to buy 1 YES contract for 1 cent (limit order). We'll u
 import uuid
 from urllib.parse import urlparse
 
-def post(private_key, api_key_id, path, data, base_url=BASE_URL):
+TRADING_URL = 'https://external-api.demo.kalshi.co/trade-api/v2'
+
+def post(private_key, api_key_id, path, data, base_url=TRADING_URL):
     """Make an authenticated POST request to the Kalshi API."""
     timestamp = str(int(datetime.datetime.now().timestamp() * 1000))
     # Signing requires the full URL path from root (e.g. /trade-api/v2/portfolio/events/orders)
@@ -103,7 +105,9 @@ from urllib.parse import urlparse
 # Assumes you have the authentication code from the prerequisites
 
 # Add POST function to your existing auth code
-def post(private_key, api_key_id, path, data, base_url=BASE_URL):
+TRADING_URL = 'https://external-api.demo.kalshi.co/trade-api/v2'
+
+def post(private_key, api_key_id, path, data, base_url=TRADING_URL):
     """Make an authenticated POST request to the Kalshi API."""
     timestamp = str(int(datetime.datetime.now().timestamp() * 1000))
     # Signing requires the full URL path from root (e.g. /trade-api/v2/portfolio/events/orders)
@@ -121,7 +125,7 @@ def post(private_key, api_key_id, path, data, base_url=BASE_URL):
 
 # Step 1: Find an open market
 print("Finding an open market...")
-response = requests.get('https://external-api.demo.kalshi.co/trade-api/v2/markets?limit=1&status=open')
+response = requests.get('https://external-api-read.demo.kalshi.co/trade-api/v2/markets?limit=1&status=open')
 market = response.json()['markets'][0]
 print(f"Selected: {market['ticker']} - {market['title']}")
 

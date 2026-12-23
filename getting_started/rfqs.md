@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/rfqs
-lastmod: 2026-12-21T22:39:41.027Z
+lastmod: 2026-12-22T18:22:45.414Z
 ---
 ---
 agent:
@@ -90,9 +90,10 @@ inside `target_cost_dollars`, so your debit can never exceed it. Set
 Makers price every RFQ they receive. If you create a large number of RFQs and
 few of them end with an accepted quote, creating an RFQ can cost more tokens
 than usual from your Write budget, so you reach `429` `too_many_requests`
-sooner. The cost returns to normal as more of your RFQs end with an accepted
-quote. See [Rate Limits and Tiers](https://docs.kalshi.com/getting_started/rate_limits.md) for how token
-costs and budgets work.
+sooner. A create that costs more than your Write bucket holds returns `403`
+`rfq_cost_exceeds_limit`. The cost returns to normal as more of your RFQs end
+with an accepted quote. See [Rate Limits and Tiers](https://docs.kalshi.com/getting_started/rate_limits.md)
+for how token costs and budgets work.
 
 ## Quotes
 
@@ -250,6 +251,7 @@ These are the REST `code` values. FIX reports the same conditions in uppercase, 
 | `429` `open_rfq_limit_exceeded` | You have too many open RFQs (the limit is about 100 per subaccount) and did not set `replace_existing`. Retrying does not help until some close |
 | `400` `rfq_market_not_open` | The market is not open for RFQs |
 | `403` `rfq_creation_blocked` | Your account is blocked from creating RFQs. Retrying does not help; contact support. Some blocked accounts get `400` `invalid_parameters` instead |
+| `403` `rfq_cost_exceeds_limit` | Few of your RFQs are accepted, so this one costs more tokens than your Write bucket holds. Retrying does not help until the cost falls; see [Unaccepted RFQs](#unaccepted-rfqs) |
 | `429` `too_many_requests` | Usually your Write budget is exhausted. RFQ creation can cost more when few of your RFQs are accepted; see [Unaccepted RFQs](#unaccepted-rfqs). Creating an RFQ batch also returns this when you are at your open-batch limit and did not set `replace_existing`; retrying does not help until a batch closes |
 
 

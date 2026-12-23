@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/fcm/update-fcm-subtrader-event-contract-daily-cap
-lastmod: 2026-12-21T22:39:35.429Z
+lastmod: 2026-12-23T02:40:28.276Z
 ---
 ---
 agent:
@@ -31,7 +31,7 @@ existing resting orders are never cancelled by a cap change.
 openapi: 3.0.0
 info:
   title: Kalshi Trade API Manual Endpoints
-  version: 3.41.0
+  version: 3.42.0
   description: >-
     Manually defined OpenAPI spec for endpoints being migrated to spec-first
     approach

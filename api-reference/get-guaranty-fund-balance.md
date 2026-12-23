@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/get-guaranty-fund-balance
-lastmod: 2026-12-21T22:39:32.286Z
+lastmod: 2026-12-23T02:40:25.600Z
 ---
 ---
 agent:
@@ -16,7 +16,7 @@ agent:
 
 # Get Guaranty Fund Balance
 
-> Guaranty fund contribution balance for the authenticated clearing member.
+> Guaranty fund contribution balance for the authenticated clearing member, in total and for each guaranty fund pool.
 
 
 
@@ -68,7 +68,7 @@ paths:
       summary: Get Guaranty Fund Balance
       description: >-
         Guaranty fund contribution balance for the authenticated clearing
-        member.
+        member, in total and for each guaranty fund pool.
       operationId: GetGuarantyFundBalance
       responses:
         '200':
@@ -91,6 +91,7 @@ components:
         - user_id
         - amount_centicents
         - updated_ts
+        - pools
       properties:
         user_id:
           type: string
@@ -98,12 +99,45 @@ components:
           type: integer
           format: int64
           description: >-
-            Guaranty fund contribution balance. Zero when no contribution has
-            been made yet.
+            Guaranty fund contribution balance across every pool. Zero when no
+            contribution has been made yet.
         updated_ts:
           type: string
           format: date-time
           description: Timestamp of the most recent contribution entry.
+        pools:
+          type: array
+          description: >-
+            The balance split by guaranty fund pool, with one entry for every
+            pool. Their amounts add up to amount_centicents.
+          items:
+            $ref: '#/components/schemas/GuarantyFundPoolBalance'
+    GuarantyFundPoolBalance:
+      type: object
+      required:
+        - instrument_type
+        - amount_centicents
+        - updated_ts
+      properties:
+        instrument_type:
+          type: string
+          enum:
+            - future
+            - swap
+          description: 'The pool: future for the futures pool, swap for the swaps pool.'
+        amount_centicents:
+          type: integer
+          format: int64
+          description: >-
+            Contribution balance held in this pool. Zero for a pool you have not
+            funded.
+        updated_ts:
+          type: string
+          format: date-time
+          nullable: true
+          description: >-
+            Timestamp of the pool's most recent contribution entry; null for a
+            pool you have not funded.
     Error:
       type: object
       required:

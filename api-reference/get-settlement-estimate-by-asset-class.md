@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/get-settlement-estimate-by-asset-class
-lastmod: 2026-12-21T22:39:32.156Z
+lastmod: 2026-12-23T02:40:25.496Z
 ---
 ---
 agent:
