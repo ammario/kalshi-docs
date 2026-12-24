@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/market/get-trades
-lastmod: 2026-12-23T02:40:29.180Z
+lastmod: 2026-12-24T08:11:51.320Z
 ---
 ---
 agent:

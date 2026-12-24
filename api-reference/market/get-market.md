@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/market/get-market
-lastmod: 2026-12-23T02:40:26.164Z
+lastmod: 2026-12-24T08:11:48.718Z
 ---
 ---
 agent:

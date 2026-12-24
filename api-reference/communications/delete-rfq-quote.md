@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/communications/delete-rfq-quote
-lastmod: 2026-12-23T02:40:27.313Z
+lastmod: 2026-12-24T08:11:49.703Z
 ---
 ---
 agent:

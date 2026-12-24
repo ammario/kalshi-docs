@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/get-obligation-history
-lastmod: 2026-12-23T02:40:25.308Z
+lastmod: 2026-12-24T08:11:48.015Z
 ---
 ---
 agent:
@@ -569,6 +569,7 @@ components:
         - Metals
         - Indices
         - Energy
+        - FX
       description: Asset class of the margin markets covered by this entry.
   responses:
     BadRequestError:

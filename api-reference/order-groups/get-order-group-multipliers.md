@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/order-groups/get-order-group-multipliers
-lastmod: 2026-12-23T02:40:26.705Z
+lastmod: 2026-12-24T08:11:49.182Z
 ---
 ---
 agent:

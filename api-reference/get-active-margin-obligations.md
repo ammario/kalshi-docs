@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/get-active-margin-obligations
-lastmod: 2026-12-23T02:40:25.288Z
+lastmod: 2026-12-24T08:11:47.999Z
 ---
 ---
 agent:
@@ -544,6 +544,7 @@ components:
         - Metals
         - Indices
         - Energy
+        - FX
       description: Asset class of the margin markets covered by this entry.
   responses:
     UnauthorizedError:

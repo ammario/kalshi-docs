@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/fcm/update-fcm-subtrader-risk-controls
-lastmod: 2026-12-23T02:40:28.686Z
+lastmod: 2026-12-24T08:11:50.876Z
 ---
 ---
 agent:
@@ -123,6 +123,9 @@ components:
             - Crypto
             - Equities
             - Metals
+            - Indices
+            - Energy
+            - FX
         im_cap:
           allOf:
             - $ref: '#/components/schemas/FixedPointDollars'

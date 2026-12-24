@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/fcm/create-fcm-position-transfer
-lastmod: 2026-12-23T02:40:28.428Z
+lastmod: 2026-12-24T08:11:50.660Z
 ---
 ---
 agent:
@@ -33,6 +33,10 @@ prefixes `target_subtrader_id`. Contact Kalshi to enable it; until then, request
   amount. Use 0 for YES or 10000 for NO to move no cash. These amounts assume the source holds
   the side being moved and the target subtrader holds no opposite position in that market;
   otherwise the positions net like a trade and the balance changes differ.
+- The count can include fractions of a contract, in steps of 0.01, as long as the cash stays in whole
+  cents: `price_centicents` x `position_centicount` must be a multiple of 10000, or the request returns
+  400. Prices of 0 (YES) and 10000 (NO) always qualify. Margin event contracts take whole contracts
+  only; a fractional count there returns 400.
 - The source's current position is not checked. A request for more than the source holds, or
   with the opposite sign, flips or grows the source's position.
 - Requests are not idempotent. After a timeout or 5xx, check the position before retrying.
@@ -143,6 +147,11 @@ paths:
           amount. Use 0 for YES or 10000 for NO to move no cash. These amounts assume the source holds
           the side being moved and the target subtrader holds no opposite position in that market;
           otherwise the positions net like a trade and the balance changes differ.
+        - The count can include fractions of a contract, in steps of 0.01, as
+        long as the cash stays in whole
+          cents: `price_centicents` x `position_centicount` must be a multiple of 10000, or the request returns
+          400. Prices of 0 (YES) and 10000 (NO) always qualify. Margin event contracts take whole contracts
+          only; a fractional count there returns 400.
         - The source's current position is not checked. A request for more than
         the source holds, or
           with the opposite sign, flips or grows the source's position.
@@ -264,12 +273,17 @@ components:
         position_centicount:
           type: integer
           format: int64
+          minimum: -214748364700
+          maximum: 214748364700
           description: >-
             Contracts to move, in centicounts (contracts x 100). Positive moves
-            YES, negative moves NO. Must be a non-zero whole number of
-            contracts, e.g. 1000 for 10 YES or -500 for 5 NO.
+            YES, negative moves NO. Must be non-zero, in steps of 0.01 contracts
+            (whole contracts for margin event contracts), e.g. 1000 for 10 YES,
+            -500 for 5 NO or 24746 for 247.46 YES. `price_centicents` x
+            `position_centicount` must be a multiple of 10000, so the cash is in
+            whole cents.
           x-oapi-codegen-extra-tags:
-            validate: required,ne=0
+            validate: required,ne=0,gte=-214748364700,lte=214748364700
         price_centicents:
           type: integer
           format: int64
@@ -278,8 +292,9 @@ components:
           description: >-
             YES price per contract in centicents (cents x 100), in whole cents,
             even when moving NO. For example, 4500 is 45 cents.
+          x-go-type: '*int64'
           x-oapi-codegen-extra-tags:
-            validate: gte=0,lte=10000
+            validate: required,gte=0,lte=10000
     CreateFCMPositionTransferResponse:
       type: object
       required:

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/search/get-filters-for-sports
-lastmod: 2026-12-23T02:40:27.702Z
+lastmod: 2026-12-24T08:11:50.044Z
 ---
 ---
 agent:

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/portfolio/get-settlements
-lastmod: 2026-12-23T02:40:26.960Z
+lastmod: 2026-12-24T08:11:49.411Z
 ---
 ---
 agent:

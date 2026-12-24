@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/incentive-programs/get-incentive-schedules
-lastmod: 2026-12-23T02:40:28.139Z
+lastmod: 2026-12-24T08:11:50.403Z
 ---
 ---
 agent:

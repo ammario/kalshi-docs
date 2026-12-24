@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/fcm/create-margin-fcm-position-transfer
-lastmod: 2026-12-23T02:40:28.723Z
+lastmod: 2026-12-24T08:11:50.910Z
 ---
 ---
 agent:
@@ -282,6 +282,10 @@ components:
           type: string
           description: Stable exchange market UUID. May be supplied instead of ticker.
           x-go-type-skip-optional-pointer: true
+        instrument_type:
+          allOf:
+            - $ref: '#/components/schemas/InstrumentType'
+          x-go-type-skip-optional-pointer: true
         side:
           type: string
           enum:
@@ -328,6 +332,18 @@ components:
           description: >-
             Id of the executed transfer, as it appears in the
             `position_transfer_audit` report.
+    InstrumentType:
+      type: string
+      enum:
+        - future
+        - swap
+      x-enum-varnames:
+        - InstrumentTypeFuture
+        - InstrumentTypeSwap
+      description: >-
+        Product of the market, `future` (default) for perpetual futures or
+        `swap` for margin event contracts. Requests for margin event contracts
+        must set it.
     FixedPointCount:
       type: string
       description: >-

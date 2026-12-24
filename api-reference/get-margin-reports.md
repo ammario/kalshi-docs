@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/get-margin-reports
-lastmod: 2026-12-23T02:40:25.267Z
+lastmod: 2026-12-24T08:11:47.981Z
 ---
 ---
 agent:

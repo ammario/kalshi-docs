@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/estimate-portfolio-maintenance-margin
-lastmod: 2026-12-23T02:40:25.454Z
+lastmod: 2026-12-24T08:11:48.134Z
 ---
 ---
 agent:
@@ -178,6 +178,7 @@ components:
         - Metals
         - Indices
         - Energy
+        - FX
       description: Asset class of the margin markets covered by this entry.
     EstimatePortfolioMaintenanceMarginPosition:
       type: object

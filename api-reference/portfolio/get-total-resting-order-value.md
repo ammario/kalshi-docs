@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/portfolio/get-total-resting-order-value
-lastmod: 2026-12-23T02:40:27.037Z
+lastmod: 2026-12-24T08:11:49.480Z
 ---
 ---
 agent:

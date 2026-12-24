@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/fcm/get-fcm-subtrader-risk-controls
-lastmod: 2026-12-23T02:40:28.668Z
+lastmod: 2026-12-24T08:11:50.858Z
 ---
 ---
 agent:
@@ -145,6 +145,9 @@ paths:
               - Crypto
               - Equities
               - Metals
+              - Indices
+              - Energy
+              - FX
       responses:
         '200':
           description: Risk controls retrieved successfully
@@ -217,6 +220,9 @@ components:
             - Crypto
             - Equities
             - Metals
+            - Indices
+            - Energy
+            - FX
         im_cap:
           allOf:
             - $ref: '#/components/schemas/FixedPointDollars'

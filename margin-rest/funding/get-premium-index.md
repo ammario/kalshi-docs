@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/funding/get-premium-index
-lastmod: 2026-12-23T02:40:29.365Z
+lastmod: 2026-12-24T08:11:51.494Z
 ---
 ---
 agent:

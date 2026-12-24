@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/get-maintenance-margin-metadata
-lastmod: 2026-12-23T02:40:25.475Z
+lastmod: 2026-12-24T08:11:48.151Z
 ---
 ---
 agent:
@@ -112,6 +112,7 @@ components:
         - Metals
         - Indices
         - Energy
+        - FX
       description: Asset class of the margin markets covered by this entry.
     GetMaintenanceMarginMetadataResponse:
       type: object
@@ -150,7 +151,8 @@ components:
           type: array
           description: >-
             Partition of the asset class's active markets; positions within a
-            subgroup are margined together.
+            subgroup are margined together. For Equities, calculate funding
+            separately per market and sum it, even within a subgroup.
           items:
             type: array
             items:

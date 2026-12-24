@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix-margin/order-groups
-lastmod: 2026-12-08T18:56:50.844Z
+lastmod: 2026-12-23T18:42:11.443Z
 ---
 ---
 agent:
@@ -35,6 +35,7 @@ Manage order groups with Create, Reset, Delete, Trigger, and Update operations.
 | Tag | Name | Description | Type/Values |
 | - | - | - | - |
 | 79 | AllocAccount | Subaccount number (0-63). When provided on any action, the request targets the order group belonging to that subaccount. Omit (or set to 0) to operate on the primary account. With an API key restricted to one subaccount, omitting it (or sending 0) targets that subaccount, and any other subaccount is rejected. With an API key restricted to one FCM customer account, omitting it (or sending 0) targets that customer account, and any other value is rejected. | Integer |
+| 167 | SecurityType | Product of the group's orders. Send the same value on every request for the group. | FUT (default), SWAP |
 
 ### Fields by Action
 

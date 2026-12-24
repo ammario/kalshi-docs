@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/portfolio/update-subaccount-netting
-lastmod: 2026-12-23T02:40:26.919Z
+lastmod: 2026-12-24T08:11:49.378Z
 ---
 ---
 agent:

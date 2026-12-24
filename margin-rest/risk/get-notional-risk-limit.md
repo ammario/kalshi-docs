@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/risk/get-notional-risk-limit
-lastmod: 2026-12-23T02:40:29.218Z
+lastmod: 2026-12-24T08:11:51.354Z
 ---
 ---
 agent:

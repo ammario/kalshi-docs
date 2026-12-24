@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/fcm/delete-fcm-subtrader-risk-controls
-lastmod: 2026-12-23T02:40:28.703Z
+lastmod: 2026-12-24T08:11:50.894Z
 ---
 ---
 agent:
@@ -98,6 +98,9 @@ paths:
               - Crypto
               - Equities
               - Metals
+              - Indices
+              - Energy
+              - FX
       responses:
         '200':
           description: Risk controls deleted successfully
