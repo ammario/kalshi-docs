@@ -123,15 +123,15 @@ components:
         bids:
           type: array
           description: >-
-            Bid price levels, ordered from best bid downward. Each level is
-            [price, quantity].
+            Bid price levels, ordered from the lowest price up, so the best bid
+            is last. Each level is [price, quantity].
           items:
             $ref: '#/components/schemas/PriceLevelDollarsCountFp'
         asks:
           type: array
           description: >-
-            Ask price levels, ordered from best ask upward. Each level is
-            [price, quantity].
+            Ask price levels, ordered from the highest price down, so the best
+            ask is last. Each level is [price, quantity].
           items:
             $ref: '#/components/schemas/PriceLevelDollarsCountFp'
     ErrorResponse:

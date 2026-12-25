@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/changelog
-lastmod: 2026-12-23T00:27:04.936Z
+lastmod: 2026-12-25T00:41:34.036Z
 ---
 ---
 agent:
@@ -27,6 +27,13 @@ Predictions and Margin exchanges. Use the entry tags to filter by API
 surface (`REST`, `WebSocket`, `FIX`) or exchange (`Predictions`, `Margin`).
 FIX API changes, previously tracked on a separate page, now live here under
 the `FIX` tag.
+
+**December 31, 2026**
+
+`funding_amount` on `GET /margin/funding_history` returns six decimal places
+instead of four. A funding payment that is not a whole multiple of `$0.0001`
+was truncated toward zero at four decimals; it is now returned exactly to
+`$0.000001`, for example `-0.000569` instead of `-0.0005`.
 
 **January 7, 2027**
 
@@ -60,6 +67,12 @@ In the Python and TypeScript SDKs through version 3.41.0, use separate
 clients for reads and writes. Switch to one client only after upgrading
 to a release that supports automatic GET routing.
 See [REST endpoints and migration examples](https://docs.kalshi.com/getting_started/api_environments.md#rest-api).
+
+**December 31, 2026**
+
+`CreateQuote` rejects a [post-only quote](https://docs.kalshi.com/getting_started/rfqs.md#post-only-quotes)
+that would cross the book. Confirmed post-only quotes continue to reject
+at execution time if there is crossing liquidity.
 
 **December 31, 2026**
 

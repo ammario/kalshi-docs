@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/get-settlement-estimate-by-asset-class
-lastmod: 2026-12-24T08:11:48.168Z
+lastmod: 2026-12-24T17:36:16.790Z
 ---
 ---
 agent:
@@ -16,7 +16,7 @@ agent:
 
 # Get Settlement Estimate By Asset Class
 
-> Estimated next settlement amounts for the authenticated clearing member, keyed by asset class, including per-subtrader and per-group breakdowns. Asset classes where the member has no margin activity are omitted. `subtrader_breakdowns` and `group_breakdowns` together contain at most the 1,000 entries with the largest maintenance margin requirement; `omitted_subtrader_count` and `omitted_group_count` report how many entries of each type were left out. `user_breakdown` always aggregates across all subtraders.
+> Estimated next settlement amounts for the authenticated clearing member, keyed by asset class, including per-subtrader and per-group breakdowns. Asset classes where the member has no margin activity are omitted. `subtrader_breakdowns` and `group_breakdowns` together contain at most the 1,000 entries with the largest maintenance margin requirement; `omitted_subtrader_count` and `omitted_group_count` report how many entries of each type were left out. `user_breakdown` always aggregates across all subtraders. The two settlement balances are reported separately for futures and swaps.
 
 
 
@@ -74,7 +74,8 @@ paths:
         the 1,000 entries with the largest maintenance margin requirement;
         `omitted_subtrader_count` and `omitted_group_count` report how many
         entries of each type were left out. `user_breakdown` always aggregates
-        across all subtraders.
+        across all subtraders. The two settlement balances are reported
+        separately for futures and swaps.
       operationId: GetSettlementEstimateByAssetClass
       responses:
         '200':
@@ -97,6 +98,8 @@ components:
         - estimates
         - settlement_balance_centicents
         - settlement_balance_fp
+        - swaps_settlement_balance_centicents
+        - swaps_settlement_balance_fp
       properties:
         estimates:
           type: object
@@ -108,12 +111,19 @@ components:
         settlement_balance_centicents:
           type: integer
           format: int64
-          description: Current settlement buffer balance.
+          description: Available futures settlement balance in centicents.
         settlement_balance_fp:
           type: string
           description: >-
-            settlement_balance_centicents as a fixed-point dollar string with 6
-            decimal places.
+            Available futures settlement balance in dollars with 6 decimal
+            places.
+        swaps_settlement_balance_centicents:
+          type: integer
+          format: int64
+          description: Available swaps settlement balance in centicents.
+        swaps_settlement_balance_fp:
+          type: string
+          description: Available swaps settlement balance in dollars with 6 decimal places.
     AssetClassSettlementEstimate:
       type: object
       required:

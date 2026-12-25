@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/rfqs
-lastmod: 2026-12-22T18:22:45.414Z
+lastmod: 2026-12-24T22:14:01.966Z
 ---
 ---
 agent:
@@ -153,9 +153,13 @@ A burst lasts three minutes and can start once per hour.
 
 #### Post-only quotes
 
-If a confirmed quote is cancelled because your post-only order would cross
-the book at execution, it counts against your confirm rate just like a missed
-confirmation.
+If [CreateQuote](https://docs.kalshi.com/api-reference/communications/create-quote.md) detects that a
+post-only quote would cross the book, it rejects the quote with HTTP 400
+and the error code `post_only_cross`.
+
+Even if creation succeeds, the exchange cancels the confirmed quote if the
+order would cross the book at execution. This cancellation counts against
+your confirm rate just like a missed confirmation.
 
 ## Timing
 
