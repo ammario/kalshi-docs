@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/sdks/overview
-lastmod: 2026-12-23T00:27:04.936Z
+lastmod: 2026-12-28T03:14:02.600Z
 ---
 ---
 agent:
@@ -20,12 +20,21 @@ agent:
 
 Kalshi publishes Python and TypeScript SDKs to help you get started quickly.
 
-Allow HTTPS access to both the read and trading hosts. In SDK versions
-3.41.0 and earlier, configure two clients. Use the read client for every
-GET, including private account reads, and the trading client for writes.
-The single-client examples require a future SDK release with automatic
-GET routing. See
-[REST endpoints and examples](https://docs.kalshi.com/getting_started/api_environments.md#rest-api).
+**SDK versions 3.42.0 and later** automatically route `GET` requests to the
+dedicated read host when you configure a standard Kalshi URL, including
+a shared host. Allow outbound HTTPS to both your configured host and the
+[read host for your environment](https://docs.kalshi.com/getting_started/api_environments.md#rest-api).
+Custom base URLs keep their configured destination.
+
+**SDK versions 3.41.0 and earlier** send reads and writes to the same host.
+If you send reads to `external-api.demo.kalshi.co` or `external-api.kalshi.com`,
+choose one of the options below before **December 28, 2026** in Demo or
+**January 14, 2027 at 3:00 AM ET** in production.
+
+* Upgrade to 3.42.0 or later for automatic routing.
+* To stay on your current version, use [separate clients](https://docs.kalshi.com/getting_started/api_environments.md#python-and-typescript-sdks)
+  or a shared host for both reads and writes (`demo-api.kalshi.co` in Demo
+  or `api.elections.kalshi.com` in production).
 
 > [!WARNING]
 >

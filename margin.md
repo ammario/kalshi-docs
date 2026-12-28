@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin
-lastmod: 2026-12-23T00:27:04.936Z
+lastmod: 2026-12-28T03:14:02.600Z
 ---
 ---
 agent:
@@ -26,12 +26,17 @@ The **Perps API** is how you trade Kalshi's perpetual futures. **"Perps", "margi
 
 Use the read host for all perps GETs, including positions and balances. Production access to perps continues to roll out member by member.
 
-| Environment | GET | POST, PUT, DELETE |
+| Environment | Read host (`GET`) | Trading host (`POST`, `PUT`, `DELETE`) |
 | - | - | - |
 | Demo | `https://external-api-read.demo.kalshi.co/trade-api/v2/margin/` | `https://external-api.demo.kalshi.co/trade-api/v2/margin/` |
 | Production | `https://external-api-read.kalshi.com/trade-api/v2/margin/` | `https://external-api.kalshi.com/trade-api/v2/margin/` |
 
-See [REST host migration](https://docs.kalshi.com/getting_started/api_environments.md#rest-api). WebSocket and FIX use the separate perps hosts below.
+Trading hosts reject REST `GET` requests starting **December 28, 2026** in
+Demo and **January 14, 2027 at 3:00 AM ET** in production. To use one URL for
+both reads and writes, use `https://demo-api.kalshi.co/trade-api/v2/margin/`
+in Demo or `https://api.elections.kalshi.com/trade-api/v2/margin/` in production.
+See [REST endpoints](https://docs.kalshi.com/getting_started/api_environments.md#rest-api) for migration
+details. WebSocket and FIX use the separate perps hosts below.
 
 ### WebSocket API
 

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/markets/create-concert-cancellation-market
-lastmod: 2026-12-24T08:11:50.270Z
+lastmod: 2026-12-28T03:13:56.561Z
 ---
 ---
 agent:
@@ -76,13 +76,17 @@ info:
     approach
 servers:
   - url: https://external-api.kalshi.com/trade-api/v2
-    description: Production Trade API server
+    description: >-
+      Production trading (POST, PUT, DELETE). For GET, use
+      https://external-api-read.kalshi.com/trade-api/v2
   - url: https://api.elections.kalshi.com/trade-api/v2
-    description: Production shared API server, also supported
+    description: Production reads and writes
   - url: https://external-api.demo.kalshi.co/trade-api/v2
-    description: Demo Trade API server
+    description: >-
+      Demo trading (POST, PUT, DELETE). For GET, use
+      https://external-api-read.demo.kalshi.co/trade-api/v2
   - url: https://demo-api.kalshi.co/trade-api/v2
-    description: Demo shared API server, also supported
+    description: Demo reads and writes
 security: []
 tags:
   - name: api-keys

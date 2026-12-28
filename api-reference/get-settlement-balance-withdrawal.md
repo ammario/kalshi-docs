@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/get-settlement-balance-withdrawal
-lastmod: 2026-12-24T08:11:48.308Z
+lastmod: 2026-12-28T03:13:54.238Z
 ---
 ---
 agent:

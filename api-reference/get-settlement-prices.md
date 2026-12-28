@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/get-settlement-prices
-lastmod: 2026-12-24T08:11:48.221Z
+lastmod: 2026-12-28T03:13:54.125Z
 ---
 ---
 agent:

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/get-funding-schedule
-lastmod: 2026-12-24T08:11:48.203Z
+lastmod: 2026-12-28T03:13:54.105Z
 ---
 ---
 agent:

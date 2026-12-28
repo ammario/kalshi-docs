@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/api_environments
-lastmod: 2026-12-23T00:27:04.936Z
+lastmod: 2026-12-28T03:14:02.600Z
 ---
 ---
 agent:
@@ -22,19 +22,35 @@ Kalshi provides separate production and demo environments. Credentials are not s
 
 ## REST API
 
-In production and Demo, send every `GET` request to the read host, including
-authenticated account reads. Send `POST`, `PUT`, and `DELETE` requests to the
-trading host. This applies to both Predictions and Margin.
+> [!WARNING]
+>
+> **Breaking change.** If you send REST `GET` requests to either trading host,
+> move them to the corresponding read host below before the cutoff.
+>
+> * **Demo** — `external-api.demo.kalshi.co` stops accepting `GET` requests on **December 28, 2026**.
+> * **Production** — The public endpoint `external-api.kalshi.com` stops accepting `GET` requests on **Thursday, January 14, 2027 at 3:00 AM ET**, when [scheduled maintenance](https://docs.kalshi.com/getting_started/maintenance_and_pauses.md#scheduled-maintenance) starts. This migration includes [PrivateLink](#private-connectivity).
+>
+> **No code change is needed** if you already use the read host, a shared host,
+> or only WebSockets. The [Python and TypeScript SDKs](#python-and-typescript-sdks)
+> route reads automatically for standard Kalshi URLs starting with 3.42.0.
+> Make sure the SDK can reach the read host over HTTPS.
 
-| Environment | Reads (`GET`) | Trading (`POST`, `PUT`, `DELETE`) |
+Predictions and Margin use the same hosts. The read host serves both
+public market data and authenticated account reads.
+
+| Environment | Read host (`GET`) | Trading host (`POST`, `PUT`, `DELETE`) |
 | - | - | - |
 | Production | `https://external-api-read.kalshi.com/trade-api/v2` | `https://external-api.kalshi.com/trade-api/v2` |
 | Demo | `https://external-api-read.demo.kalshi.co/trade-api/v2` | `https://external-api.demo.kalshi.co/trade-api/v2` |
 
-The trading hosts still accept GET requests during the transition.
-We'll deprecate those reads in the coming weeks. The shared hosts
-`api.elections.kalshi.com` and `demo-api.kalshi.co` remain available for
-compatibility. WebSocket URLs are unchanged.
+**Shared hosts** accept both reads and writes at a single base URL.
+
+* **Production** — `https://api.elections.kalshi.com/trade-api/v2`
+* **Demo** — `https://demo-api.kalshi.co/trade-api/v2`
+
+The shared production host routes requests through Amazon CloudFront. If your
+client runs in the same AWS Region as Kalshi, this may add latency compared
+with the dedicated hosts.
 
 ### Examples
 
@@ -47,50 +63,26 @@ compatibility. WebSocket URLs are unchanged.
 | `DELETE /portfolio/events/orders/{order_id}` | Trading |
 
 Change only the hostname. Keep the path, including `/trade-api/v2` and any
-`/margin` prefix, and the query parameters. Private reads still require
+`/margin` prefix, and the query parameters. Account reads still require
 authentication and the same permissions. See [request signing](#request-signing).
 
-If you generate your own client from the OpenAPI spec, configure both hosts
-explicitly.
+**Generating your own client?** The OpenAPI spec lists the production trading
+host as the default server. If your client sends `GET` requests there, they
+will fail after the cutoff. Configure separate read and trading hosts or use
+a shared host. Allow outbound HTTPS to each host you use.
+
+If a `GET` returns `410 Gone` with error code `read_endpoint_moved`, send it
+to the read host. If the read host returns `429`, retry there with
+[exponential backoff](https://docs.kalshi.com/getting_started/rate_limits.md#when-you-hit-the-limit).
 
 ### Python and TypeScript SDKs
 
-Allow outbound HTTPS to both hosts. If you use private connectivity, verify
-the route to the read host separately. Private DNS for the trading host
-alone does not cover the read host.
+#### One client (SDK 3.42.0 and later)
 
-If a read returns `429`, use [exponential backoff](https://docs.kalshi.com/getting_started/rate_limits.md#when-you-hit-the-limit)
-on the read host. Do not retry on the trading host.
-
-#### Separate clients (SDK 3.41.0 and earlier)
-
-Keep your trading client for writes. Create a separate client for all GET
-requests, including private reads. These examples check the Demo exchange
-status without authentication.
-
-```python Python theme={null}
-from kalshi_python_sync import Configuration, KalshiClient
-
-read_config = Configuration(host="https://external-api-read.demo.kalshi.co/trade-api/v2")
-with KalshiClient(read_config) as reader:
-    status = reader.get_exchange_status()
-```
-
-```typescript TypeScript theme={null}
-import { Configuration, ExchangeApi } from "kalshi-typescript";
-
-const readConfig = new Configuration({
-  basePath: "https://external-api-read.demo.kalshi.co/trade-api/v2",
-});
-const status = await new ExchangeApi(readConfig).getExchangeStatus();
-```
-
-#### One client (future SDK release)
-
-These examples require an [SDK release](https://docs.kalshi.com/sdks/overview.md#packages) with automatic
-GET routing. Configure only the trading URL for your environment. The SDK will
-send all GET requests to the matching read host, even if you use a shared
-Kalshi host. Custom base URLs keep their configured destination.
+Configure the trading URL for your environment. The [SDK](https://docs.kalshi.com/sdks/overview.md#packages)
+sends all `GET` requests to the dedicated read host, even when you configure a
+shared Kalshi URL. Allow outbound HTTPS to the read host as well as your
+configured host. Custom base URLs keep their configured destination.
 
 ```python Python theme={null}
 from kalshi_python_sync import Configuration, KalshiClient
@@ -107,6 +99,30 @@ const config = new Configuration({
   basePath: "https://external-api.demo.kalshi.co/trade-api/v2",
 });
 const status = await new ExchangeApi(config).getExchangeStatus();
+```
+
+#### Separate clients (SDK 3.41.0 and earlier)
+
+Upgrade to 3.42.0 or later for automatic routing. If you stay on an earlier
+version and use the dedicated hosts, keep your trading client for writes and
+create a separate client for all `GET` requests, including account reads.
+These examples check the Demo exchange status without authentication.
+
+```python Python theme={null}
+from kalshi_python_sync import Configuration, KalshiClient
+
+read_config = Configuration(host="https://external-api-read.demo.kalshi.co/trade-api/v2")
+with KalshiClient(read_config) as reader:
+    status = reader.get_exchange_status()
+```
+
+```typescript TypeScript theme={null}
+import { Configuration, ExchangeApi } from "kalshi-typescript";
+
+const readConfig = new Configuration({
+  basePath: "https://external-api-read.demo.kalshi.co/trade-api/v2",
+});
+const status = await new ExchangeApi(readConfig).getExchangeStatus();
 ```
 
 ## WebSocket API
@@ -164,9 +180,23 @@ browser clients to override their browser-managed `Origin` header.
 
 For participants requiring network-level isolation, Kalshi supports private connectivity to the REST and WebSocket APIs via [AWS PrivateLink](https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html). With PrivateLink, your API traffic is routed entirely within the AWS backbone and never traverses the public internet.
 
-PrivateLink is available for the production hosts `external-api.kalshi.com` (REST) and `external-api-ws.kalshi.com` (WebSocket). The two APIs are provisioned as separate interface endpoints, each reachable over TLS on port 443. Connect to the endpoint's DNS name from within your VPC and set the matching host above as the TLS server name (SNI).
+**If you use PrivateLink for REST**, set up and test a separate read endpoint,
+then move your `GET` requests to it before **January 14, 2027 at 3:00 AM ET**.
+Private DNS for `external-api.kalshi.com`
+does not cover the read host. Members on the Premier tier or above can contact
+[institutional@kalshi.com](mailto:institutional@kalshi.com) to provision endpoints
+for their AWS account.
 
-Members on the Premier tier or above can contact [institutional@kalshi.com](mailto:institutional@kalshi.com) to provision PrivateLink endpoints for their AWS account.
+Use a separate interface endpoint for each production host you need.
+
+| Traffic | Host |
+| - | - |
+| REST reads (`GET`) | `external-api-read.kalshi.com` |
+| REST writes (`POST`, `PUT`, `DELETE`) | `external-api.kalshi.com` |
+| WebSocket | `external-api-ws.kalshi.com` |
+
+Connect to each endpoint's DNS name from within your VPC over TLS on port 443.
+Use the matching hostname for both the TLS server name (SNI) and HTTP `Host` header.
 
 Members on the Prime tier or above can also contact [institutional@kalshi.com](mailto:institutional@kalshi.com) to discuss VPC peering for production WebSocket connectivity from their AWS VPC.
 

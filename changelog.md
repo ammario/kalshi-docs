@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/changelog
-lastmod: 2026-12-25T00:41:34.036Z
+lastmod: 2026-12-28T03:14:02.600Z
 ---
 ---
 agent:
@@ -27,6 +27,44 @@ Predictions and Margin exchanges. Use the entry tags to filter by API
 surface (`REST`, `WebSocket`, `FIX`) or exchange (`Predictions`, `Margin`).
 FIX API changes, previously tracked on a separate page, now live here under
 the `FIX` tag.
+
+**January 14, 2027**
+
+**Breaking change.** The public production trading host `external-api.kalshi.com`
+will stop accepting REST `GET` requests when [scheduled maintenance](https://docs.kalshi.com/getting_started/maintenance_and_pauses.md#scheduled-maintenance)
+starts on **Thursday, January 14, 2027 at 3:00 AM ET**. This applies to
+Predictions and Margin. [Demo](#demo-rest-reads) changes first, on **December 28, 2026**.
+
+**If you send `GET` requests to the trading host**, move them to
+`https://external-api-read.kalshi.com/trade-api/v2` before maintenance.
+This includes market data, balances, orders, and positions. Keep `POST`,
+`PUT`, and `DELETE` on `external-api.kalshi.com`. Paths, query parameters,
+and signing stay the same. If you use [PrivateLink](https://docs.kalshi.com/getting_started/api_environments.md#private-connectivity),
+set up a separate read endpoint first.
+
+**No code change is needed** for requests to the shared host
+`api.elections.kalshi.com` or for WebSockets. Python and TypeScript SDKs
+3.42.0 and later route reads automatically for standard Kalshi URLs.
+Make sure the SDK can reach the read host over HTTPS.
+See [REST endpoints and SDK examples](https://docs.kalshi.com/getting_started/api_environments.md#rest-api).
+
+**December 28, 2026**
+
+**Breaking change in Demo.** On **December 28, 2026**, the Demo trading host
+`external-api.demo.kalshi.co` will stop accepting REST `GET` requests for
+Predictions and Margin.
+
+**If you send `GET` requests to the Demo trading host**, move them to
+`https://external-api-read.demo.kalshi.co/trade-api/v2`. Keep `POST`, `PUT`,
+and `DELETE` on `external-api.demo.kalshi.co`. Paths, query parameters,
+and signing stay the same.
+
+**No code change is needed** for requests to the shared host
+`demo-api.kalshi.co` or for WebSockets. Python and TypeScript SDKs 3.42.0
+and later route reads automatically for standard Kalshi URLs. Make sure
+the SDK can reach the Demo read host over HTTPS.
+See [REST endpoints and SDK examples](https://docs.kalshi.com/getting_started/api_environments.md#rest-api)
+to test your changes before the January 14 production cutoff.
 
 **December 31, 2026**
 
@@ -59,13 +97,10 @@ Keep `POST`, `PUT`, and `DELETE` requests on your trading host. For example,
 look up an order on the read host and cancel it on the trading host.
 Request paths, query parameters, and API key signing stay the same.
 
-The trading hosts `external-api.kalshi.com` and `external-api.demo.kalshi.co`
-still accept GET requests during the transition. We'll deprecate GET requests
-on these hosts in the coming weeks.
-
-In the Python and TypeScript SDKs through version 3.41.0, use separate
-clients for reads and writes. Switch to one client only after upgrading
-to a release that supports automatic GET routing.
+Trading hosts stop accepting REST GETs on December 28, 2026 in Demo and
+January 14, 2027 at 3:00 AM ET in production. Python and TypeScript SDKs
+starting with 3.42.0 route GETs automatically. In earlier versions, use
+separate clients for reads and writes.
 See [REST endpoints and migration examples](https://docs.kalshi.com/getting_started/api_environments.md#rest-api).
 
 **December 31, 2026**

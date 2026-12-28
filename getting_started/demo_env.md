@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/getting_started/demo_env
-lastmod: 2026-12-23T00:27:04.936Z
+lastmod: 2026-12-28T03:14:02.600Z
 ---
 ---
 agent:
@@ -26,7 +26,11 @@ For testing purposes, Kalshi offers a *demo* environment with mock funds. You ca
 
 To set up a Kalshi Demo account, [follow this step-by-step tutorial](https://help.kalshi.com/en/articles/13823775-creating-and-using-a-demo-account).
 
-Use the Demo read host for every GET, including authenticated account reads. Send orders, cancellations, and other changes to the trading host.
+Send Demo `GET` requests, including account reads, to the read host below.
+Send orders, cancellations, and other writes to the trading host. Starting
+**December 28, 2026**, the Demo trading host `external-api.demo.kalshi.co`
+rejects REST `GET` requests. The same change applies in production starting
+**January 14, 2027 at 3:00 AM ET**.
 
 | Surface | Recommended demo endpoint | Also supported |
 | - | - | - |

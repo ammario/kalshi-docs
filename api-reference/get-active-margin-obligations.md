@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/get-active-margin-obligations
-lastmod: 2026-12-24T08:11:47.999Z
+lastmod: 2026-12-28T03:13:53.858Z
 ---
 ---
 agent:
