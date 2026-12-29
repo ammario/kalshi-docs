@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/market/batch-get-market-candlesticks
-lastmod: 2026-12-28T03:13:54.765Z
+lastmod: 2026-12-28T23:41:26.689Z
 ---
 ---
 agent:

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/events/get-event-metadata
-lastmod: 2026-12-28T03:13:54.881Z
+lastmod: 2026-12-28T23:41:26.804Z
 ---
 ---
 agent:

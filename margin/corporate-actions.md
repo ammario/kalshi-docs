@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin/corporate-actions
-lastmod: 2026-12-22T14:03:52.900Z
+lastmod: 2026-12-29T00:23:18.611Z
 ---
 ---
 agent:
@@ -28,11 +28,15 @@ Corporate actions are covered in Part VII of [Chapter 14 of the rulebook](https:
 
 ## Resting and Conditional Orders
 
-For corporate action adjustments that halt and reopen the market, all resting and conditional orders in the affected market are cancelled and are not carried over. Resubmit them after trading resumes. Cash adjustments performed without a trading halt do not automatically cancel existing orders.
+For corporate action adjustments that halt and reopen the market, all resting and conditional orders in the affected market are cancelled and are not carried over. If the market has a [pre-open session](https://docs.kalshi.com/margin.md#trading-sessions) before it reopens, the corporate action does not cancel resting orders you place in it. If trading is halted or paused during that session, conditional orders you placed in it, including [exit triggers](https://docs.kalshi.com/margin.md#exit-triggers), can be cancelled even when your resting orders stay open. Read the market's `market_version` and check your open orders and your conditional orders before you resubmit. The [overnight settlement band](https://docs.kalshi.com/margin/price-banding.md) can still cancel resting orders when trading resumes. Cash adjustments performed without a trading halt do not automatically cancel existing orders.
 
 ## Trading Halt and Reopening Times
 
 All times are **US Eastern (ET)**. Scheduled splits and cash adjustments requiring a halt normally halt at **4:00 PM on the last underlying trading day before the ex-date**. Check the notice's `execution_time` for the specific adjustment time.
+
+In the notice's `cash` or `split` terms, `halts_trading` tells you whether trading pauses. For a halt, `halt_time` and `reopen_time` give the scheduled times when available.
+
+`cash.adjust_mark_price` tells you whether the approved cash action calls for a settlement mark price adjustment, even if trading stays open. With no open positions, the adjustment is zero even when the flag is `true`.
 
 | Corporate Action | Scheduled Reopening |
 | - | - |
@@ -70,7 +74,7 @@ The Simple Description column describes each action in general terms, as it appl
 >
 > Delisting / bankruptcy / liquidation: once the exchange confirms the event, trading halts and does not resume, and final settlement follows within five business days. The exchange gives at least two business days' notice before an accelerated final settlement, unless an emergency requires faster action.
 
-[`GET /margin/corporate_actions`](https://docs.kalshi.com/margin-rest/corporate-actions/get-margin-corporate-actions) returns scheduled notices and notices updated in the last seven days.
+[`GET /margin/corporate_actions`](https://docs.kalshi.com/margin-rest/corporate-actions/get-margin-corporate-actions) returns scheduled notices and notices updated in the last 30 days.
 
 [`GET /margin/corporate_action_payment_history`](https://docs.kalshi.com/margin-rest/corporate-actions/get-corporate-action-payment-history) returns the gross payment, the amount withheld, and the position used to compute each dividend or spin-off payment. Subtract `withholding_amount` from `payment_amount` to get the net cash amount.
 

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/fcm/get-fcm-subtrader-event-contract-daily-cap
-lastmod: 2026-12-28T03:13:56.854Z
+lastmod: 2026-12-28T23:41:28.617Z
 ---
 ---
 agent:

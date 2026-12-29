@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/fcm/delete-fcm-im-cap
-lastmod: 2026-12-28T03:13:57.423Z
+lastmod: 2026-12-28T23:41:29.516Z
 ---
 ---
 agent:

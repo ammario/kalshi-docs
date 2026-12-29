@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/changelog
-lastmod: 2026-12-28T03:14:02.600Z
+lastmod: 2026-12-29T00:23:18.611Z
 ---
 ---
 agent:
@@ -27,6 +27,11 @@ Predictions and Margin exchanges. Use the entry tags to filter by API
 surface (`REST`, `WebSocket`, `FIX`) or exchange (`Predictions`, `Margin`).
 FIX API changes, previously tracked on a separate page, now live here under
 the `FIX` tag.
+
+**December 31, 2026**
+
+`GET /margin/corporate_actions` returns notices updated in the last 30 days,
+up from seven days. Scheduled notices are still returned regardless of age.
 
 **January 14, 2027**
 
@@ -65,6 +70,14 @@ and later route reads automatically for standard Kalshi URLs. Make sure
 the SDK can reach the Demo read host over HTTPS.
 See [REST endpoints and SDK examples](https://docs.kalshi.com/getting_started/api_environments.md#rest-api)
 to test your changes before the January 14 production cutoff.
+
+**December 31, 2026**
+
+`GET /margin/corporate_actions` adds `halts_trading` to the `cash` and `split` terms.
+For actions that halt trading, `halt_time` and `reopen_time` give the scheduled
+times when available. `cash.adjust_mark_price` tells you whether the approved cash
+action calls for a settlement mark price adjustment, even if trading stays open.
+See [Corporate Actions](https://docs.kalshi.com/margin/corporate-actions.md).
 
 **December 31, 2026**
 
@@ -126,6 +139,21 @@ Cancellation notifications remain available.
 * **WS** reports `last_update_reason: PostOnlyCrossCancel` on `user_orders`.
 * **FIX** execution reports include `POST_ONLY_CROSS` in Text (58).
 * **Create Order** returns `400 invalid_order` with `details` set to `post only cross`.
+
+**December 31, 2026**
+
+You can request every combination of two or more legs from seven picks
+in one RFQ batch. Each child can include up to seven legs.
+
+Makers should handle up to 120 entries in a batch quote, including the FIX
+`NoBatchQuoteEntries<21043>` group. A REST acceptance can include up to 120 minimum bids.
+
+**December 31, 2026**
+
+On spread markets, `orderbook_snapshot` could omit bids and asks at zero
+or negative prices even after `orderbook_delta` reported them. Both the
+initial snapshot and `get_snapshot` now include those levels until the
+last order at that price leaves the book.
 
 **December 24, 2026**
 

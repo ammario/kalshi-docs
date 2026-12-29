@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/fcm/create-fcm-position-transfer
-lastmod: 2026-12-28T03:13:57.028Z
+lastmod: 2026-12-28T23:41:28.775Z
 ---
 ---
 agent:

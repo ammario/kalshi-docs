@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/incentive-programs/get-incentives
-lastmod: 2026-12-28T03:13:56.706Z
+lastmod: 2026-12-28T23:41:28.491Z
 ---
 ---
 agent:

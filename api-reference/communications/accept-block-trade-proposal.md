@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/communications/accept-block-trade-proposal
-lastmod: 2026-12-28T03:13:55.728Z
+lastmod: 2026-12-28T23:41:27.612Z
 ---
 ---
 agent:

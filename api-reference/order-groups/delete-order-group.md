@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/order-groups/delete-order-group
-lastmod: 2026-12-28T03:13:55.205Z
+lastmod: 2026-12-28T23:41:27.098Z
 ---
 ---
 agent:

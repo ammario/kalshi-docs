@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix-margin/order-entry
-lastmod: 2026-12-23T18:42:11.443Z
+lastmod: 2026-12-28T15:39:34.536Z
 ---
 ---
 agent:
@@ -209,8 +209,8 @@ Common values include:
 * `EXCEEDED_ORDER_GROUP_RISK_LIMIT`
 * `ORDER_GROUP_NOT_FOUND`
 * `FOK_INSUFFICIENT_VOLUME`
-* `POST_ONLY_CROSS`
-* `PRE_OPEN_ORDER_TYPE_NOT_ALLOWED` - an immediate-or-cancel or fill-or-kill order sent while the market is in a pre-open session. OrdRejReason "Unsupported order characteristic"
+* `POST_ONLY_CROSS` - a post-only order that would cross, or one resting when a pre-open session that accepts crossing orders starts
+* `PRE_OPEN_ORDER_TYPE_NOT_ALLOWED` - an immediate-or-cancel or fill-or-kill order sent while the market is in a pre-open session, or a post-only order sent while that session accepts crossing orders. OrdRejReason "Unsupported order characteristic"
 * `PRE_OPEN_CROSS` - a resting limit order or a price replacement whose price passes validation and is at or through the best price on the other side while the market is in a pre-open session. OrdRejReason "Other" (CxlRejReason "Other" on cancel and replace)
 * `ORDER_GROUP_CANCEL`
 * `TAKER_CANCEL_FOR_SELF_TRADE_PREVENTION`

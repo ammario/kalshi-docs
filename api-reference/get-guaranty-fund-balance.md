@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/get-guaranty-fund-balance
-lastmod: 2026-12-28T03:13:54.172Z
+lastmod: 2026-12-28T23:41:26.143Z
 ---
 ---
 agent:

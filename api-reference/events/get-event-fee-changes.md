@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/events/get-event-fee-changes
-lastmod: 2026-12-28T03:13:54.844Z
+lastmod: 2026-12-28T23:41:26.766Z
 ---
 ---
 agent:

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/account/upgrade-account-api-usage-level
-lastmod: 2026-12-28T03:13:56.185Z
+lastmod: 2026-12-28T23:41:28.019Z
 ---
 ---
 agent:

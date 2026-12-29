@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/get-obligation-settlement-details
-lastmod: 2026-12-28T03:13:53.900Z
+lastmod: 2026-12-28T23:41:25.872Z
 ---
 ---
 agent:

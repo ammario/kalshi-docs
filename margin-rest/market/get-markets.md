@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/market/get-markets
-lastmod: 2026-12-28T03:13:57.638Z
+lastmod: 2026-12-28T23:41:29.725Z
 ---
 ---
 agent:
@@ -189,10 +189,13 @@ components:
           type: integer
           format: int32
           description: >-
-            The market's current version. It starts at 1 and increases when
-            trading resumes after a corporate action, such as a stock split.
-            Pass it as market_version when creating an order to have the order
-            rejected if the version has changed since you read it.
+            The market's current version. It starts at 1. It increases when a
+            stock split is applied, and after a corporate action that halts the
+            market it increases at the scheduled start of the market's pre-open
+            session, or when the corporate action halt is released if no
+            pre-open session is scheduled. Pass it as market_version when
+            creating an order to have the order rejected if the version has
+            changed since you read it.
         exchange_index:
           type: integer
           deprecated: true

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/exchange/get-user-data-timestamp
-lastmod: 2026-12-28T03:13:54.588Z
+lastmod: 2026-12-28T23:41:26.520Z
 ---
 ---
 agent:

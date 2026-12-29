@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/fcm/get-fcm-fills
-lastmod: 2026-12-28T03:13:56.769Z
+lastmod: 2026-12-28T23:41:28.545Z
 ---
 ---
 agent:

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/fcm/update-fcm-subtrader-risk-controls
-lastmod: 2026-12-28T03:13:57.291Z
+lastmod: 2026-12-28T23:41:29.385Z
 ---
 ---
 agent:
