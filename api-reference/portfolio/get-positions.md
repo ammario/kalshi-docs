@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/portfolio/get-positions
-lastmod: 2026-12-28T23:41:27.397Z
+lastmod: 2026-12-29T22:52:58.766Z
 ---
 ---
 agent:
@@ -39,7 +39,7 @@ Available to direct member accounts. FCM member accounts receive 403 with code `
 openapi: 3.0.0
 info:
   title: Kalshi Trade API Manual Endpoints
-  version: 3.42.0
+  version: 3.43.0
   description: >-
     Manually defined OpenAPI spec for endpoints being migrated to spec-first
     approach

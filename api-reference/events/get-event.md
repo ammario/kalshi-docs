@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/events/get-event
-lastmod: 2026-12-28T23:41:26.785Z
+lastmod: 2026-12-29T22:52:57.984Z
 ---
 ---
 agent:
@@ -29,7 +29,7 @@ All events are accessible through this endpoint, even if their associated market
 openapi: 3.0.0
 info:
   title: Kalshi Trade API Manual Endpoints
-  version: 3.42.0
+  version: 3.43.0
   description: >-
     Manually defined OpenAPI spec for endpoints being migrated to spec-first
     approach

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/communications/accept-rfq-quote
-lastmod: 2026-12-28T23:41:27.759Z
+lastmod: 2026-12-29T22:52:59.219Z
 ---
 ---
 agent:
@@ -26,7 +26,7 @@ agent:
 openapi: 3.0.0
 info:
   title: Kalshi Trade API Manual Endpoints
-  version: 3.42.0
+  version: 3.43.0
   description: >-
     Manually defined OpenAPI spec for endpoints being migrated to spec-first
     approach

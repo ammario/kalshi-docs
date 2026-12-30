@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/portfolio/create-subaccount
-lastmod: 2026-12-28T23:41:30.115Z
+lastmod: 2026-12-29T22:53:01.709Z
 ---
 ---
 agent:
@@ -82,6 +82,8 @@ paths:
         numbered sequentially starting from 1. Maximum 63 numbered subaccounts
         per user (64 including the primary account).
       operationId: CreateMarginSubaccount
+      parameters:
+        - $ref: '#/components/parameters/MarginAccountInstrument'
       responses:
         '201':
           description: Margin subaccount created successfully
@@ -102,6 +104,15 @@ paths:
           kalshiAccessSignature: []
           kalshiAccessTimestamp: []
 components:
+  parameters:
+    MarginAccountInstrument:
+      name: instrument_type
+      in: query
+      required: false
+      description: Select the futures account (default) or the swaps account.
+      schema:
+        $ref: '#/components/schemas/InstrumentType'
+      x-go-type-skip-optional-pointer: true
   schemas:
     CreateSubaccountResponse:
       type: object
@@ -111,6 +122,18 @@ components:
         subaccount_number:
           type: integer
           description: The sequential number assigned to this subaccount (1-63).
+    InstrumentType:
+      type: string
+      enum:
+        - future
+        - swap
+      x-enum-varnames:
+        - InstrumentTypeFuture
+        - InstrumentTypeSwap
+      description: >-
+        Product of the market, `future` (default) for perpetual futures or
+        `swap` for margin event contracts. Requests for margin event contracts
+        must set it.
     ErrorResponse:
       type: object
       properties:

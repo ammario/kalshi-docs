@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/portfolio/get-credit-history
-lastmod: 2026-12-28T23:41:27.434Z
+lastmod: 2026-12-29T22:52:58.814Z
 ---
 ---
 agent:
@@ -28,7 +28,7 @@ Filters apply to credit creation time: `min_ts` is inclusive and `max_ts` is exc
 openapi: 3.0.0
 info:
   title: Kalshi Trade API Manual Endpoints
-  version: 3.42.0
+  version: 3.43.0
   description: >-
     Manually defined OpenAPI spec for endpoints being migrated to spec-first
     approach

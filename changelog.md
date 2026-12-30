@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/changelog
-lastmod: 2026-12-29T00:23:18.611Z
+lastmod: 2026-12-29T20:11:27.803Z
 ---
 ---
 agent:
@@ -27,6 +27,11 @@ Predictions and Margin exchanges. Use the entry tags to filter by API
 surface (`REST`, `WebSocket`, `FIX`) or exchange (`Predictions`, `Margin`).
 FIX API changes, previously tracked on a separate page, now live here under
 the `FIX` tag.
+
+**December 31, 2026**
+
+Removed an enum value from `MarginCorporateAction.status` that production
+never used and can no longer assign.
 
 **December 31, 2026**
 
@@ -142,11 +147,26 @@ Cancellation notifications remain available.
 
 **December 31, 2026**
 
-You can request every combination of two or more legs from seven picks
-in one RFQ batch. Each child can include up to seven legs.
+An RFQ batch can now carry every combination of two or more legs from seven
+picks, and each child up to seven legs. The limits in force when you create a
+batch can be lower than 120 children and 7 distinct legs.
 
 Makers should handle up to 120 entries in a batch quote, including the FIX
 `NoBatchQuoteEntries<21043>` group. A REST acceptance can include up to 120 minimum bids.
+
+**December 31, 2026**
+
+The most children and distinct legs you can create an RFQ batch with can now
+change at any time, without a release. They can be lower than the 120 children
+and 7 distinct legs makers should be ready to quote.
+
+Creating a batch above a limit in force returns `400 invalid_parameters`. A batch that
+already exists is not affected.
+
+The OpenAPI schemas no longer set `maxItems` on `children`,
+`selected_markets`, `quotes` or `min_bids`, so SDKs generated from them do not
+enforce the limits. Makers should size a batch quote, including the FIX
+`NoBatchQuoteEntries<21043>` group, from the children the batch has.
 
 **December 31, 2026**
 
@@ -1379,8 +1399,8 @@ notices updated in the last seven days, with optional `ticker` and `market_id` f
 Notices are sorted by ex-date ascending (earliest first), with undated notices last.
 Ties are ordered by `updated_ts` ascending, then `id` ascending.
 Each notice carries a stable id, market identity, `type`, `updated_ts` and a
-`scheduled`, `cancelled`, `applied` or `lapsed` status. Scheduled, applied and
-lapsed notices include `execution_time` and exactly one matching terms object:
+`scheduled`, `cancelled` or `applied` status. Scheduled and applied notices
+include `execution_time` and exactly one matching terms object:
 `cash` for dividends and spin-offs, `split`, `final_settlement` or `ticker_change`.
 Amounts are dollar strings. Cancelled notices omit all terms and `execution_time`.
 
@@ -1605,7 +1625,7 @@ point is the signed fraction by which the impact-price book sat above or
 below the underlying index at that second, before any time weighting.
 A second with no measurable premium reports `0`.
 
-The [`funding-rate estimate`](https://docs.kalshi.com/api-reference/perps/get-funding-rate-estimate)
+The [`funding-rate estimate`](https://docs.kalshi.com/margin-rest/funding/get-funding-rate-estimate)
 response also includes `premium_index` and `premium_index_ts` for the final
 second evaluated by the estimate, captured from the same calculation inputs.
 Both fields are omitted when that second has no available premium.

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/portfolio/get-balance
-lastmod: 2026-12-28T23:41:29.937Z
+lastmod: 2026-12-29T22:53:01.496Z
 ---
 ---
 agent:
@@ -94,6 +94,13 @@ paths:
         read::mcp_portfolio.
       operationId: GetMarginBalance
       parameters:
+        - name: instrument_type
+          in: query
+          required: false
+          description: Instrument for cash, positions, and margin. Defaults to futures.
+          schema:
+            $ref: '#/components/schemas/InstrumentType'
+          x-go-type-skip-optional-pointer: true
         - name: compute_available_balance
           in: query
           required: false
@@ -136,6 +143,18 @@ paths:
           description: Demo reads and writes
 components:
   schemas:
+    InstrumentType:
+      type: string
+      enum:
+        - future
+        - swap
+      x-enum-varnames:
+        - InstrumentTypeFuture
+        - InstrumentTypeSwap
+      description: >-
+        Product of the market, `future` (default) for perpetual futures or
+        `swap` for margin event contracts. Requests for margin event contracts
+        must set it.
     GetMarginBalanceResponse:
       type: object
       required:

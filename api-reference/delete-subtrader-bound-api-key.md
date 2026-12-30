@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/delete-subtrader-bound-api-key
-lastmod: 2026-12-28T23:41:26.443Z
+lastmod: 2026-12-29T22:52:57.535Z
 ---
 ---
 agent:

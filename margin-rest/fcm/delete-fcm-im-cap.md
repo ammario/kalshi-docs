@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/fcm/delete-fcm-im-cap
-lastmod: 2026-12-28T23:41:29.516Z
+lastmod: 2026-12-29T22:53:00.959Z
 ---
 ---
 agent:
@@ -89,6 +89,8 @@ paths:
 
         request again, since a second delete also clears a cap set in between.
       operationId: DeleteFCMIMCap
+      parameters:
+        - $ref: '#/components/parameters/MarginAccountInstrument'
       responses:
         '200':
           description: Initial margin cap deleted successfully
@@ -113,10 +115,31 @@ paths:
           kalshiAccessSignature: []
           kalshiAccessTimestamp: []
 components:
+  parameters:
+    MarginAccountInstrument:
+      name: instrument_type
+      in: query
+      required: false
+      description: Select the futures account (default) or the swaps account.
+      schema:
+        $ref: '#/components/schemas/InstrumentType'
+      x-go-type-skip-optional-pointer: true
   schemas:
     EmptyResponse:
       type: object
       description: An empty response body
+    InstrumentType:
+      type: string
+      enum:
+        - future
+        - swap
+      x-enum-varnames:
+        - InstrumentTypeFuture
+        - InstrumentTypeSwap
+      description: >-
+        Product of the market, `future` (default) for perpetual futures or
+        `swap` for margin event contracts. Requests for margin event contracts
+        must set it.
     ErrorResponse:
       type: object
       properties:

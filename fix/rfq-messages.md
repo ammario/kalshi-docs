@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/fix/rfq-messages
-lastmod: 2026-12-28T23:41:34.408Z
+lastmod: 2026-12-29T20:11:27.803Z
 ---
 ---
 agent:
@@ -531,7 +531,7 @@ quote and does not replace the first.
 | - | - | - | - | - |
 | 21040 | RFQBatchId | UUID | Y | Batch identifier (from RFQBatchRequest) |
 | 21042 | BatchQuoteId | UUID | Y | Client-assigned identifier: a lowercase, hyphenated UUID. Any other spelling is rejected |
-| 21043 | NoBatchQuoteEntries | Integer | Y | Number of child quotes (repeating group, delimited by `RfqId<21023>`); at most 120 |
+| 21043 | NoBatchQuoteEntries | Integer | Y | Number of child quotes (repeating group, delimited by `RfqId<21023>`), one per child of the batch. A batch currently has at most 120 children; the limit can change |
 | 18 | ExecInst | Char | N | `6`=Post Only |
 | 79 | AllocAccount | Integer | N | Subaccount number (0-63) to quote from |
 | 21015 | RestRemainder | Char | N | `Y` keeps a child's unfilled maker order resting on the public book, where it can still trade, when the requester's order does not fill for lack of volume. If the requester's order is rejected (for example, for insufficient balance) or its outcome is unknown, the maker order is cancelled even with `Y`. `N` (default) always cancels it |

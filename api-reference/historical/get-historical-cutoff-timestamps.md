@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/historical/get-historical-cutoff-timestamps
-lastmod: 2026-12-28T23:41:28.795Z
+lastmod: 2026-12-29T22:53:00.528Z
 ---
 ---
 agent:
@@ -35,7 +35,7 @@ Markets, trades, fills, and orders are copied to the archive before they are rem
 openapi: 3.0.0
 info:
   title: Kalshi Trade API Manual Endpoints
-  version: 3.42.0
+  version: 3.43.0
   description: >-
     Manually defined OpenAPI spec for endpoints being migrated to spec-first
     approach

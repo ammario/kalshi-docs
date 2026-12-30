@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/market/get-market-candlesticks
-lastmod: 2026-12-28T23:41:26.538Z
+lastmod: 2026-12-29T22:52:57.659Z
 ---
 ---
 agent:
@@ -32,7 +32,7 @@ The most recent candlesticks can be a few seconds behind the latest trades and q
 openapi: 3.0.0
 info:
   title: Kalshi Trade API Manual Endpoints
-  version: 3.42.0
+  version: 3.43.0
   description: >-
     Manually defined OpenAPI spec for endpoints being migrated to spec-first
     approach

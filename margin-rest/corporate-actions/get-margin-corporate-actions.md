@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/corporate-actions/get-margin-corporate-actions
-lastmod: 2026-12-29T00:23:14.449Z
+lastmod: 2026-12-29T22:53:00.711Z
 ---
 ---
 agent:
@@ -20,8 +20,8 @@ agent:
 Notices are sorted by ex-date ascending (earliest first), with notices without an ex-date last.
 Ties are ordered by updated_ts ascending, then id ascending.
 Covers cash dividends, special dividends, cash spin-offs, stock splits, final settlements, and ticker changes.
-Each notice identifies its type and has a scheduled, cancelled, applied, or lapsed status.
-Scheduled, applied, and lapsed notices include exactly one terms object matching the type:
+Each notice identifies its type and has a scheduled, cancelled, or applied status.
+Scheduled and applied notices include exactly one terms object matching the type:
 cash, split, final_settlement, or ticker_change. Cancelled notices omit all terms and
 execution_time; use the stable notice id to associate a cancellation with an earlier announcement.
 Amounts are US dollar strings. Per-contract amounts are computed by clearing and are
@@ -95,11 +95,11 @@ paths:
         Covers cash dividends, special dividends, cash spin-offs, stock splits,
         final settlements, and ticker changes.
 
-        Each notice identifies its type and has a scheduled, cancelled, applied,
-        or lapsed status.
+        Each notice identifies its type and has a scheduled, cancelled, or
+        applied status.
 
-        Scheduled, applied, and lapsed notices include exactly one terms object
-        matching the type:
+        Scheduled and applied notices include exactly one terms object matching
+        the type:
 
         cash, split, final_settlement, or ticker_change. Cancelled notices omit
         all terms and
@@ -165,8 +165,8 @@ components:
     MarginCorporateAction:
       type: object
       description: >-
-        A margin corporate action notice. Scheduled, applied, and lapsed notices
-        have exactly one terms object matching type: cash for cash_dividend,
+        A margin corporate action notice. Scheduled and applied notices have
+        exactly one terms object matching type: cash for cash_dividend,
         special_dividend, or spin_off, split for stock_split, final_settlement
         for final_settlement, or ticker_change for ticker_change. Cancelled
         notices omit all four terms objects and execution_time.
@@ -210,7 +210,6 @@ components:
             - scheduled
             - cancelled
             - applied
-            - lapsed
           description: Public notice status.
         updated_ts:
           type: string

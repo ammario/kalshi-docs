@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/fcm/create-fcm-position-transfer
-lastmod: 2026-12-28T23:41:28.775Z
+lastmod: 2026-12-29T22:53:00.503Z
 ---
 ---
 agent:
@@ -66,7 +66,7 @@ prefixes `target_subtrader_id`. Contact Kalshi to enable it; until then, request
 openapi: 3.0.0
 info:
   title: Kalshi Trade API Manual Endpoints
-  version: 3.42.0
+  version: 3.43.0
   description: >-
     Manually defined OpenAPI spec for endpoints being migrated to spec-first
     approach

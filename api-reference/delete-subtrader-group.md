@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/delete-subtrader-group
-lastmod: 2026-12-28T23:41:26.366Z
+lastmod: 2026-12-29T22:52:57.443Z
 ---
 ---
 agent:

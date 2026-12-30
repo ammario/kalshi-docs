@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/communications/get-quotes
-lastmod: 2026-12-28T23:41:27.797Z
+lastmod: 2026-12-29T22:52:59.266Z
 ---
 ---
 agent:
@@ -39,7 +39,7 @@ When that first response does return a cursor, do not follow it. Either repeat t
 openapi: 3.0.0
 info:
   title: Kalshi Trade API Manual Endpoints
-  version: 3.42.0
+  version: 3.43.0
   description: >-
     Manually defined OpenAPI spec for endpoints being migrated to spec-first
     approach

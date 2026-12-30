@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/market/get-trades
-lastmod: 2026-12-28T23:41:26.557Z
+lastmod: 2026-12-29T22:52:57.683Z
 ---
 ---
 agent:
@@ -29,7 +29,7 @@ A `ticker` that does not match any market returns 200 with an empty `trades` lis
 openapi: 3.0.0
 info:
   title: Kalshi Trade API Manual Endpoints
-  version: 3.42.0
+  version: 3.43.0
   description: >-
     Manually defined OpenAPI spec for endpoints being migrated to spec-first
     approach

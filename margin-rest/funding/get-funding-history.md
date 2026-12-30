@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/funding/get-funding-history
-lastmod: 2026-12-28T23:41:30.019Z
+lastmod: 2026-12-29T22:53:01.591Z
 ---
 ---
 agent:

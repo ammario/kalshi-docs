@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/fcm/delete-fcm-subtrader-risk-controls
-lastmod: 2026-12-28T23:41:29.404Z
+lastmod: 2026-12-29T22:53:00.825Z
 ---
 ---
 agent:
@@ -78,6 +78,7 @@ paths:
         margined exchange.
       operationId: DeleteFCMSubtraderRiskControls
       parameters:
+        - $ref: '#/components/parameters/MarginAccountInstrument'
         - name: subtrader_id
           in: query
           required: true
@@ -131,10 +132,31 @@ paths:
           kalshiAccessSignature: []
           kalshiAccessTimestamp: []
 components:
+  parameters:
+    MarginAccountInstrument:
+      name: instrument_type
+      in: query
+      required: false
+      description: Select the futures account (default) or the swaps account.
+      schema:
+        $ref: '#/components/schemas/InstrumentType'
+      x-go-type-skip-optional-pointer: true
   schemas:
     EmptyResponse:
       type: object
       description: An empty response body
+    InstrumentType:
+      type: string
+      enum:
+        - future
+        - swap
+      x-enum-varnames:
+        - InstrumentTypeFuture
+        - InstrumentTypeSwap
+      description: >-
+        Product of the market, `future` (default) for perpetual futures or
+        `swap` for margin event contracts. Requests for margin event contracts
+        must set it.
     ErrorResponse:
       type: object
       properties:

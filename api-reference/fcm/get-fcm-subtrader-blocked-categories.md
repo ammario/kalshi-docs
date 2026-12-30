@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/fcm/get-fcm-subtrader-blocked-categories
-lastmod: 2026-12-28T23:41:28.671Z
+lastmod: 2026-12-29T22:53:00.372Z
 ---
 ---
 agent:
@@ -29,7 +29,7 @@ with no blocks returns an empty list.
 openapi: 3.0.0
 info:
   title: Kalshi Trade API Manual Endpoints
-  version: 3.42.0
+  version: 3.43.0
   description: >-
     Manually defined OpenAPI spec for endpoints being migrated to spec-first
     approach

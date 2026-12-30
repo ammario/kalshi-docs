@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/get-obligation-corporate-action-payments
-lastmod: 2026-12-28T23:41:25.922Z
+lastmod: 2026-12-29T22:52:56.919Z
 ---
 ---
 agent:

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/portfolio/get-fills
-lastmod: 2026-12-28T23:41:29.835Z
+lastmod: 2026-12-29T22:53:01.377Z
 ---
 ---
 agent:

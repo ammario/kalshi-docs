@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/fcm/update-fcm-subtrader-risk-controls
-lastmod: 2026-12-28T23:41:29.385Z
+lastmod: 2026-12-29T22:53:00.803Z
 ---
 ---
 agent:
@@ -77,6 +77,8 @@ paths:
         Sets the initial margin cap for an FCM member's subtrader on the
         margined exchange.
       operationId: UpdateFCMSubtraderRiskControls
+      parameters:
+        - $ref: '#/components/parameters/MarginAccountInstrument'
       requestBody:
         required: true
         content:
@@ -105,6 +107,15 @@ paths:
           kalshiAccessSignature: []
           kalshiAccessTimestamp: []
 components:
+  parameters:
+    MarginAccountInstrument:
+      name: instrument_type
+      in: query
+      required: false
+      description: Select the futures account (default) or the swaps account.
+      schema:
+        $ref: '#/components/schemas/InstrumentType'
+      x-go-type-skip-optional-pointer: true
   schemas:
     UpdateFCMSubtraderRiskControlsRequest:
       type: object
@@ -146,6 +157,18 @@ components:
     EmptyResponse:
       type: object
       description: An empty response body
+    InstrumentType:
+      type: string
+      enum:
+        - future
+        - swap
+      x-enum-varnames:
+        - InstrumentTypeFuture
+        - InstrumentTypeSwap
+      description: >-
+        Product of the market, `future` (default) for perpetual futures or
+        `swap` for margin event contracts. Requests for margin event contracts
+        must set it.
     FixedPointDollars:
       type: string
       description: >-
