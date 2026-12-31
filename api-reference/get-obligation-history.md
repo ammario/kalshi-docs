@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/get-obligation-history
-lastmod: 2026-12-29T22:52:56.845Z
+lastmod: 2026-12-30T15:38:56.623Z
 ---
 ---
 agent:

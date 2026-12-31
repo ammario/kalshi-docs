@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/structured-targets/get-structured-target
-lastmod: 2026-12-29T22:52:59.872Z
+lastmod: 2026-12-30T15:38:59.159Z
 ---
 ---
 agent:

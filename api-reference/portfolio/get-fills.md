@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/portfolio/get-fills
-lastmod: 2026-12-29T22:52:58.908Z
+lastmod: 2026-12-30T15:38:58.496Z
 ---
 ---
 agent:

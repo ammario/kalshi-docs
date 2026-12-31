@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/get-obligation-maintenance-margin-details
-lastmod: 2026-12-29T22:52:56.944Z
+lastmod: 2026-12-30T15:38:56.693Z
 ---
 ---
 agent:

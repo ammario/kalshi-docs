@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/exchange/get-exchange-status
-lastmod: 2026-12-29T22:52:57.559Z
+lastmod: 2026-12-30T15:38:57.163Z
 ---
 ---
 agent:

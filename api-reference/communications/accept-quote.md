@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/communications/accept-quote
-lastmod: 2026-12-29T22:52:59.386Z
+lastmod: 2026-12-30T15:38:58.835Z
 ---
 ---
 agent:

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/multivariate/get-multivariate-event-collections
-lastmod: 2026-12-29T22:53:00.122Z
+lastmod: 2026-12-30T15:38:59.338Z
 ---
 ---
 agent:

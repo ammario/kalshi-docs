@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/portfolio/get-subaccount-transfers
-lastmod: 2026-12-29T22:52:58.694Z
+lastmod: 2026-12-30T15:38:58.002Z
 ---
 ---
 agent:

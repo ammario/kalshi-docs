@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/portfolio/intra-account-transfer
-lastmod: 2026-12-29T22:53:01.686Z
+lastmod: 2026-12-30T15:39:00.438Z
 ---
 ---
 agent:
@@ -16,7 +16,7 @@ agent:
 
 # Intra Account Transfer
 
-> Endpoint for transferring funds between your Predictions and Perps accounts. It is not available to FCM members or self-clearing members. Transfers out of the margin balance are refused with HTTP 403 and error code `permission_denied` (details: `margin withdrawals are temporarily disabled during settlement and funding`) from shortly before each scheduled settlement or funding run until that run has been processed, and around a cash corporate action: from shortly before its scheduled execution time, including while it is still awaiting approval, until it has been processed and the obligations it creates are no longer outstanding. The details text is the same in each case. Retry with a backoff until the transfer is accepted.
+> Endpoint for transferring funds between your Predictions and Perps accounts. Eligible self-clearing members can transfer whole cents between Predictions shard 0 and their USD futures settlement balance. Use the primary account on both sides and specify the amount in centicents, in multiples of 100. Transfers out of the margin balance are refused with HTTP 403 and error code `permission_denied` (details: `margin withdrawals are temporarily disabled during settlement and funding`) from shortly before each scheduled settlement or funding run until that run has been processed, and around a cash corporate action: from shortly before its scheduled execution time, including while it is still awaiting approval, until it has been processed and the obligations it creates are no longer outstanding. The details text is the same in each case. Retry with a backoff until the transfer is accepted.
 
 
 
@@ -75,16 +75,18 @@ paths:
       summary: Intra Account Transfer
       description: >-
         Endpoint for transferring funds between your Predictions and Perps
-        accounts. It is not available to FCM members or self-clearing members.
-        Transfers out of the margin balance are refused with HTTP 403 and error
-        code `permission_denied` (details: `margin withdrawals are temporarily
-        disabled during settlement and funding`) from shortly before each
-        scheduled settlement or funding run until that run has been processed,
-        and around a cash corporate action: from shortly before its scheduled
-        execution time, including while it is still awaiting approval, until it
-        has been processed and the obligations it creates are no longer
-        outstanding. The details text is the same in each case. Retry with a
-        backoff until the transfer is accepted.
+        accounts. Eligible self-clearing members can transfer whole cents
+        between Predictions shard 0 and their USD futures settlement balance.
+        Use the primary account on both sides and specify the amount in
+        centicents, in multiples of 100. Transfers out of the margin balance are
+        refused with HTTP 403 and error code `permission_denied` (details:
+        `margin withdrawals are temporarily disabled during settlement and
+        funding`) from shortly before each scheduled settlement or funding run
+        until that run has been processed, and around a cash corporate action:
+        from shortly before its scheduled execution time, including while it is
+        still awaiting approval, until it has been processed and the obligations
+        it creates are no longer outstanding. The details text is the same in
+        each case. Retry with a backoff until the transfer is accepted.
       operationId: IntraExchangeInstanceTransfer
       requestBody:
         required: true

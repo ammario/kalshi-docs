@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/order-groups/get-order-groups
-lastmod: 2026-12-29T22:52:58.327Z
+lastmod: 2026-12-30T15:38:57.705Z
 ---
 ---
 agent:

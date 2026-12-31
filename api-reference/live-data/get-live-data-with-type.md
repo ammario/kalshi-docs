@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/live-data/get-live-data-with-type
-lastmod: 2026-12-29T22:52:59.707Z
+lastmod: 2026-12-30T15:38:59.046Z
 ---
 ---
 agent:

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/market/get-market-candlesticks
-lastmod: 2026-12-29T22:52:57.659Z
+lastmod: 2026-12-30T15:38:57.237Z
 ---
 ---
 agent:

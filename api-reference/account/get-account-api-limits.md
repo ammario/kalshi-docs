@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/account/get-account-api-limits
-lastmod: 2026-12-29T22:52:59.533Z
+lastmod: 2026-12-30T15:38:58.934Z
 ---
 ---
 agent:

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/communications/confirm-rfq-quote
-lastmod: 2026-12-29T22:52:59.243Z
+lastmod: 2026-12-30T15:38:58.733Z
 ---
 ---
 agent:

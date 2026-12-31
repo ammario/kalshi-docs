@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-ws/websockets/exchange-status
-lastmod: 2026-12-01T17:14:32.152Z
+lastmod: 2026-12-31T03:09:52.481Z
 ---
 ---
 agent:
@@ -16,16 +16,8 @@ agent:
 
 # Exchange Status
 
-> Sent when trading is paused or resumed exchange-wide, or when the exchange status changes.
-Trading messages carry `trading_active`. Exchange status messages carry `exchange_active`.
-Both flags mean the same as in `GET /trade-api/v2/margin/exchange/status`,
-and trading is open exchange-wide only while both are true. A message can repeat the current
-value. Per-market halts and trading-hours closes are sent on `market_lifecycle_v2`, not on this
-channel; a market is open only while both channels show it open.
-
-There is no snapshot: after subscribing, read `GET /trade-api/v2/margin/exchange/status` for
-the current values, and do both again after every reconnect. A message received after
-subscribing supersedes that response for the flag it carries.
+> Track `trading_active` and `exchange_active` by `instrument_type`. Both must be true for trading
+to be open. See `market_lifecycle_v2` for per-market halts and trading hours.
 
 
 
@@ -36,30 +28,10 @@ subscribing supersedes that response for the flag it carries.
 id: exchange_status
 title: Exchange Status
 description: >
-  Sent when trading is paused or resumed exchange-wide, or when the exchange
-  status changes.
+  Track `trading_active` and `exchange_active` by `instrument_type`. Both must
+  be true for trading
 
-  Trading messages carry `trading_active`. Exchange status messages carry
-  `exchange_active`.
-
-  Both flags mean the same as in `GET /trade-api/v2/margin/exchange/status`,
-
-  and trading is open exchange-wide only while both are true. A message can
-  repeat the current
-
-  value. Per-market halts and trading-hours closes are sent on
-  `market_lifecycle_v2`, not on this
-
-  channel; a market is open only while both channels show it open.
-
-
-  There is no snapshot: after subscribing, read `GET
-  /trade-api/v2/margin/exchange/status` for
-
-  the current values, and do both again after every reconnect. A message
-  received after
-
-  subscribing supersedes that response for the flag it carries.
+  to be open. See `market_lifecycle_v2` for per-market halts and trading hours.
 servers:
   - id: production
     protocol: wss
@@ -118,17 +90,22 @@ operations:
                 type: object
                 required: true
                 properties:
+                  - name: instrument_type
+                    type: string
+                    enumValues:
+                      - future
+                      - swap
+                    required: true
                   - name: exchange_active
                     type: boolean
                     description: >-
-                      False while the exchange is paused and accepts no state
-                      changes. Present on exchange status messages.
+                      False while the exchange for this instrument type is
+                      paused. Present on exchange status messages.
                     required: false
                   - name: trading_active
                     type: boolean
                     description: >-
-                      False while trading is paused exchange-wide; trading is
-                      open only while both this and `exchange_active` are true.
+                      False while trading is paused for this instrument type.
                       Present on trading messages.
                     required: false
                   - name: ts_ms
@@ -183,20 +160,26 @@ operations:
             msg:
               type: object
               required:
+                - instrument_type
                 - ts_ms
               properties:
+                instrument_type:
+                  type: string
+                  enum:
+                    - future
+                    - swap
+                  x-parser-schema-id: instrumentType
                 exchange_active:
                   type: boolean
                   description: >-
-                    False while the exchange is paused and accepts no state
-                    changes. Present on exchange status messages.
+                    False while the exchange for this instrument type is paused.
+                    Present on exchange status messages.
                   x-parser-schema-id: <anonymous-schema-152>
                 trading_active:
                   type: boolean
                   description: >-
-                    False while trading is paused exchange-wide; trading is open
-                    only while both this and `exchange_active` are true. Present
-                    on trading messages.
+                    False while trading is paused for this instrument type.
+                    Present on trading messages.
                   x-parser-schema-id: <anonymous-schema-153>
                 ts_ms:
                   type: integer
@@ -223,6 +206,7 @@ operations:
             "sid": 3,
             "seq": 1,
             "msg": {
+              "instrument_type": "future",
               "trading_active": false,
               "ts_ms": 1733047200000
             }
