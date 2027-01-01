@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/orders/get-orders
-lastmod: 2026-12-30T15:38:59.998Z
+lastmod: 2026-12-31T09:45:23.396Z
 ---
 ---
 agent:

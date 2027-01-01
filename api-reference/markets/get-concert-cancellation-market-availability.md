@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/markets/get-concert-cancellation-market-availability
-lastmod: 2026-12-30T15:38:59.259Z
+lastmod: 2026-12-31T09:45:22.527Z
 ---
 ---
 agent:

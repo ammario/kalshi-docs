@@ -212,24 +212,15 @@ operations:
                     type: &ref_2
                       - string
                       - 'null'
-                    description: >-
-                      Deprecated - Order creation time in RFC3339 format,
-                      truncated to milliseconds. Use created_ts_ms instead.
-                    deprecated: true
+                    description: Order creation time (RFC3339, microsecond precision).
                     required: true
                   - name: last_update_time
                     type: string
-                    description: >-
-                      Deprecated - Last update time in RFC3339 format, truncated
-                      to milliseconds. Use last_updated_ts_ms instead.
-                    deprecated: true
+                    description: Last update time (RFC3339, microsecond precision).
                     required: false
                   - name: expiration_time
                     type: string
-                    description: >-
-                      Deprecated - Order expiration time in RFC3339 format,
-                      truncated to milliseconds. Use expiration_ts_ms instead.
-                    deprecated: true
+                    description: Order expiration time (RFC3339, microsecond precision).
                     required: false
                   - name: expiration_ts_ms
                     type: integer
@@ -438,30 +429,21 @@ operations:
                   type: *ref_2
                   x-rust-type: common::types::Timestamp
                   x-rust-serialize-with: crate::wire::serialize_optional_order_time
-                  deprecated: true
-                  description: >-
-                    Deprecated - Order creation time in RFC3339 format,
-                    truncated to milliseconds. Use created_ts_ms instead.
+                  description: Order creation time (RFC3339, microsecond precision).
                   format: date-time
                   x-parser-schema-id: <anonymous-schema-442>
                 last_update_time:
                   type: string
                   x-rust-type: common::types::Timestamp
                   x-rust-serialize-with: crate::wire::serialize_optional_order_time
-                  deprecated: true
-                  description: >-
-                    Deprecated - Last update time in RFC3339 format, truncated
-                    to milliseconds. Use last_updated_ts_ms instead.
+                  description: Last update time (RFC3339, microsecond precision).
                   format: date-time
                   x-parser-schema-id: <anonymous-schema-443>
                 expiration_time:
                   type: string
                   x-rust-type: common::types::Timestamp
                   x-rust-serialize-with: crate::wire::serialize_optional_order_time
-                  deprecated: true
-                  description: >-
-                    Deprecated - Order expiration time in RFC3339 format,
-                    truncated to milliseconds. Use expiration_ts_ms instead.
+                  description: Order expiration time (RFC3339, microsecond precision).
                   format: date-time
                   x-parser-schema-id: <anonymous-schema-444>
                 expiration_ts_ms:
@@ -538,8 +520,8 @@ operations:
               "client_order_id": "my-order-1",
               "order_group_id": "og_123",
               "self_trade_prevention_type": "taker_at_cross",
-              "created_time": "2024-12-01T10:00:00Z",
-              "created_ts_ms": 1733047200000,
+              "created_time": "2024-12-01T10:00:00.123456Z",
+              "created_ts_ms": 1733047200123,
               "expiration_time": "2024-12-01T11:00:00Z",
               "expiration_ts_ms": 1733050800000,
               "subaccount_number": 0

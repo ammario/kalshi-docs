@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/market/get-market-schedules
-lastmod: 2026-12-30T15:39:00.129Z
+lastmod: 2026-12-31T09:45:23.551Z
 ---
 ---
 agent:

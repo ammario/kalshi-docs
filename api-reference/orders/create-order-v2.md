@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/orders/create-order-v2
-lastmod: 2026-12-30T15:38:57.582Z
+lastmod: 2026-12-31T09:45:20.991Z
 ---
 ---
 agent:

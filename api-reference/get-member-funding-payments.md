@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/get-member-funding-payments
-lastmod: 2026-12-30T15:38:56.710Z
+lastmod: 2026-12-31T09:45:19.972Z
 ---
 ---
 agent:

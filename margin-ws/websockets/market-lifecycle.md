@@ -182,7 +182,7 @@ operations:
             type:
               type: string
               const: market_lifecycle_v2
-              x-parser-schema-id: <anonymous-schema-70>
+              x-parser-schema-id: <anonymous-schema-71>
             sid:
               type: integer
               description: >-
@@ -224,14 +224,14 @@ operations:
                   enum:
                     - activated
                     - deactivated
-                  x-parser-schema-id: <anonymous-schema-72>
+                  x-parser-schema-id: <anonymous-schema-73>
                 is_deactivated:
                   type: boolean
                   description: >-
                     Whether trading on the market is paused, because it is
                     halted, outside its trading hours, waiting for its first
                     open, in a pre-open session, or past its close time.
-                  x-parser-schema-id: <anonymous-schema-73>
+                  x-parser-schema-id: <anonymous-schema-74>
                 is_pre_open:
                   type: boolean
                   description: >-
@@ -241,7 +241,7 @@ operations:
                     but nothing executes. The session continues if trading hours
                     open before it ends. `is_deactivated` is true throughout.
                     False once the market's close time has passed.
-                  x-parser-schema-id: <anonymous-schema-74>
+                  x-parser-schema-id: <anonymous-schema-75>
                 pre_open:
                   type: object
                   description: >-
@@ -257,16 +257,16 @@ operations:
                       description: >-
                         Unix timestamp in milliseconds for the start of the
                         session.
-                      x-parser-schema-id: <anonymous-schema-75>
+                      x-parser-schema-id: <anonymous-schema-76>
                     end_ts_ms:
                       type: integer
                       format: int64
                       description: >-
                         Unix timestamp in milliseconds for the scheduled end of
                         the session.
-                      x-parser-schema-id: <anonymous-schema-76>
+                      x-parser-schema-id: <anonymous-schema-77>
                   x-parser-schema-id: marginMarketPreOpen
-              x-parser-schema-id: <anonymous-schema-71>
+              x-parser-schema-id: <anonymous-schema-72>
             sending_ts_ms:
               type: integer
               format: int64

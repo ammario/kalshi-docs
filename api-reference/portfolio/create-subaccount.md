@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/portfolio/create-subaccount
-lastmod: 2026-12-30T15:38:57.948Z
+lastmod: 2026-12-31T09:45:21.400Z
 ---
 ---
 agent:

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/api-keys/create-api-key
-lastmod: 2026-12-30T15:38:58.886Z
+lastmod: 2026-12-31T09:45:22.088Z
 ---
 ---
 agent:

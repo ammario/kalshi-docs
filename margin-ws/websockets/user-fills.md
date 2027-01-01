@@ -185,7 +185,7 @@ operations:
             type:
               type: string
               const: fill
-              x-parser-schema-id: <anonymous-schema-117>
+              x-parser-schema-id: <anonymous-schema-119>
             sid:
               type: integer
               description: >-
@@ -211,21 +211,21 @@ operations:
                 trade_id:
                   type: string
                   format: uuid
-                  x-parser-schema-id: <anonymous-schema-119>
+                  x-parser-schema-id: <anonymous-schema-121>
                 order_id:
                   type: string
                   format: uuid
-                  x-parser-schema-id: <anonymous-schema-120>
+                  x-parser-schema-id: <anonymous-schema-122>
                 client_order_id:
                   type: string
-                  x-parser-schema-id: <anonymous-schema-121>
+                  x-parser-schema-id: <anonymous-schema-123>
                 market_ticker:
                   type: string
                   description: Unique market identifier
                   x-parser-schema-id: marketTicker
                 is_taker:
                   type: boolean
-                  x-parser-schema-id: <anonymous-schema-122>
+                  x-parser-schema-id: <anonymous-schema-124>
                 side:
                   type: string
                   enum:
@@ -236,29 +236,29 @@ operations:
                   type: integer
                   format: int64
                   description: Unix timestamp in milliseconds.
-                  x-parser-schema-id: <anonymous-schema-123>
+                  x-parser-schema-id: <anonymous-schema-125>
                 price:
                   type: string
                   x-rust-type: common::types::Price
                   x-rust-serialize-with: ws::dto::serde_money::serialize_price_dollars
-                  x-parser-schema-id: <anonymous-schema-124>
+                  x-parser-schema-id: <anonymous-schema-126>
                 count:
                   type: string
                   x-rust-type: common::types::Amount
                   x-rust-serialize-with: ws::dto::serde_money::serialize_amount_fixed_point_count
-                  x-parser-schema-id: <anonymous-schema-125>
+                  x-parser-schema-id: <anonymous-schema-127>
                 fee_cost:
                   type: string
                   x-rust-type: crate::wire::CenticentDollars
-                  x-parser-schema-id: <anonymous-schema-126>
+                  x-parser-schema-id: <anonymous-schema-128>
                 post_position:
                   type: string
                   x-rust-type: i64
                   x-rust-serialize-with: ws::dto::serde_money::serialize_centicount_fixed_point_count
-                  x-parser-schema-id: <anonymous-schema-127>
+                  x-parser-schema-id: <anonymous-schema-129>
                 subaccount:
                   type: integer
-                  x-parser-schema-id: <anonymous-schema-128>
+                  x-parser-schema-id: <anonymous-schema-130>
                 subaccount_type:
                   type: string
                   enum:
@@ -281,8 +281,8 @@ operations:
                     `system` for liquidations, margin exit or trailing-stop
                     triggers, and auto-rebalance orders. `user` for every other
                     order.
-                  x-parser-schema-id: <anonymous-schema-129>
-              x-parser-schema-id: <anonymous-schema-118>
+                  x-parser-schema-id: <anonymous-schema-131>
+              x-parser-schema-id: <anonymous-schema-120>
             sending_ts_ms:
               type: integer
               format: int64

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/get-subtrader-groups
-lastmod: 2026-12-30T15:38:57.024Z
+lastmod: 2026-12-31T09:45:20.337Z
 ---
 ---
 agent:

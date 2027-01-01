@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/events/get-event-candlesticks
-lastmod: 2026-12-30T15:38:57.394Z
+lastmod: 2026-12-31T09:45:20.778Z
 ---
 ---
 agent:

@@ -270,6 +270,10 @@ operations:
                     type: integer
                     description: Unix timestamp in milliseconds.
                     required: true
+                  - name: time
+                    type: string
+                    description: Market summary time (RFC3339, microsecond precision).
+                    required: true
               - name: sending_ts_ms
                 type: integer
                 description: >-
@@ -287,7 +291,7 @@ operations:
             type:
               type: string
               const: ticker
-              x-parser-schema-id: <anonymous-schema-77>
+              x-parser-schema-id: <anonymous-schema-78>
             sid:
               type: integer
               description: >-
@@ -312,6 +316,7 @@ operations:
                 - open_interest
                 - open_interest_notional_value_dollars
                 - ts_ms
+                - time
               properties:
                 market_ticker:
                   type: string
@@ -324,66 +329,66 @@ operations:
                     decimals). Spread-leg executions do not update this price.
                   x-rust-type: common::types::Price
                   x-rust-serialize-with: ws::dto::serde_money::serialize_price_dollars
-                  x-parser-schema-id: <anonymous-schema-79>
+                  x-parser-schema-id: <anonymous-schema-80>
                 bid:
                   type: string
                   description: USD price as a fixed-point decimal string (4 decimals).
                   x-rust-type: common::types::Price
                   x-rust-serialize-with: ws::dto::serde_money::serialize_price_dollars
-                  x-parser-schema-id: <anonymous-schema-80>
+                  x-parser-schema-id: <anonymous-schema-81>
                 ask:
                   type: string
                   description: USD price as a fixed-point decimal string (4 decimals).
                   x-rust-type: common::types::Price
                   x-rust-serialize-with: ws::dto::serde_money::serialize_price_dollars
-                  x-parser-schema-id: <anonymous-schema-81>
+                  x-parser-schema-id: <anonymous-schema-82>
                 bid_size_fp:
                   type: string
                   x-rust-type: i64
                   x-rust-serialize-with: ws::dto::serde_money::serialize_centicount_fixed_point_count
-                  x-parser-schema-id: <anonymous-schema-82>
+                  x-parser-schema-id: <anonymous-schema-83>
                 ask_size_fp:
                   type: string
                   x-rust-type: i64
                   x-rust-serialize-with: ws::dto::serde_money::serialize_centicount_fixed_point_count
-                  x-parser-schema-id: <anonymous-schema-83>
+                  x-parser-schema-id: <anonymous-schema-84>
                 last_trade_size_fp:
                   type: string
                   x-rust-type: common::types::Amount
                   x-rust-serialize-with: ws::dto::serde_money::serialize_amount_fixed_point_count
-                  x-parser-schema-id: <anonymous-schema-84>
+                  x-parser-schema-id: <anonymous-schema-85>
                 volume:
                   type: string
                   description: One sided total trade volume in contracts.
                   x-rust-type: i64
                   x-rust-serialize-with: ws::dto::serde_money::serialize_centicount_fixed_point_count
-                  x-parser-schema-id: <anonymous-schema-85>
+                  x-parser-schema-id: <anonymous-schema-86>
                 volume_notional_value_dollars:
                   type: string
                   description: Total notional value of one sided trade volume in dollars.
-                  x-parser-schema-id: <anonymous-schema-86>
+                  x-parser-schema-id: <anonymous-schema-87>
                 volume_24h:
                   type: string
                   description: One sided trade volume in the last 24 hours in contracts.
                   x-rust-type: i64
                   x-rust-serialize-with: ws::dto::serde_money::serialize_centicount_fixed_point_count
-                  x-parser-schema-id: <anonymous-schema-87>
+                  x-parser-schema-id: <anonymous-schema-88>
                 volume_24h_notional_value_dollars:
                   type: string
                   description: >-
                     Total notional value of one sided trade volume in the last
                     24 hours in dollars.
-                  x-parser-schema-id: <anonymous-schema-88>
+                  x-parser-schema-id: <anonymous-schema-89>
                 open_interest:
                   type: string
                   description: One sided open interest in contracts.
                   x-rust-type: i64
                   x-rust-serialize-with: ws::dto::serde_money::serialize_centicount_fixed_point_count
-                  x-parser-schema-id: <anonymous-schema-89>
+                  x-parser-schema-id: <anonymous-schema-90>
                 open_interest_notional_value_dollars:
                   type: string
                   description: Total notional value of one sided open interest in dollars.
-                  x-parser-schema-id: <anonymous-schema-90>
+                  x-parser-schema-id: <anonymous-schema-91>
                 reference_price:
                   description: >-
                     Underlying reference price scaled to one contract, from the
@@ -403,14 +408,14 @@ operations:
                             decimals)
                           x-rust-type: common::types::Price
                           x-rust-serialize-with: ws::dto::serde_money::serialize_price_dollars
-                          x-parser-schema-id: <anonymous-schema-92>
+                          x-parser-schema-id: <anonymous-schema-93>
                         ts_ms:
                           type: integer
                           format: int64
                           description: Unix timestamp in milliseconds.
-                          x-parser-schema-id: <anonymous-schema-93>
+                          x-parser-schema-id: <anonymous-schema-94>
                       x-parser-schema-id: tickerPrice
-                  x-parser-schema-id: <anonymous-schema-91>
+                  x-parser-schema-id: <anonymous-schema-92>
                 settlement_mark_price:
                   description: >
                     Running estimate of the settlement mark price, refreshed
@@ -424,14 +429,14 @@ operations:
                     /margin/settlement_prices`](/api-reference/get-settlement-prices).
                   allOf:
                     - *ref_0
-                  x-parser-schema-id: <anonymous-schema-94>
+                  x-parser-schema-id: <anonymous-schema-95>
                 liquidation_mark_price:
                   description: >-
                     Last published mark price used for margin and liquidation.
                     ts_ms is when it was published.
                   allOf:
                     - *ref_0
-                  x-parser-schema-id: <anonymous-schema-95>
+                  x-parser-schema-id: <anonymous-schema-96>
                 funding_rate:
                   type: object
                   required:
@@ -444,26 +449,31 @@ operations:
                       format: double
                       description: Funding rate as a decimal value.
                       x-rust-type: f64
-                      x-parser-schema-id: <anonymous-schema-96>
+                      x-parser-schema-id: <anonymous-schema-97>
                     next_funding_time_ms:
                       type: integer
                       format: int64
                       description: >-
                         Unix timestamp in milliseconds for the next funding
                         time.
-                      x-parser-schema-id: <anonymous-schema-97>
+                      x-parser-schema-id: <anonymous-schema-98>
                     ts_ms:
                       type: integer
                       format: int64
                       description: Unix timestamp in milliseconds for the funding snapshot.
-                      x-parser-schema-id: <anonymous-schema-98>
+                      x-parser-schema-id: <anonymous-schema-99>
                   x-parser-schema-id: fundingRate
                 ts_ms:
                   type: integer
                   format: int64
                   description: Unix timestamp in milliseconds.
-                  x-parser-schema-id: <anonymous-schema-99>
-              x-parser-schema-id: <anonymous-schema-78>
+                  x-parser-schema-id: <anonymous-schema-100>
+                time:
+                  type: string
+                  description: Market summary time (RFC3339, microsecond precision).
+                  format: date-time
+                  x-parser-schema-id: <anonymous-schema-101>
+              x-parser-schema-id: <anonymous-schema-79>
             sending_ts_ms:
               type: integer
               format: int64

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/corporate-actions/get-margin-corporate-actions
-lastmod: 2026-12-30T15:38:59.754Z
+lastmod: 2026-12-31T09:45:23.103Z
 ---
 ---
 agent:

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/fcm/update-fcm-im-cap
-lastmod: 2026-12-30T15:38:59.912Z
+lastmod: 2026-12-31T09:45:23.297Z
 ---
 ---
 agent:

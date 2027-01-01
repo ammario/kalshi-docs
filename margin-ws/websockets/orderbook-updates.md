@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-ws/websockets/orderbook-updates
-lastmod: 2026-12-21T22:39:41.027Z
+lastmod: 2026-12-31T15:17:44.076Z
 ---
 ---
 agent:
@@ -31,8 +31,8 @@ Requirements:
   `orderbook_delta` per changed price level per window. A window starts with its first held change; processing and transport can delay delivery. Updates to your own orders
   within any subaccount restriction and snapshots bypass the interval. A snapshot replaces any unsent held changes for its market, and `seq` stays contiguous.
   Omit it or set it to `0` for real-time updates, the default
-- levels whose held changes cancel out are skipped. `ts_ms` is the timestamp of the latest change included in each delta;
-  it can decrease between deltas and is not a completeness watermark. Follow the subscription's `seq` for delivery order
+- levels whose held changes cancel out are skipped. `ts` and `ts_ms` give the time of the latest change included in each delta.
+  These timestamps can decrease between deltas. Follow the subscription's `seq` for delivery order
 - changes to other participants' orders, including liquidity your trades consume, remain held. Between flushes,
   public levels can lag your own orders and the book can appear locked or crossed. A flush has separate delta messages and no end-of-flush message
 - apply every delta in `seq` order within its subscription. Recover a gap with `get_snapshot` for all subscribed markets,
@@ -93,9 +93,9 @@ description: >
     `orderbook_delta` per changed price level per window. A window starts with its first held change; processing and transport can delay delivery. Updates to your own orders
     within any subaccount restriction and snapshots bypass the interval. A snapshot replaces any unsent held changes for its market, and `seq` stays contiguous.
     Omit it or set it to `0` for real-time updates, the default
-  - levels whose held changes cancel out are skipped. `ts_ms` is the timestamp
-  of the latest change included in each delta;
-    it can decrease between deltas and is not a completeness watermark. Follow the subscription's `seq` for delivery order
+  - levels whose held changes cancel out are skipped. `ts` and `ts_ms` give the
+  time of the latest change included in each delta.
+    These timestamps can decrease between deltas. Follow the subscription's `seq` for delivery order
   - changes to other participants' orders, including liquidity your trades
   consume, remain held. Between flushes,
     public levels can lag your own orders and the book can appear locked or crossed. A flush has separate delta messages and no end-of-flush message
@@ -388,6 +388,10 @@ operations:
                   - name: client_order_id
                     type: string
                     required: false
+                  - name: ts
+                    type: string
+                    description: Order book update time (RFC3339, microsecond precision).
+                    required: false
                   - name: ts_ms
                     type: integer
                     description: >
@@ -485,6 +489,13 @@ operations:
                 client_order_id:
                   type: string
                   x-parser-schema-id: <anonymous-schema-53>
+                ts:
+                  type: string
+                  x-rust-type: common::types::Timestamp
+                  x-rust-serialize-with: crate::wire::serialize_optional_order_time
+                  description: Order book update time (RFC3339, microsecond precision).
+                  format: date-time
+                  x-parser-schema-id: <anonymous-schema-54>
                 ts_ms:
                   type: integer
                   format: int64
@@ -496,10 +507,10 @@ operations:
 
                     It can decrease between deltas; follow the subscription's
                     seq for delivery order.
-                  x-parser-schema-id: <anonymous-schema-54>
+                  x-parser-schema-id: <anonymous-schema-55>
                 subaccount:
                   type: integer
-                  x-parser-schema-id: <anonymous-schema-55>
+                  x-parser-schema-id: <anonymous-schema-56>
                 subaccount_type:
                   type: string
                   enum:
@@ -530,6 +541,7 @@ operations:
               "side": "<string>",
               "last_update_reason": "<string>",
               "client_order_id": "<string>",
+              "ts": "<string>",
               "ts_ms": 123,
               "subaccount": 123,
               "subaccount_type": "<string>"

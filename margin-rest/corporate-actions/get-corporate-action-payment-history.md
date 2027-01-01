@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/corporate-actions/get-corporate-action-payment-history
-lastmod: 2026-12-30T15:38:59.769Z
+lastmod: 2026-12-31T09:45:23.121Z
 ---
 ---
 agent:

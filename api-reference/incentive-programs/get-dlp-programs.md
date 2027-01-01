@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/incentive-programs/get-dlp-programs
-lastmod: 2026-12-30T15:38:59.386Z
+lastmod: 2026-12-31T09:45:22.671Z
 ---
 ---
 agent:

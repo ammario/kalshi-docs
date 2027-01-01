@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/markets/search-concerts
-lastmod: 2026-12-30T15:38:59.291Z
+lastmod: 2026-12-31T09:45:22.562Z
 ---
 ---
 agent:

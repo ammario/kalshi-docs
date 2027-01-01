@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/multivariate/create-market-in-multivariate-event-collection
-lastmod: 2026-12-30T15:38:59.321Z
+lastmod: 2026-12-31T09:45:22.599Z
 ---
 ---
 agent:

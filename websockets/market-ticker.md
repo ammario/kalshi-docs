@@ -194,10 +194,7 @@ operations:
                     required: true
                   - name: time
                     type: string
-                    description: >-
-                      Deprecated - Timestamp for when the update happened
-                      (RFC3339, truncated to milliseconds). Use ts_ms instead.
-                    deprecated: true
+                    description: Ticker update time (RFC3339, microsecond precision).
                     required: true
               - name: sending_ts_ms
                 type: integer
@@ -346,10 +343,7 @@ operations:
                   x-parser-schema-id: <anonymous-schema-117>
                 time:
                   type: string
-                  deprecated: true
-                  description: >-
-                    Deprecated - Timestamp for when the update happened
-                    (RFC3339, truncated to milliseconds). Use ts_ms instead.
+                  description: Ticker update time (RFC3339, microsecond precision).
                   format: date-time
                   x-parser-schema-id: <anonymous-schema-118>
               x-parser-schema-id: <anonymous-schema-105>
@@ -382,8 +376,8 @@ operations:
               "yes_ask_size_fp": "150.00",
               "last_trade_size_fp": "25.00",
               "ts": 1669149841,
-              "ts_ms": 1669149841000,
-              "time": "2022-11-22T20:44:01Z"
+              "ts_ms": 1669149841102,
+              "time": "2022-11-22T20:44:01.102456Z"
             }
           }
         bindings: []

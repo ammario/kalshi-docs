@@ -231,7 +231,7 @@ operations:
             type:
               type: string
               const: corporate_actions_delta
-              x-parser-schema-id: <anonymous-schema-56>
+              x-parser-schema-id: <anonymous-schema-57>
             sid:
               type: integer
               description: >-
@@ -280,15 +280,15 @@ operations:
                       description: >-
                         Corporate action id, matching `id` in `GET
                         /trade-api/v2/margin/corporate_actions`.
-                      x-parser-schema-id: <anonymous-schema-58>
+                      x-parser-schema-id: <anonymous-schema-59>
                     market_id:
                       type: string
                       description: Stable market UUID.
-                      x-parser-schema-id: <anonymous-schema-59>
+                      x-parser-schema-id: <anonymous-schema-60>
                     market_ticker:
                       type: string
                       description: Market ticker; the new ticker for ticker_change.
-                      x-parser-schema-id: <anonymous-schema-60>
+                      x-parser-schema-id: <anonymous-schema-61>
                     type:
                       type: string
                       enum:
@@ -298,14 +298,14 @@ operations:
                       description: >-
                         Corporate action type, identifying which terms object is
                         present.
-                      x-parser-schema-id: <anonymous-schema-61>
+                      x-parser-schema-id: <anonymous-schema-62>
                     ts_ms:
                       type: integer
                       format: int64
                       description: >-
                         Unix timestamp in milliseconds when the exchange
                         published the action.
-                      x-parser-schema-id: <anonymous-schema-62>
+                      x-parser-schema-id: <anonymous-schema-63>
                     split:
                       type: object
                       description: Terms for stock_split. Omitted for other types.
@@ -320,23 +320,23 @@ operations:
                           description: >-
                             Old-share component of the split ratio. A 4-for-1
                             split is ratio_new 4, ratio_old 1.
-                          x-parser-schema-id: <anonymous-schema-63>
+                          x-parser-schema-id: <anonymous-schema-64>
                         ratio_new:
                           type: string
                           description: New-share component of the split ratio.
-                          x-parser-schema-id: <anonymous-schema-64>
+                          x-parser-schema-id: <anonymous-schema-65>
                         pre_split_mark_price:
                           type: string
                           description: Mark price in US dollars before the split.
                           x-rust-type: common::types::Price
                           x-rust-serialize-with: ws::dto::serde_money::serialize_price_dollars
-                          x-parser-schema-id: <anonymous-schema-65>
+                          x-parser-schema-id: <anonymous-schema-66>
                         post_split_mark_price:
                           type: string
                           description: Mark price in US dollars after the split.
                           x-rust-type: common::types::Price
                           x-rust-serialize-with: ws::dto::serde_money::serialize_price_dollars
-                          x-parser-schema-id: <anonymous-schema-66>
+                          x-parser-schema-id: <anonymous-schema-67>
                       x-parser-schema-id: marginCorporateActionSplitTerms
                     final_settlement:
                       type: object
@@ -349,7 +349,7 @@ operations:
                           description: Final settlement price in US dollars per contract.
                           x-rust-type: common::types::Price
                           x-rust-serialize-with: ws::dto::serde_money::serialize_price_dollars
-                          x-parser-schema-id: <anonymous-schema-67>
+                          x-parser-schema-id: <anonymous-schema-68>
                       x-parser-schema-id: marginCorporateActionFinalSettlementTerms
                     ticker_change:
                       type: object
@@ -361,14 +361,14 @@ operations:
                         old_ticker:
                           type: string
                           description: Previous market ticker.
-                          x-parser-schema-id: <anonymous-schema-68>
+                          x-parser-schema-id: <anonymous-schema-69>
                         new_ticker:
                           type: string
                           description: New market ticker.
-                          x-parser-schema-id: <anonymous-schema-69>
+                          x-parser-schema-id: <anonymous-schema-70>
                       x-parser-schema-id: marginCorporateActionTickerChangeTerms
                   x-parser-schema-id: marginCorporateAction
-              x-parser-schema-id: <anonymous-schema-57>
+              x-parser-schema-id: <anonymous-schema-58>
             sending_ts_ms:
               type: integer
               format: int64

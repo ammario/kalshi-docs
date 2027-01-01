@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/milestone/get-milestones
-lastmod: 2026-12-30T15:38:59.191Z
+lastmod: 2026-12-31T09:45:22.441Z
 ---
 ---
 agent:

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/fcm/get-fcm-subtrader-blocked-categories
-lastmod: 2026-12-30T15:38:59.518Z
+lastmod: 2026-12-31T09:45:22.825Z
 ---
 ---
 agent:

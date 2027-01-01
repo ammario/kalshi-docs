@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/incentive-programs/get-incentives
-lastmod: 2026-12-30T15:38:59.353Z
+lastmod: 2026-12-31T09:45:22.634Z
 ---
 ---
 agent:
@@ -258,10 +258,14 @@ components:
         period_reward:
           type: integer
           format: int64
-          description: Total reward for the period in centi-cents
+          description: >-
+            Total reward pool for the whole period in centi-cents. A liquidity
+            program that starts at or after January 1, 2027, 12:00 AM ET splits
+            it into equal daily pools, one for each 24 hours from `start_date`.
+            What a day pays out depends on scores and on excluded snapshots
         paid_out:
           type: boolean
-          description: Whether the incentive has been paid out
+          description: Whether all payments for the incentive have been submitted
         discount_factor_bps:
           type: integer
           format: int32

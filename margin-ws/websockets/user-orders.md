@@ -70,12 +70,12 @@ address: user_orders
 parameters: []
 bindings: []
 operations:
-  - &ref_1
+  - &ref_2
     id: receiveUserOrder
     title: User Order Update
     type: send
     messages:
-      - &ref_2
+      - &ref_3
         id: userOrder
         contentType: application/json
         payload:
@@ -138,12 +138,26 @@ operations:
                       Order group identifier, if the order belongs to an order
                       group
                     required: false
+                  - name: created_time
+                    type: &ref_0
+                      - string
+                      - 'null'
+                    description: Order creation time (RFC3339, microsecond precision).
+                    required: true
+                  - name: last_update_time
+                    type: string
+                    description: Last update time (RFC3339, microsecond precision).
+                    required: false
+                  - name: expiration_time
+                    type: string
+                    description: Order expiration time (RFC3339, microsecond precision).
+                    required: false
                   - name: expiration_ts_ms
                     type: integer
                     description: Unix timestamp in milliseconds.
                     required: false
                   - name: created_ts_ms
-                    type: &ref_0
+                    type: &ref_1
                       - integer
                       - 'null'
                     description: Unix timestamp in milliseconds.
@@ -219,7 +233,7 @@ operations:
             type:
               type: string
               const: user_order
-              x-parser-schema-id: <anonymous-schema-130>
+              x-parser-schema-id: <anonymous-schema-132>
             sid:
               type: integer
               description: >-
@@ -238,20 +252,21 @@ operations:
                 - price
                 - fill_count
                 - remaining_count
+                - created_time
                 - created_ts_ms
                 - order_source
               properties:
                 order_id:
                   type: string
                   format: uuid
-                  x-parser-schema-id: <anonymous-schema-132>
+                  x-parser-schema-id: <anonymous-schema-134>
                 user_id:
                   type: string
                   format: uuid
-                  x-parser-schema-id: <anonymous-schema-133>
+                  x-parser-schema-id: <anonymous-schema-135>
                 client_order_id:
                   type: string
-                  x-parser-schema-id: <anonymous-schema-134>
+                  x-parser-schema-id: <anonymous-schema-136>
                 ticker:
                   type: string
                   description: Unique market identifier
@@ -266,17 +281,17 @@ operations:
                   type: string
                   x-rust-type: common::types::Price
                   x-rust-serialize-with: ws::dto::serde_money::serialize_price_dollars
-                  x-parser-schema-id: <anonymous-schema-135>
+                  x-parser-schema-id: <anonymous-schema-137>
                 fill_count:
                   type: string
                   x-rust-type: common::types::Amount
                   x-rust-serialize-with: ws::dto::serde_money::serialize_amount_fixed_point_count
-                  x-parser-schema-id: <anonymous-schema-136>
+                  x-parser-schema-id: <anonymous-schema-138>
                 remaining_count:
                   type: string
                   x-rust-type: common::types::Amount
                   x-rust-serialize-with: ws::dto::serde_money::serialize_amount_fixed_point_count
-                  x-parser-schema-id: <anonymous-schema-137>
+                  x-parser-schema-id: <anonymous-schema-139>
                 self_trade_prevention_type:
                   type: string
                   enum:
@@ -289,22 +304,43 @@ operations:
                   description: >-
                     Order group identifier, if the order belongs to an order
                     group
-                  x-parser-schema-id: <anonymous-schema-138>
+                  x-parser-schema-id: <anonymous-schema-140>
+                created_time:
+                  type: *ref_0
+                  x-rust-type: common::types::Timestamp
+                  x-rust-serialize-with: crate::wire::serialize_optional_order_time
+                  description: Order creation time (RFC3339, microsecond precision).
+                  format: date-time
+                  x-parser-schema-id: <anonymous-schema-141>
+                last_update_time:
+                  type: string
+                  x-rust-type: common::types::Timestamp
+                  x-rust-serialize-with: crate::wire::serialize_optional_order_time
+                  description: Last update time (RFC3339, microsecond precision).
+                  format: date-time
+                  x-parser-schema-id: <anonymous-schema-142>
+                expiration_time:
+                  type: string
+                  x-rust-type: common::types::Timestamp
+                  x-rust-serialize-with: crate::wire::serialize_optional_order_time
+                  description: Order expiration time (RFC3339, microsecond precision).
+                  format: date-time
+                  x-parser-schema-id: <anonymous-schema-143>
                 expiration_ts_ms:
                   type: integer
                   format: int64
                   description: Unix timestamp in milliseconds.
-                  x-parser-schema-id: <anonymous-schema-139>
+                  x-parser-schema-id: <anonymous-schema-144>
                 created_ts_ms:
-                  type: *ref_0
+                  type: *ref_1
                   format: int64
                   description: Unix timestamp in milliseconds.
-                  x-parser-schema-id: <anonymous-schema-140>
+                  x-parser-schema-id: <anonymous-schema-145>
                 last_updated_ts_ms:
                   type: integer
                   format: int64
                   description: Unix timestamp in milliseconds.
-                  x-parser-schema-id: <anonymous-schema-141>
+                  x-parser-schema-id: <anonymous-schema-146>
                 last_update_reason:
                   type: string
                   enum:
@@ -328,7 +364,7 @@ operations:
                   x-parser-schema-id: lastUpdateReason
                 subaccount_number:
                   type: integer
-                  x-parser-schema-id: <anonymous-schema-142>
+                  x-parser-schema-id: <anonymous-schema-147>
                 subaccount_type:
                   type: string
                   enum:
@@ -351,8 +387,8 @@ operations:
                     `system` for liquidations, margin exit or trailing-stop
                     triggers, and auto-rebalance orders. `user` for every other
                     order.
-                  x-parser-schema-id: <anonymous-schema-143>
-              x-parser-schema-id: <anonymous-schema-131>
+                  x-parser-schema-id: <anonymous-schema-148>
+              x-parser-schema-id: <anonymous-schema-133>
             sending_ts_ms:
               type: integer
               format: int64
@@ -378,6 +414,8 @@ operations:
               "remaining_count": "<string>",
               "self_trade_prevention_type": "<string>",
               "order_group_id": "<string>",
+              "last_update_time": "<string>",
+              "expiration_time": "<string>",
               "expiration_ts_ms": 123,
               "last_updated_ts_ms": 123,
               "last_update_reason": "<string>",
@@ -397,10 +435,10 @@ operations:
         value: user_orders
 sendOperations: []
 receiveOperations:
-  - *ref_1
+  - *ref_2
 sendMessages: []
 receiveMessages:
-  - *ref_2
+  - *ref_3
 extensions:
   - id: x-parser-unique-object-id
     value: user_orders

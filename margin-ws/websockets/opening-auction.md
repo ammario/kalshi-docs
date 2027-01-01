@@ -179,7 +179,7 @@ operations:
             type:
               type: string
               const: indicative_opening_price
-              x-parser-schema-id: <anonymous-schema-107>
+              x-parser-schema-id: <anonymous-schema-109>
             sid: &ref_0
               type: integer
               description: >-
@@ -222,7 +222,7 @@ operations:
                     Omitted when there is none.
                   x-rust-type: common::types::Price
                   x-rust-serialize-with: ws::dto::serde_money::serialize_option_price_dollars
-                  x-parser-schema-id: <anonymous-schema-109>
+                  x-parser-schema-id: <anonymous-schema-111>
                 count:
                   type: string
                   description: >-
@@ -230,13 +230,13 @@ operations:
                     is no indicative opening price.
                   x-rust-type: common::types::Amount
                   x-rust-serialize-with: ws::dto::serde_money::serialize_amount_fixed_point_count
-                  x-parser-schema-id: <anonymous-schema-110>
+                  x-parser-schema-id: <anonymous-schema-112>
                 ts_ms:
                   type: integer
                   format: int64
                   description: Unix timestamp in milliseconds.
-                  x-parser-schema-id: <anonymous-schema-111>
-              x-parser-schema-id: <anonymous-schema-108>
+                  x-parser-schema-id: <anonymous-schema-113>
+              x-parser-schema-id: <anonymous-schema-110>
             sending_ts_ms: &ref_3
               type: integer
               format: int64
@@ -349,7 +349,7 @@ operations:
             type:
               type: string
               const: auction
-              x-parser-schema-id: <anonymous-schema-112>
+              x-parser-schema-id: <anonymous-schema-114>
             sid: *ref_0
             seq: *ref_1
             msg:
@@ -368,19 +368,19 @@ operations:
                     auction traded.
                   x-rust-type: common::types::Price
                   x-rust-serialize-with: ws::dto::serde_money::serialize_price_dollars
-                  x-parser-schema-id: <anonymous-schema-114>
+                  x-parser-schema-id: <anonymous-schema-116>
                 count:
                   type: string
                   description: Total quantity traded in the auction.
                   x-rust-type: common::types::Amount
                   x-rust-serialize-with: ws::dto::serde_money::serialize_amount_fixed_point_count
-                  x-parser-schema-id: <anonymous-schema-115>
+                  x-parser-schema-id: <anonymous-schema-117>
                 ts_ms:
                   type: integer
                   format: int64
                   description: Unix timestamp in milliseconds.
-                  x-parser-schema-id: <anonymous-schema-116>
-              x-parser-schema-id: <anonymous-schema-113>
+                  x-parser-schema-id: <anonymous-schema-118>
+              x-parser-schema-id: <anonymous-schema-115>
             sending_ts_ms: *ref_3
           x-parser-schema-id: marginAuctionPayload
         title: Opening Auction Result

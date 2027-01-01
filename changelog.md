@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/changelog
-lastmod: 2026-12-30T15:39:04.154Z
+lastmod: 2026-12-31T15:17:44.076Z
 ---
 ---
 agent:
@@ -27,6 +27,25 @@ Predictions and Margin exchanges. Use the entry tags to filter by API
 surface (`REST`, `WebSocket`, `FIX`) or exchange (`Predictions`, `Margin`).
 FIX API changes, previously tracked on a separate page, now live here under
 the `FIX` tag.
+
+**January 7, 2027**
+
+`orderbook_delta.ts`, `ticker.time`, and the `user_order` fields `created_time`,
+`last_update_time`, and `expiration_time` now carry up to six fractional digits.
+These fields are new on Margin and no longer deprecated on Predictions.
+
+**January 1, 2027**
+
+A `liquidity` program that starts at or after **January 1, 2027, 12:00 AM ET**
+is scored and paid for each 24 hours from its `start_date`, not once for the
+whole period. `period_reward` on `GET /incentive_programs` is still the total
+pool for the period, split into equal daily pools. What a day pays out depends
+on scores and on excluded snapshots. The minimum payment is \$0.01 per user for
+each day.
+
+`paid_out` becomes `true` after the program ends, every day has been scored
+and all payments due have been submitted. Programs that start earlier are
+still scored and paid once for the whole period. No fields change.
 
 **January 7, 2027**
 

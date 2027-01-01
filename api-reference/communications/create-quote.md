@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/communications/create-quote
-lastmod: 2026-12-30T15:38:58.768Z
+lastmod: 2026-12-31T09:45:21.954Z
 ---
 ---
 agent:

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/portfolio/create-subaccount
-lastmod: 2026-12-30T15:39:00.455Z
+lastmod: 2026-12-31T09:45:23.931Z
 ---
 ---
 agent:

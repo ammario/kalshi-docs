@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin-rest/market/get-market-orderbook
-lastmod: 2026-12-30T15:39:00.179Z
+lastmod: 2026-12-31T09:45:23.609Z
 ---
 ---
 agent:

@@ -555,11 +555,7 @@ operations:
                     required: false
                   - name: ts
                     type: string
-                    description: >-
-                      Deprecated - Optional timestamp for when the orderbook
-                      change was recorded (RFC3339, truncated to milliseconds).
-                      Use ts_ms instead.
-                    deprecated: true
+                    description: Order book update time (RFC3339, microsecond precision).
                     required: false
                   - name: ts_ms
                     type: integer
@@ -664,11 +660,9 @@ operations:
                   x-parser-schema-id: <anonymous-schema-100>
                 ts:
                   type: string
-                  deprecated: true
-                  description: >-
-                    Deprecated - Optional timestamp for when the orderbook
-                    change was recorded (RFC3339, truncated to milliseconds).
-                    Use ts_ms instead.
+                  x-rust-type: common::types::Timestamp
+                  x-rust-serialize-with: crate::wire::serialize_optional_order_time
+                  description: Order book update time (RFC3339, microsecond precision).
                   format: date-time
                   x-parser-schema-id: <anonymous-schema-101>
                 ts_ms:
@@ -705,8 +699,8 @@ operations:
               "price_dollars": "0.9600",
               "delta_fp": "-54.00",
               "side": "yes",
-              "ts": "2022-11-22T20:44:01Z",
-              "ts_ms": 1669149841000
+              "ts": "2022-11-22T20:44:01.102456Z",
+              "ts_ms": 1669149841102
             }
           }
         bindings: []

@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/api-reference/markets/create-weather-point-market
-lastmod: 2026-12-30T15:38:59.207Z
+lastmod: 2026-12-31T09:45:22.468Z
 ---
 ---
 agent:
