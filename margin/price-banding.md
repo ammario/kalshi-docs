@@ -1,6 +1,6 @@
 ---
 url: https://docs.kalshi.com/margin/price-banding
-lastmod: 2026-12-23T03:21:30.762Z
+lastmod: 2027-01-01T21:28:09.262Z
 ---
 ---
 agent:
@@ -28,7 +28,7 @@ Anchored on the opposite side's best price. A bid must be at most the higher of 
 
 **Fair-value band**
 
-Applies to US equities. Anchored on an external reference price for the underlying, such as the national best bid and offer (NBBO) and Pyth, where the band is 5% wide. Once the market has had a bid and an offer near the reference price for ten minutes, the anchor is the middle of three prices: the market's book price, the reference price, and the reference price shifted by the book's recent average gap from it. When no recent reference price is available, the band anchors on a 30-second moving average of the market's book price instead, where it is 8% wide, or 20% for the first ten minutes after the book first shows a price.
+Applies to every perpetual market by default. The exchange can turn it off for an asset class or a market. Anchored on an external reference price for the underlying, such as the national best bid and offer (NBBO) and Pyth, where the band is 5% wide. Once the market has had a bid and an offer near the reference price for ten minutes, the anchor is the middle of three prices: the market's book price, the reference price, and the reference price shifted by the book's recent average gap from it. When no recent reference price is available, the band anchors on a 30-second moving average of the market's book price instead, where it is 8% wide, or 20% for the first ten minutes after the book first shows a price.
 
 When a new order crosses the book, fills stop at your limit or the crossing band, whichever comes first. If your limit falls outside the crossing or resting band, the exchange cancels any remainder that would otherwise rest. Your submitted price stays on the order and must still pass the book and overnight settlement checks.
 
